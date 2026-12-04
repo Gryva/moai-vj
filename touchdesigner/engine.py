@@ -2276,6 +2276,12 @@ def _qclean(it):
     elif k == 'fxc':                                               # an effect's colour swatches on LIVE
         t, e = str(it.get('t', '')), str(it.get('e', ''))
         if (t == 'all' or t in FXTGTS) and e in COLFX: return {'k': 'fxc', 't': t, 'e': e}
+    elif k == 'hue':                                               # a hue slider for one colour (effect colour, text, rectangle, noise, key)
+        import re as _re
+        t, e, f = str(it.get('t', '') or ''), str(it.get('e', '')), str(it.get('f', 'a'))
+        okid = _re.match(r'^(text[23]?|draw|fx:[a-z0-9]{1,20}|rc:[1-6]|rb:[1-6]|key:[1-6]|nz:[1-6]:[a-z0-9]{1,8})$', e)
+        if okid and f in ('a', 'b') and (t == '' or t == 'all' or t in FXTGTS) and (not e.startswith('fx:') or e[3:] in COLFX):
+            return {'k': 'hue', 't': t, 'e': e, 'f': f}
     elif k == 'fxp':                                               # one effect's exact settings, saved as a button
         t, e = str(it.get('t', '')), str(it.get('e', ''))
         try: v = float(it.get('v'))

@@ -370,6 +370,8 @@ details.box summary::-webkit-details-marker{display:none}details.box summary::af
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:var(--r1);background:linear-gradient(90deg,var(--acc,var(--hot)) var(--p,50%),var(--panel2) var(--p,50%))}
 input[type=range]::-moz-range-track{height:6px;border-radius:var(--r1);background:var(--panel2)}input[type=range]::-moz-range-progress{height:6px;border-radius:var(--r1);background:var(--acc,var(--hot))}
+input.huer::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}input.huer::-moz-range-track{height:12px;background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}input.huer::-moz-range-progress{background:transparent}input.huer::-webkit-slider-thumb{margin-top:-7px}
+.qhsw{width:18px;height:18px;border-radius:50%;flex:0 0 auto;border:2px solid var(--ink);margin-left:auto}.qhue .top{display:flex;align-items:center;gap:8px}.hsvpin{margin-top:6px;width:100%}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:32px;border-radius:50%;background:var(--ink);margin-top:-10px;box-shadow:0 2px 10px #000a}
 input[type=range]::-moz-range-thumb{width:26px;height:32px;border:0;border-radius:50%;background:var(--ink)}
 
@@ -1148,7 +1150,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-04a';
+const BUILD = '2026-12-04b';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1734,7 +1736,7 @@ function gtabsUI(){ $$('[data-gtabs]').forEach(bar => { const k = bar.dataset.gt
   bs.forEach(b => b.classList.toggle('on', cur.includes(b.dataset.gtab))); $$(`[data-gpane^="${k}:"]`).forEach(p => p.classList.toggle('tabhide', !cur.includes(p.dataset.gpane.slice(k.length + 1)))); }); }
 function layoutSet(v){ store.set('layout', v); document.body.classList.toggle('stacked', v === 'stacked'); $$('[data-layout]').forEach(b => b.classList.toggle('on', b.dataset.layout === v)); MS.forEach(i => mTabsUI(i)); }
 const MTAB = store.get('mtab', {}), MTABSEL = {frame:'.mframe', time:'.mplay', look:'.mkey', cues:'.cuebox'}, MFR = {};
-const mtOpen = i => { let v = MTAB[i]; if (!Array.isArray(v)) v = MTAB[i] = v ? [v] : []; return v; };   // any number of parts open at once
+const mtOpen = i => { let v = MTAB[i]; if (!Array.isArray(v)) v = MTAB[i] = v ? [v] : []; if (v.length > 1) v.splice(1); return v; };   // one part open at a time
 function mTabsUI(i){ const c = $('#cardM' + i); if (!c) return; const cur = mtOpen(i);
   for (const k in MTABSEL) { const el = c.querySelector(MTABSEL[k]), b = c.querySelector(`[data-mtab="${k}"]`); if (!el || !b) continue;
     b.hidden = el.hidden; if (el.hidden && cur.includes(k)) cur.splice(cur.indexOf(k), 1);
@@ -1743,7 +1745,7 @@ function mTabsUI(i){ const c = $('#cardM' + i); if (!c) return; const cur = mtOp
   for (const k in MTABSEL) { const el = c.querySelector(MTABSEL[k]), b = c.querySelector(`[data-mtab="${k}"]`); if (!el) continue;
     const on = cur.includes(k); b.classList.toggle('on', on); el.classList.toggle('tabhide', !on); if (el.open !== on) { el._tabset = true; el.open = on; } } }
 document.addEventListener('toggle', e => { const el = e.target; if (!el.classList || !el.classList.contains('tabp')) return; if (el._tabset) { el._tabset = false; return; }
-  if (el.open) { const c = el.closest('[id^="cardM"]'); if (!c) return; const i = +c.id.slice(5), cur = mtOpen(i); for (const k in MTABSEL) if (el.matches(MTABSEL[k]) && !cur.includes(k)) cur.push(k); mTabsUI(i); } }, true);
+  if (el.open) { const c = el.closest('[id^="cardM"]'); if (!c) return; const i = +c.id.slice(5), cur = mtOpen(i); for (const k in MTABSEL) if (el.matches(MTABSEL[k])) { cur.length = 0; cur.push(k); } mTabsUI(i); } }, true);
 function mFrameAsk(i){ send({t:'media', do:'frame', slot:i}); }
 const NZLIVE = {};                         // noise layers: a small live picture while the card is on screen
 setInterval(() => { if (!S || ui.tab !== 'source' || document.hidden) return; MS.forEach(i => { const im = $(`[data-nzimg="${i}"]`); if (!im || !S.pars['M' + i + 'on'] || S.pars['M' + i + 'kind'] !== 'noise') return;
@@ -2333,7 +2335,7 @@ function thr(key, fn, ms){                   // at most one message every ~70 ms
 /* own colour picker: drag on the square / rainbow and the visuals change live (the phone's colour dialog hides the screen) */
 const HSV = {};
 function hsvBox(id){ return `<div class="hsv" data-hsv="${id}" hidden><div class="sv" data-sv="${id}"><i></i></div><div class="hue" data-hue="${id}"><i></i></div>
-  <div class="hsvrow"><span class="hsvsw" data-hsvsw="${id}"></span><input class="hsvhex" data-hsvhex="${id}" maxlength="7" spellcheck="false" autocomplete="off"><button class="hsvok" data-hsvt="${id}">DONE</button></div></div>`; }
+  <div class="hsvrow"><span class="hsvsw" data-hsvsw="${id}"></span><input class="hsvhex" data-hsvhex="${id}" maxlength="7" spellcheck="false" autocomplete="off"><button class="hsvok" data-hsvt="${id}">DONE</button></div><button class="mini hsvpin" data-huepin="${id}">📌 HUE SLIDER → QUICK</button></div>`; }
 function hex2hsv(h){ h = /^#[0-9a-f]{6}$/i.test(h || '') ? h : '#ffffff'; const r = parseInt(h.substr(1, 2), 16) / 255, g = parseInt(h.substr(3, 2), 16) / 255, b = parseInt(h.substr(5, 2), 16) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let hu = 0;
   if (d) hu = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
@@ -2390,6 +2392,33 @@ let FXT_SEL = 'all', VW_SEL = '3d', FXCLIP = null, FXHOLD = 0;   // FXCLIP = lay
 const colMap = () => FXT_SEL === 'all' ? (S.lcols = S.lcols || {}) : ((S.tcol = S.tcol || {})[FXT_SEL] = S.tcol[FXT_SEL] || {});
 const colOf = k => Object.assign({m:0, a:'#22e6ff', b:'#ff3da8', ang:0}, colMap()[k]);
 const TWOCOL = {duotone:['SHADOWS','HIGHLIGHTS'], thermal:['COLD','HOT'], sketch:['LINES','PAPER']};          // effects whose colour setting is simply two colours
+// HUE SLIDERS on LIVE: any colour (effect colours, text, rectangles, noise, green-screen key) slides round the colour wheel
+const colFor = (t, k) => Object.assign({m:0, a:'#22e6ff', b:'#ff3da8', ang:0}, t === 'all' ? (S.lcols || {})[k] : ((S.tcol || {})[t] || {})[k]);
+function hueHex(it){ const id = it.e || '', w = it.f || 'a';
+  if (id.startsWith('fx:')) { const k = id.slice(3), c = colFor(it.t || 'all', k); return c.m === 0 ? c.a : (c.m >= 2 || TWOCOL[k] ? c[w] : c.a); }
+  if (/^(key|nz|rc|rb):/.test(id)) return hsvCur(id);
+  const d = CC[id]; if (!d) return '#ffffff'; const c = d.get(); return (c.m >= 2 || d.two) ? c[w] : c.a; }
+function hueSet(it, h){ const id = it.e || '', w = it.f || 'a', q = hex2hsv(hueHex(it));
+  const hx = hsv2hex({h, s: q.s < 0.2 ? 0.85 : q.s, v: q.v < 0.25 ? 0.9 : q.v});          // a grey / black colour gets some colour so the slider does something
+  if (id.startsWith('fx:')) { const k = id.slice(3), t = it.t || 'all', c = colFor(t, k); if (!c.m) c.m = TWOCOL[k] ? 2 : 1; c[c.m >= 2 ? w : 'a'] = hx;
+    (t === 'all' ? (S.lcols = S.lcols || {}) : ((S.tcol = S.tcol || {})[t] = S.tcol[t] || {}))[k] = c;
+    thr('hue:' + t + k, () => send({t:'lcol', tgt:t, k, m:c.m, a:c.a, b:c.b, ang:Math.round(c.ang || 0)})); return hx; }
+  if (id.startsWith('key:')) { keyPick(+id.slice(4), hx, true); return hx; }
+  const pn = id.startsWith('rc:') ? 'M' + id.slice(3) + 'rcol' : id.startsWith('rb:') ? 'M' + id.slice(3) + 'rcol2' : id.startsWith('nz:') ? (([, i, k]) => 'M' + i + 'nzc' + k)(id.split(':')) : null;
+  if (pn) { S.pars[pn] = hx; thr(pn, () => send({t:'set', p:pn, v:hx})); return hx; }
+  const d = CC[id]; if (!d) return hx; const c = d.get(); if (!c.m) c.m = d.two ? 2 : 1; c[c.m >= 2 || d.two ? w : 'a'] = hx; d.set(c); return hx; }
+function huePinItem(id){                     // the colour being edited in this picker, as a Quick hue slider
+  const it = {k:'hue', t:'', e:id, f:'a'};
+  if (id.startsWith('fx:')) { const k = id.slice(3), c = colOf(k); it.t = FXT_SEL || 'all'; it.f = c.m >= 2 || TWOCOL[k] ? (CED[id] || 'a') : 'a'; }
+  else if (CC[id]) { const c = CC[id].get(); it.f = c.m >= 2 || CC[id].two ? (CED[id] || 'a') : 'a'; }
+  return it; }
+function hueName(it){ const id = it.e || '', w = it.f || 'a';
+  if (id.startsWith('fx:')) { const k = id.slice(3), l = S.layers.find(x => x.k === k) || {label:k}, two = TWOCOL[k], c = colFor(it.t || 'all', k);
+    return [it.t === 'all' || !it.t ? 'All layers' : tgtName(it.t), l.label + (two ? ' · ' + two[w === 'b' ? 1 : 0].toLowerCase() : c.m >= 2 ? ' · colour ' + w.toUpperCase() : '') + ' hue']; }
+  const m = /^(rc|rb|key|nz):(\d)/.exec(id);
+  if (m) return [tgtName('m' + m[2]), {rc:'Colour', rb:'Colour 2', key:'Key colour', nz:'Noise colour'}[m[1]] + ' hue'];
+  const T = {text:'Text', text2:'Text 2', text3:'Text 3', draw:'Drawing'}, c = CC[id] ? CC[id].get() : {m:1};
+  return [T[id] || id, 'Colour' + (c.m >= 2 ? ' ' + w.toUpperCase() : '') + ' hue']; }
 function colBox(k){
   const two = TWOCOL[k];
   ccDef('fx:' + k, () => colOf(k), c => { colMap()[k] = c; const tg = FXT_SEL; thr('fx:' + tg + k, () => send({t:'lcol', tgt:tg, k, m:c.m, a:c.a, b:c.b, ang:Math.round(c.ang)})); }, two ? [[0,'OWN'],[2,'MY 2 COLOURS']] : FXMODES, two);
@@ -2535,6 +2564,7 @@ function qLabel(it){
   if (it.k === 'vids') return [tgtName(it.t), 'Videos'];
   if (it.k === 'swap') return ['Swap', tgtName(it.a) + ' ⇄ ' + tgtName(it.b)];
   if (it.k === 'fxc') { const l = S.layers.find(x => x.k === it.e) || {label:it.e}; return [it.t === 'all' ? 'All layers' : tgtName(it.t), l.label + ' colour', 'Colour']; }
+  if (it.k === 'hue') return hueName(it);
   if (it.k === 'fxp') { const l = S.layers.find(x => x.k === it.e) || {label:it.e}; return [it.t === 'all' ? 'All layers' : tgtName(it.t), it.name || l.label, 'Setting']; }
   if (it.k === 'fx') { const l = S.layers.find(x => x.k === it.e) || {label:it.e};
     const pkl = { deg:'Hue shift', sp:'Speed', amt:'Amount', bb:'Beat', ang:'Direction', n:'Copies' };
@@ -2548,6 +2578,7 @@ function qAlive(it){                     // a control for a layer this preset do
   const slotOn = i => !!S.pars['M' + i + 'on'];
   if (it.k === 'swap') return [it.a, it.b].every(k => !/^m\d$/.test(k) || slotOn(+k.slice(1)));
   if (it.k === 'fx' || it.k === 'vids' || it.k === 'fxp' || it.k === 'fxc') return !/^m\d$/.test(it.t) || slotOn(+it.t.slice(1));
+  if (it.k === 'hue') { const m = /^(rc|rb|key|nz):(\d)/.exec(it.e || ''); if (m) return slotOn(+m[2]); return !/^m\d$/.test(it.t || '') || slotOn(+it.t.slice(1)); }
   const m = /^M(\d)/.exec(it.p || ''); return !m || slotOn(+m[1]);
 }
 const QSEEN = {}, FXSW = {}, QCW = {};               // FXSW: side A of a switch being made (effect -> its settings)                            // effects seen on in each preset since it was loaded
@@ -2640,7 +2671,12 @@ function renderQuick(){
         return `<button class="qv ${id === cur ? 'on' : ''}" data-qvslot="${sl}" data-qvid="${esc(id)}">${x.thumb ? `<img src="data:image/jpeg;base64,${x.thumb}" alt="">` : ''}<b>${esc(id.split('/').pop().replace(/\.[^.]+$/, ''))}</b></button>`; }).join('')}</div></div>`; }
     if (it.k === 'fxc') { const L = S.layers.find(x => x.k === it.e) || {}, two = TWOCOL[it.e];
       return `<div class="ctl qcol"><div class="top"><span><i class="qly">${esc(ly)}</i> ${esc(L.label || it.e)} colour</span>${two ? `<span class="seg sm">${[['a', two[0]], ['b', two[1]]].map(([w, n]) => `<button data-qcab="${i}|${w}" class="${(QCW[i] || 'a') === w ? 'on' : ''}">${n}</button>`).join('')}</span>` : ''}<button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>
+        ${(two || colFor(it.t, it.e).m >= 2 ? [['a', two ? two[0] : 'COLOUR A'], ['b', two ? two[1] : 'COLOUR B']] : [['a', 'COLOUR']]).map(([w, n]) => { const hx = hueHex({t:it.t, e:'fx:' + it.e, f:w});
+          return `<div class="sub qhue"><span>${n} hue</span><input type="range" class="huer" data-qhue="${i}|${w}" min="0" max="359" step="1" value="${Math.round(hex2hsv(hx).h)}"><i class="qhsw" data-qhsw="${i}|${w}" style="background:${hx}"></i></div>`; }).join('')}
         <div class="cstrip">${SWC.map(c => `<button data-qcsw="${i}|${c}" style="background:${c}"></button>`).join('')}<label class="cpick qcany"><input type="color" data-qcany="${i}"></label></div></div>`; }
+    if (it.k === 'hue') { const hx = hueHex(it);
+      return `<div class="ctl qhue"><div class="top" data-qk="${i}"><span><i class="qly">${esc(ly)}</i> ${esc(nm0)}</span><i class="qhsw" data-qhsw="${i}|${it.f || 'a'}" style="background:${hx}"></i><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>
+        <input type="range" class="huer" data-qhue="${i}|${it.f || 'a'}" min="0" max="359" step="1" value="${Math.round(hex2hsv(hx).h)}"></div>`; }
     if (it.k === 'fxp') { const L = S.layers.find(x => x.k === it.e) || {};
       return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${esc(it.name || L.label || it.e)}</b>${it.v2 != null ? '<i class="qsw"><u>A</u><u>B</u></i>' : '<i class="ck">✓</i>'}${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`; }
     if (it.k === 'fx' && it.f === 'on') { const L = S.layers.find(x => x.k === it.e) || {}, fd = QFADE[qid(it)];
@@ -3464,7 +3500,24 @@ const endHold = e => { const c = e.target.closest && e.target.closest('[data-pad
 document.addEventListener('pointerup', endHold); document.addEventListener('pointercancel', endHold);
 
 /* ---------------- taps ---------------- */
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-qhue]'); if (!el || !S) return;
+  const [i, w] = el.dataset.qhue.split('|'), it = qList()[+i]; if (!it) return;
+  const q = it.k === 'fxc' ? {k:'hue', t:it.t, e:'fx:' + it.e, f:w || 'a'} : it, hx = hueSet(q, +el.value);
+  const sw = document.querySelector(`[data-qhsw="${i}|${w || 'a'}"]`); if (sw) sw.style.background = hx; });
+const KEEP = {el: null, t: 0};                 // a tap re-draws the list: keep the tapped control where your finger is (no jumping)
+function keepScroll(el){
+  const at = [...el.attributes].filter(a => a.name.startsWith('data-')); if (!at.length) return;
+  const sel = at.map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  let sc = el.parentElement; while (sc && sc !== document.body) { const st = getComputedStyle(sc); if (/(auto|scroll)/.test(st.overflowY) && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
+  if (!sc || sc === document.body) sc = document.scrollingElement;
+  const view = el.closest('.view') || document, top0 = el.getBoundingClientRect().top, t0 = performance.now(); KEEP.t = t0;
+  const fix = () => { if (KEEP.t !== t0) return; const n = [...view.querySelectorAll(sel)].find(x => x.offsetParent); if (!n) return;
+    const d = n.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) sc.scrollTop += d; };
+  requestAnimationFrame(() => { fix(); requestAnimationFrame(fix); }); [120, 300, 600].forEach(ms => setTimeout(fix, ms));
+}
+['wheel', 'touchmove'].forEach(ev => document.addEventListener(ev, () => { KEEP.t = 0; }, {passive: true}));
 document.addEventListener('click', e => {
+  { const a = e.target.closest && e.target.closest('#v-layers [data-layer],#v-layers [data-fxt],#v-layers [data-lfold],#v-layers [data-pkf],#v-layers [data-fxbeat],#v-layers [data-fxpin],#v-layers [data-fxsw],#v-layers [data-fxcpin],#v-layers .seg button,#v-layers [data-csw],#v-layers [data-cmode],#v-layers [data-cwhich]'); if (a) keepScroll(a); }
   const fb = e.target.closest('[data-fxbeat]');
   if (fb && S) { e.stopPropagation(); const k = fb.dataset.fxbeat, t = FXT_SEL || 'all', key = t + ':' + k, set = new Set(S.fxbeat || []), on = !set.has(key);
     on ? set.add(key) : set.delete(key); S.fxbeat = [...set]; send({t:'fxbeat', tgt:t, k, on}); fxBeatUI();
@@ -3492,7 +3545,7 @@ document.addEventListener('click', e => {
   if (d.preplocal) { send({t:'prep', do:'local', mid:d.preplocal}); $('#prepPick').innerHTML = ''; PREPWANT = true; toast('Opening the video…'); buzz(); return; }
   if (d.qvid) { const sl = +d.qvslot; if (S.pars['M' + sl + 'file'] !== d.qvid) { send({t:'media', do:'play', slot:sl, id:d.qvid}); S.pars['M' + sl + 'file'] = d.qvid; QSIG = ''; renderQuick(); } buzz(); return; }
   if (d.mfold !== undefined && d.mslot) { binOf(+d.mslot).f = d.mfold; renderMedia(); buzz(); return; }
-  if (d.mtab) { const i = +d.mtabi, cur = mtOpen(i), at = cur.indexOf(d.mtab); if (at >= 0) cur.splice(at, 1); else cur.push(d.mtab); store.set('mtab', MTAB); mTabsUI(i);
+  if (d.mtab) { const i = +d.mtabi, cur = mtOpen(i), at = cur.indexOf(d.mtab); const was = at >= 0; cur.length = 0; if (!was) cur.push(d.mtab);   // one part open at a time: tapping another closes the first store.set('mtab', MTAB); mTabsUI(i);
     if (cur.includes('frame') && d.mtab === 'frame') { MFR[i + 'ask'] = ''; mCropUI(i); } if (cur.includes('cues') && d.mtab === 'cues') cueUI(i); buzz(); return; }
   if (d.mfr) { MFR[+d.mfr + 'ask'] = S.pars['M' + d.mfr + 'file']; mFrameAsk(+d.mfr); toast('Grabbing the frame playing now…'); buzz(); return; }
   if (d.pfstep) { pfStep(+d.pfstep); buzz(12); return; }
@@ -3589,6 +3642,7 @@ document.addEventListener('click', e => {
   if (d.mpos) { const [i, x, y] = d.mpos.split('|'), m = 'M' + i, ob = S.pars[m + 'mode'] === 'object';      // 3D objects move in the scene, flat pictures in the frame
     const kx = ob ? 'objx' : 'fx', ky = ob ? 'objy' : 'fy', vx = Math.round(+x * (ob ? 3.5 : 1) * 1000) / 1000, vy = Math.round(+y * (ob ? 2.0 : 1) * 1000) / 1000;
     S.pars[m + kx] = vx; S.pars[m + ky] = vy; send({t:'set', p:m + kx, v:vx}); send({t:'set', p:m + ky, v:vy}); mediaCardsUI(S.pars); buzz(); return; }
+  if (d.huepin) { send({t:'quick', do:'pin', scope:S.b ? 'preset' : 'all', slot:S.b, item:huePinItem(d.huepin)}); toast('Hue slider pinned · LIVE → Quick controls'); buzz(); return; }
   if (d.fxcpin) { send({t:'quick', do:'pin', scope:S.b ? 'preset' : 'all', slot:S.b, item:{k:'fxc', t:FXT_SEL || 'all', e:d.fxcpin}}); toast('Colours pinned · LIVE → Quick controls'); buzz(); return; }
   if (d.qcsw) { const [i, w] = d.qcsw.split('|'), it = qList()[+i]; if (!it) return; const c = Object.assign({m:1, a:'#ffffff', b:'#ff3da8', ang:0}, (it.t === FXT_SEL || it.t === 'all') ? colOf(it.e) : {});
     if (!c.m) c.m = TWOCOL[it.e] ? 2 : 1; c[QCW[i] || 'a'] = w; if (it.t === FXT_SEL || it.t === 'all') colMap()[it.e] = c;
