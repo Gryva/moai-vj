@@ -583,6 +583,7 @@ header .now{display:none}   /* the preset on air shows on its tile and the LIVE 
 .sheet .acts .pri{background:var(--ink);color:var(--bg)}.sheet .acts .dan{color:var(--hot)}
 .btn.big{padding:17px 0;font-size:14px;letter-spacing:.06em}
 .kspad{position:relative;margin:16px 14% 20px;aspect-ratio:16/9;touch-action:none}
+.mapwrap{position:relative;overflow:hidden;padding:20px;margin:10px 0;border-radius:12px;background:#0006;isolation:isolate}.mapwrap .mappad{margin:0 6%}.mappad svg{overflow:hidden!important}
 .mappad polygon{fill:none;stroke:#fff3;stroke-width:.6;vector-effect:non-scaling-stroke}.mappad polygon.sel{fill:#c6ff3d22;stroke:var(--lime);stroke-width:2}.mappad polygon.off{stroke-dasharray:3 3}
 #mapsurf button.off{opacity:.45}
 .kspad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.kspad .ksframe{fill:none;stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
@@ -1056,9 +1057,9 @@ header .r1 .fps{font:500 12px var(--mono)}
     <h2>Projection mapping</h2>
     <div class="btns" style="grid-template-columns:1.4fr 1fr"><button class="btn big" id="t-Mapon" data-tog="Mapon">◩ MAPPING</button><button class="btn" id="t-Maptest" data-tog="Maptest">▦ TEST GRID</button></div>
     <div class="seg sm" id="mapsurf" style="margin-top:8px"><button data-mapsel="1">1 · LEFT WALL</button><button data-mapsel="2">2 · RIGHT WALL</button><button data-mapsel="3">3 · CEILING</button></div>
-    <div class="kspad mappad" id="mappad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="ksframe" x="0" y="0" width="100" height="100"/><polygon id="mpoly1" points=""/><polygon id="mpoly2" points=""/><polygon id="mpoly3" points=""/></svg>
+    <div class="mapwrap"><div class="kspad mappad" id="mappad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="ksframe" x="0" y="0" width="100" height="100"/><polygon id="mpoly1" points=""/><polygon id="mpoly2" points=""/><polygon id="mpoly3" points=""/></svg>
       <button class="ksh" data-mapc="d" style="--c:#ff4b4b"></button><button class="ksh" data-mapc="c" style="--c:#3ddc6a"></button>
-      <button class="ksh" data-mapc="a" style="--c:#5a86ff"></button><button class="ksh" data-mapc="b" style="--c:#ffd84a"></button></div>
+      <button class="ksh" data-mapc="a" style="--c:#5a86ff"></button><button class="ksh" data-mapc="b" style="--c:#ffd84a"></button></div></div>
     <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" id="mapsfon" data-mapon="1">SURFACE ON</button><button class="btn" id="maptop" data-maptop="1">ON TOP</button><button class="btn" data-mapcorner="1">◣◢ ROOM CORNER LAYOUT</button></div>
     <div class="ksrow"><span>Shows</span><div class="opts" id="mapsrc"></div></div>
     <div class="ksrow"><span>Look</span><div class="opts" id="maplook"></div></div>
@@ -1181,7 +1182,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-05e';
+const BUILD = '2026-12-05f';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2114,7 +2115,7 @@ function textBehind(n){ const k = n === 1 ? 'text' : 'text' + n, o = layerOrder(
 // ---- OUTPUT tab: projection mapping (3 surfaces, each with 4 corners; the rest black) -----------------------
 let MAP_SEL = 1, MAP_T = 0;
 const MAPDEF = {1: [[0, 0], [0.5, 0], [0.5, 0.62], [0, 0.78]], 2: [[0.5, 0], [1, 0], [1, 0.78], [0.5, 0.62]], 3: [[0, 0.78], [0.5, 0.62], [1, 0.78], [0.5, 1]]};
-const mapPos = (n, c) => { const p = S.pars, d = MAPDEF[n]['abcd'.indexOf(c)]; return [+(p['Sf' + n + c + 'x'] ?? d[0]), +(p['Sf' + n + c + 'y'] ?? d[1])]; };
+const mapPos = (n, c) => { const p = S.pars, d = MAPDEF[n]['abcd'.indexOf(c)], k = v => Math.max(0, Math.min(1, v)); return [k(+(p['Sf' + n + c + 'x'] ?? d[0])), k(+(p['Sf' + n + c + 'y'] ?? d[1]))]; };   // shown inside the pad, always reachable
 function mapDraw(){
   const pad = $('#mappad'); if (!pad || !S) return; const p = S.pars;
   [1, 2, 3].forEach(n => { const pl = $('#mpoly' + n); pl.setAttribute('points', ['d', 'c', 'b', 'a'].map(c => { const [x, y] = mapPos(n, c); return (x * 100) + ',' + ((1 - y) * 100); }).join(' '));
