@@ -1018,6 +1018,7 @@ header .r1 .fps{font:500 12px var(--mono)}
     </div>
     <p class="hint2" style="margin-top:10px">💾 Reactivity, smoothing, beat sensitivity and beat feel are saved with each preset (SAVE). Input gain, noise gate and range stay the same for every preset - they belong to the room.</p>
     <div class="btns" style="grid-template-columns:1fr"><button class="btn" id="t-Monitor" data-tog="Monitor">🎧 HEADPHONE MONITOR</button></div>
+    <div class="btns" style="grid-template-columns:1fr;margin-top:6px"><button class="btn" id="t-Nobeat" data-tog="Nobeat">🚫 BEAT OFF · nothing jumps on the beat</button></div>
   </section>
 
   <section class="view two" id="v-tune"><div class="colA">
@@ -1150,7 +1151,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-04c';
+const BUILD = '2026-12-04d';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2571,7 +2572,7 @@ function qLabel(it){
     return [it.t === 'all' ? 'All layers' : tgtName(it.t), l.label, it.f === 'amt' ? 'Amount' : it.f === 'on' ? 'On / off' : /^pk:/.test(it.f) ? ((GFX[it.e] && 'abcd'.includes(it.f.slice(3)) ? GFX[it.e]['abcd'.indexOf(it.f.slice(3))] : pkl[it.f.slice(3)] || it.f.slice(3))) : (l.p1label || 'Setting')]; }
   const sd = (S.sliders || []).find(x => x.p === it.p);
   const raw = it.p.replace(/^(M\d|T\d(?=on|str)|Text(?=on))/, '');
-  const TL = {vis:'On / off', on:'On / off', Texton:'On / off', keyon:'Green screen', Statue:'On / off', Autospin:'Spin', Spinrev:'Reverse spin', Drawon:'On / off', Autopilot:'Autopilot', Showlabel:'Label', Monitor:'Monitor', cueon:'Effect cues'};
+  const TL = {vis:'On / off', on:'On / off', Texton:'On / off', keyon:'Green screen', Statue:'On / off', Autospin:'Spin', Spinrev:'Reverse spin', Drawon:'On / off', Autopilot:'Autopilot', Showlabel:'Label', Monitor:'Monitor', cueon:'Effect cues', Nobeat:'🚫 Beat off (everything)', Motion3d:'3D speed'};
   return [qLayer(it.p), sd ? sd.label : (TL[raw] || TL[it.p] || raw || it.p)];
 }
 function qAlive(it){                     // a control for a layer this preset doesn't have is left out

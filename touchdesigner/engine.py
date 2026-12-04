@@ -146,7 +146,7 @@ def _idle(C, raw, dt, T):
     for k, v in g.items(): out[k] = raw.get(k, 0.0) * (1.0 - w) + v * w
     if int(ph) != IDLE['beat']:
         IDLE['beat'] = int(ph)
-        if w > 0.5 and T - A['lastkick'] > 0.3: A['lastkick'] = T     # the beat effects still hit
+        if w > 0.5 and T - A['lastkick'] > 0.3 and not (getattr(C.par, 'Nobeat', None) and C.par.Nobeat.eval()): A['lastkick'] = T     # the beat effects still hit
     return out
 
 def audioUpdate(C, dt, T):
@@ -167,12 +167,14 @@ def audioUpdate(C, dt, T):
     sens = float(C.par.Beatsense.eval())
     thr = max(0.8 + 2.4 * (1 - sens), A['flux'] * (2.2 - 1.4 * sens))
     gated = A['db'].get('level', -120.0) < float(C.par.Gate.eval())
-    if not gated and rise > thr and T - A['lastkick'] > 0.22:                # max ~270 bpm, no double hits
+    nobeat = bool(getattr(C.par, 'Nobeat', None) and C.par.Nobeat.eval())   # BEAT OFF: nothing in the picture jumps on the beat
+    if not nobeat and not gated and rise > thr and T - A['lastkick'] > 0.22:                # max ~270 bpm, no double hits
         A['lastkick'] = T
     A['rise'] = rise
     # ---- kick envelope: smooth rise (~30 ms) then a release set by Beat feel (120 .. 650 ms)
     since = T - A['lastkick']
-    if A['lastkick'] != A.get('pk0'): A['pk0'] = A['lastkick']; S['pulse'] = 1.0            # BEAT PULSE: jumps on each beat, eases back down
+    if nobeat: S['pulse'] = 0.0; A['pk0'] = A['lastkick']
+    elif A['lastkick'] != A.get('pk0'): A['pk0'] = A['lastkick']; S['pulse'] = 1.0            # BEAT PULSE: jumps on each beat, eases back down
     else: S['pulse'] = S.get('pulse', 0.0) * math.exp(-dt / max(0.03, float(C.par.Pulsedecay.eval()) if hasattr(C.par, 'Pulsedecay') else 0.35))
     tgt = 1.0 if since < 0.045 else 0.0
     S['kick'] = _ease(S['kick'], tgt, 0.028 if tgt > S['kick'] else 0.12 + 0.53 * feel, dt)
@@ -3148,7 +3150,7 @@ def _models(C, dt, T, react, grid):
         own = ownMotion(C, g.name)                                # a 3D picture / video / drawing / text with its own motion
         if own:
             m_, spd, ax_, amt, rev = own
-            if m_ == 'spin': OANG[g.name] = (OANG.get(g.name, 0.0) + (-1.0 if rev else 1.0) * (spd + C.par.Spinboost.eval() * S['low'] * react) * dt3) % 360.0
+            if m_ == 'spin': OANG[g.name] = (OANG.get(g.name, 0.0) + (-1.0 if rev else 1.0) * (spd + C.par.Spinboost.eval() * S.get('lowsm', 0.0) * react) * dt3) % 360.0
             spin = OANG.get(g.name, 0.0) if m_ == 'spin' else 0.0
             if m_ == 'still': OANG[g.name] = 0.0
             b_ry, b_rx, b_rz, b_ty = motionOffsets(C, T3, react, m_, amt)
@@ -3190,7 +3192,7 @@ def obj3d(C, name):
     if name.startswith('tg') and name[2:].isdigit():
         n = int(name[2:]); return 0.0, 0.0, f(tpn(n, 'Textdepth')), f(tpn(n, 'Textoscale')) or 1.0, f(tpn(n, 'Textoturn')), f(tpn(n, 'Textotilt'))
     if name == 'draw_geo': return 0.0, 0.0, 0.0, 1.0, 0.0, 0.0
-    bp = 1.0 + f('Beatpulse') * S.get('pulse', 0.0) * float(C.par.Reactivity.eval())                # beat pulse: bigger on the beat
+    bp = 1.0 + (0.0 if S.get('still3d') else f('Beatpulse') * S.get('pulse', 0.0) * float(C.par.Reactivity.eval()))   # beat pulse: bigger on the beat (not when standing still)
     return f('Modelx'), f('Modely'), f('Modelz'), (f('Modelscale') or 1.0) * bp, f('Modelturn'), f('Modeltilt')   # models + animations
 
 def _label(C):
@@ -3327,10 +3329,14 @@ def onFrameStart(frame):
     _safe('audio', audioUpdate, C, dt, T)
     react = C.par.Reactivity.eval()
     m3 = max(0.0, float(C.par.Motion3d.eval())) if hasattr(C.par, 'Motion3d') else 1.0     # 3D SPEED: slows / speeds every 3D movement together
+    still = float(C.par.Motionamt.eval()) < 0.001                  # Motion amount 0 = the 3D models stand completely still (no spin, no beat, no drift)
+    S['still3d'] = still
+    if still: m3 = 0.0
+    S['lowsm'] = _ease(S.get('lowsm', 0.0), S['low'], 0.35, dt)      # spin boost follows the bass smoothly (no twitching on every kick)
     S['m3d'] = m3; S['t3d'] = S.get('t3d', 0.0) + dt * m3; dt3 = dt * m3
     if C.par.Autospin.eval() and C.par.Motion.eval() == 'spin':
         sd = -1.0 if C.par.Spinrev.eval() else 1.0                  # spin direction (statues, animations, pictures, drawings)
-        S['angle'] = (S['angle'] + sd * (C.par.Speed.eval() + C.par.Spinboost.eval() * S['low'] * (0.0 if 'model' in noReact(C) else react)) * dt3) % 360.0
+        S['angle'] = (S['angle'] + sd * (C.par.Speed.eval() + C.par.Spinboost.eval() * S.get('lowsm', 0.0) * (0.0 if 'model' in noReact(C) else react)) * dt3) % 360.0
     sc = C.par.Scene.eval()
     if sc != S['scene']:
         _safe('scene', applyScene, sc); S['scene'] = sc; S['obj'] = None; S['anim'] = '?'

@@ -50,7 +50,7 @@ def onCook(scriptOp):
     lay = str(g('lay', 'single')); n = 1 if lay == 'single' else max(1, min(400, int(g('cnt', 9))))
     sp = float(g('lsp', 1.0)) * 2.2; spin = float(g('lspin', 0.0)); wave = float(g('lwave', 0.0)); turn = float(g('lturn', 0.0))
     thick = max(0.0, float(g('thick', 0.0))); shade = float(g('edge', 0.5))
-    T = float(S.get('t3d', absTime.seconds)); kick = float(S.get('kick', 0.0)) * float(C.par.Reactivity.eval())
+    T = float(S.get('t3d', absTime.seconds)); kick = 0.0 if S.get('still3d') else float(S.get('kick', 0.0)) * float(C.par.Reactivity.eval())
     ns = 1 if thick < 0.005 else 6 + int(thick * 18)              # slices: more depth, more slices (stays smooth from the side)
     if n * ns > 3200: ns = max(2, 3200 // n)                        # lots of copies: fewer slices each, so it stays smooth
     depth = thick * 0.6
