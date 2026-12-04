@@ -26,7 +26,7 @@ for _i in range(1, 7):
                       (_m + 'fzoom', 'Zoom', 0.2, 4, 0.01, 'm%dfr' % _i), (_m + 'fx', 'Left / right', -1, 1, 0.005, 'm%dfr' % _i),
                       (_m + 'fy', 'Up / down', -1, 1, 0.005, 'm%dfr' % _i), (_m + 'frot', 'Rotate', -180, 180, 1, 'm%dfr' % _i),
                       (_m + 'alpha', 'Opacity', 0, 1, 0.01, 'm%dop' % _i), (_m + 'op', 'Brightness', 0, 2, 0.01, 'm%dop' % _i), (_m + 'contrast', 'Contrast', 0, 2, 0.01, 'm%dop' % _i),
-                      (_m + 'speed', 'Speed', 0.1, 4, 0.05, 'm%dplay' % _i), (_m + 'trimin', 'Start', 0, 1, 0.005, 'm%dplay' % _i),
+                      (_m + 'speed', 'Speed', 0, 4, 0.05, 'm%dplay' % _i), (_m + 'trimin', 'Start', 0, 1, 0.005, 'm%dplay' % _i),
                       (_m + 'trimout', 'End', 0, 1, 0.005, 'm%dplay' % _i),
                       (_m + 'nzscale', 'Size of the pattern', 0.3, 20, 0.05, 'm%dnz' % _i), (_m + 'nzspeed', 'Speed', 0, 3, 0.01, 'm%dnz' % _i),
                       (_m + 'nzdetail', 'Detail', 1, 8, 1, 'm%dnz' % _i), (_m + 'nzwarp', 'Swirl', 0, 2, 0.01, 'm%dnz' % _i),
@@ -1262,12 +1262,29 @@ def _recDel(f, tries):
     except Exception:
         if tries > 0: run("op('/project1/remote_cb').module._recDel(%r, %d)" % (f, tries - 1), delayFrames=30)
 
+TLIB_FILE = project.folder + '/td/textlib.json'               # SAVED WORDS: text buttons shared by every remote
+def tlibGet():
+    try:
+        v = json.load(open(TLIB_FILE, encoding='utf-8'))
+        return [str(x) for x in v if isinstance(x, str) and x.strip()][:60]
+    except Exception: return []
+def tlibEdit(do, v):
+    L = tlibGet(); v = str(v or '')[:900]
+    if not v.strip(): return L
+    if do == 'add': L = [v] + [x for x in L if x != v]
+    elif do == 'del': L = [x for x in L if x != v]
+    L = L[:60]
+    try:
+        tmp = TLIB_FILE + '.tmp'; json.dump(L, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); os.replace(tmp, TLIB_FILE)
+    except Exception as e: print('textlib save failed', e)
+    return L
+
 def state():
     C = _C()
     return {'t': 'state', 'prep': prepMsg()['jobs'], 'rec': recMsg(), 'pars': _pars(), 'presets': _presets(), 'presetmov': _presetsMoving(), 'presetdata': _presetData(), 'layers': _layers(), 'looks': _E().lookNames(),
             'queue': {'v': _E().qMsg()['v'], 'pos': _E().qMsg()['pos']}, 'lcols': {k: v for k, v in _E().LCOL.items()},
             'fxbeat': sorted(_E().BEATFX), 'tfx': _E().tLive(), 'tcol': {t: dict(v) for t, v in _E().TCOL.items()},
-            'bank': _E().bankList(), 'archn': len(_E().archList()), 'b': _E().S.get('bank', 0), 'mons': _E().projMonitors(), 'quick': _E().quickAll(), 'store': _E().storeInfo(), 'local': localLink(),
+            'bank': _E().bankList(), 'archn': len(_E().archList()), 'b': _E().S.get('bank', 0), 'mons': _E().projMonitors(), 'quick': _E().quickAll(), 'tlib': tlibGet(), 'store': _E().storeInfo(), 'local': localLink(),
             'models': [dict({'name': n, 'label': l, 'anim': n.startswith('anim_')}, **({'loop': _E().animLoop(_E().animInfo(n))} if n.startswith('anim_') else {}))
                        for n, l in zip(C.par.Model.menuNames, C.par.Model.menuLabels)],
             'audioin': audioInputs(),
@@ -1800,6 +1817,8 @@ def handle(msg, reply):
             elif msg.get('do') == 'stop': recStop()
             elif msg.get('do') == 'discard': recDiscard(); _all(dict(recMsg(), discarded=True)); return
             _all(recMsg())
+        elif t == 'tlib':                                          # saved words: add / remove a button
+            _all({'t': 'tlib', 'v': tlibEdit(msg.get('do'), msg.get('v'))})
         elif t == 'quick':                                         # pinned controls for LIVE
             ok = E.quickEdit(msg.get('do'), 'all' if msg.get('scope') == 'all' else 'preset', msg.get('item') or {}, msg.get('slot'), int(msg.get('d') or 0))
             _all({'t': 'quick', 'v': E.quickAll()})

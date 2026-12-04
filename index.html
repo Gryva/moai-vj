@@ -414,6 +414,10 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .tog{border-radius:var(--r2);padding:15px;font-weight:700;letter-spacing:.1em;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
 .tog.on{background:var(--lime);color:#0b0a0f;border-color:transparent}
 .recent{display:flex;gap:6px;overflow-x:auto;margin:8px -16px 0;padding:0 16px 2px}
+.tlib{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tlib:empty{display:none}.tlib .tl{display:inline-flex;align-items:stretch;border-radius:var(--r2);background:var(--panel2);border:1px solid color-mix(in srgb,var(--lime) 45%,transparent);overflow:hidden;max-width:100%}
+.tlib .tl button{padding:9px 12px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}.tlib .tl .x{padding:9px 9px;opacity:.55;font-weight:400}.tlib .tl .x:hover{opacity:1}
+.trow.t3{grid-template-columns:1fr auto auto}.recent .sv{border:1px solid color-mix(in srgb,var(--lime) 45%,transparent);font-weight:700}
+.mspdbox{margin:4px 0 10px}.mspdbox[hidden]{display:none}.mspdbox .mspd{margin-bottom:4px}
 .recent button{flex:0 0 auto;padding:8px 12px;border-radius:var(--r2);background:var(--panel2);font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .opts button{border-radius:var(--r1);background:var(--panel);border:1px solid var(--line);padding:11px 4px;font-size:12px;font-weight:700;color:var(--mute)}
@@ -822,7 +826,8 @@ header .r1 .fps{font:500 12px var(--mono)}
     <div class="card" id="cardText"><div class="ch"><b>Text</b><button class="tg" id="t-Texton" data-tog="Texton">OFF</button></div>
       <div class="cb">
             <textarea class="tin" id="tin" maxlength="900" rows="2" placeholder="Type your text… (Enter = new line)"></textarea>
-    <div class="trow"><button class="go" id="tsend">SHOW TEXT</button><button class="capsb" data-caps="1">⇪ CAPS</button></div>
+    <div class="trow t3"><button class="go" id="tsend">SHOW TEXT</button><button class="capsb" data-tsave="1" title="Keep these words as a button">★ SAVE</button><button class="capsb" data-caps="1">⇪ CAPS</button></div>
+    <div class="tlib" data-tlib="1"></div>
     <div class="recent" id="recent"></div>
     <h2>Effect</h2><div class="opts" id="o-Textmode"></div>
     <h2>Position</h2><div class="tposw"><div class="opts tpos" id="o-Textlayout"></div><div class="tmv" id="g-textpos"></div></div>
@@ -853,7 +858,8 @@ header .r1 .fps{font:500 12px var(--mono)}
     <div class="card hide" id="cardT2"><div class="ch"><b>Text 2</b><button class="tg" id="t-T2on" data-tog="T2on">OFF</button></div>
       <div class="cb">
     <textarea class="tin" id="tin2" maxlength="900" rows="2" placeholder="Type your text… (Enter = new line)"></textarea>
-    <div class="trow"><button class="go" data-tsend="2">SHOW TEXT</button><button class="capsb" data-caps="2">⇪ CAPS</button></div>
+    <div class="trow t3"><button class="go" data-tsend="2">SHOW TEXT</button><button class="capsb" data-tsave="2" title="Keep these words as a button">★ SAVE</button><button class="capsb" data-caps="2">⇪ CAPS</button></div>
+    <div class="tlib" data-tlib="2"></div>
     <h2>Effect</h2><div class="opts" id="o-T2mode"></div>
     <h2>Position</h2><div class="tposw"><div class="opts tpos" id="o-T2layout"></div><div class="tmv" id="g-text2pos"></div></div>
     <h2>Direction</h2><div class="opts" id="o-T2dir"></div>
@@ -883,7 +889,8 @@ header .r1 .fps{font:500 12px var(--mono)}
     <div class="card hide" id="cardT3"><div class="ch"><b>Text 3</b><button class="tg" id="t-T3on" data-tog="T3on">OFF</button></div>
       <div class="cb">
     <textarea class="tin" id="tin3" maxlength="900" rows="2" placeholder="Type your text… (Enter = new line)"></textarea>
-    <div class="trow"><button class="go" data-tsend="3">SHOW TEXT</button><button class="capsb" data-caps="3">⇪ CAPS</button></div>
+    <div class="trow t3"><button class="go" data-tsend="3">SHOW TEXT</button><button class="capsb" data-tsave="3" title="Keep these words as a button">★ SAVE</button><button class="capsb" data-caps="3">⇪ CAPS</button></div>
+    <div class="tlib" data-tlib="3"></div>
     <h2>Effect</h2><div class="opts" id="o-T3mode"></div>
     <h2>Position</h2><div class="tposw"><div class="opts tpos" id="o-T3layout"></div><div class="tmv" id="g-text3pos"></div></div>
     <h2>Direction</h2><div class="opts" id="o-T3dir"></div>
@@ -1141,7 +1148,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-11-20a';
+const BUILD = '2026-12-04a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1204,6 +1211,7 @@ function onMsg(m){
   if (m.t === 'state' && !recFmtSend._s) { recFmtSend._s = 1; setTimeout(() => send({t:'rec', do:'guide', guide:store.get('recguide', true)}), 300); }
   if ((m.t === 'rec' || (m.t === 'state' && m.rec)) && (m.fmt || (m.rec && m.rec.fmt))) { const f = m.fmt || m.rec.fmt; if (f !== store.get('recfmt', '16:9')) { store.set('recfmt', f); recFmtUI(); if (m.t === 'rec' && !m.on) toast(f === '9:16' ? '📱 Phone preset: recording switched to 9:16' : 'Recording back to 16:9'); } }
   if (m.t === 'state') setTimeout(fxfadeUI, 0);
+  if (m.t === 'state') setTimeout(tlibUI, 0);
   if (m.t === 'prep' || (m.t === 'state' && m.prep)) prepState(m.t === 'prep' ? m.jobs : m.prep);
   if (m.t === 'toast' && m.msg) toast(m.msg);
   if (m.t === 'trash') { TRASH = m.v; renderMedia(); }
@@ -1240,6 +1248,7 @@ function onMsg(m){
   else if (m.t === 'lcols') { Object.assign(S.lcols, m.v); if (FXT_SEL === 'all') for (const k in m.v) colUI(k); }
   else if (m.t === 'added') { delete SHUT['cardM' + m.slot]; setTimeout(() => { const c = $('#cardM' + m.slot); if (c) c.scrollIntoView({behavior:'smooth', block:'start'}); }, 400); }
   else if (m.t === 'quick') { S.quick = m.v; renderQuick(); }
+  else if (m.t === 'tlib') { S.tlib = m.v || []; tlibUI(); }
   else if (m.t === 'tcols') { S.tcol = S.tcol || {}; Object.assign(S.tcol[m.tgt] = S.tcol[m.tgt] || {}, m.v); if (FXT_SEL === m.tgt) for (const k in m.v) colUI(k); }
   else if (m.t === 'media') { const old = {}; (S.media || []).forEach(x => { if (x.thumb) old[x.id] = x.thumb; });
     S.media = m.v.map(x => Object.assign(x, x.thumb ? {} : {thumb: old[x.id] || ''})); renderMedia(); cards(); }
@@ -1424,6 +1433,8 @@ function mediaCardsBuild(){               // 6 cards exist once; only added laye
             <div class="sub pinl"><span>Direction</span></div><div class="nzdirs">${[['↖',315],['↑',270],['↗',225],['←',0],['',-1],['→',180],['↙',45],['↓',90],['↘',135]].map(([a, v]) => v < 0 ? '<i></i>' : `<button data-nzset="${i}" data-k="nzdir" data-v="${v}">${a}</button>`).join('')}</div>
             <div class="nzslot" data-nzs="nzwarp"></div><div class="nzslot" data-nzs="nzreact"></div></div>
           <div id="g-m${i}nz" class="hidsl"></div></div>
+        <div class="mspdbox" data-mspdbox="${i}"><div class="mspd">${[['0','❚❚'],['0.25','¼×'],['0.5','½×'],['1','1×'],['2','2×'],['4','4×']].map(([v, l]) => `<button data-mspd="${i}" data-v="${v}">${l}</button>`).join('')}</div>
+          <div id="g-m${i}play" class="mplaysl"></div></div>
         <div class="mtabs" data-mtabs="${i}">${[["frame","FRAME"],["time","TIME"],["look","LOOK"],["cues","CUES"]].map(([k, l]) => `<button data-mtab="${k}" data-mtabi="${i}">${l}<i></i></button>`).join("")}</div>
         <details class="box mbox mgrp mframe tabp"><summary>FRAME<span id="sum-m${i}frame"></span></summary>
           <div class="mfitbox"><div class="seg sm" data-mfitseg="${i}"><button data-mfit="${i}" data-v="0">FILL SCREEN</button><button data-mfit="${i}" data-v="1">WHOLE PICTURE</button></div>
@@ -1435,8 +1446,6 @@ function mediaCardsBuild(){               // 6 cards exist once; only added laye
         <details class="box mbox mgrp mplay tabp"><summary>TIME<span id="sum-m${i}play"></span></summary>
           <div class="mtl" data-mtl="${i}"><div class="mtlin"><b class="mtsel"></b><i class="mtph"></i></div><i class="preph h0" data-mth="in"></i><i class="preph h1" data-mth="out"></i></div>
           <div class="mtt"><span data-mtt="in"></span><span data-mtt="len"></span><span data-mtt="out"></span></div>
-          <div class="mspd">${[['0.25','¼×'],['0.5','½×'],['1','1×'],['2','2×'],['4','4×']].map(([v, l]) => `<button data-mspd="${i}" data-v="${v}">${l}</button>`).join('')}</div>
-          <div id="g-m${i}play" class="mplaysl"></div>
           <div class="btns" style="grid-template-columns:1fr;margin-top:6px"><button class="btn" data-mplayreset="${i}">NORMAL SPEED · FULL LENGTH</button></div></details>
         <div class="dhost" id="dhost${i}"></div><button class="btn dpick" data-dpick="${i}">✎ DRAW ON THIS LAYER</button>
         <details class="box mbox mkey tabp" style="margin-top:8px"><summary>LOOK · remove background<span id="sum-m${i}key"></span></summary>
@@ -1568,11 +1577,12 @@ function mediaCardsUI(p){
     c.querySelector('.rcbox').hidden = !rc; if (rc) { rcUI(i, p); $$(`[data-rcsw="${i}"]`).forEach(b => b.classList.toggle('on', b.dataset.v === (p[m + 'rcol'] || '#000000'))); const o = c.querySelector('[data-rcop]'); if (o && !(touching['rcop' + i] > performance.now())) { o.value = p[m + 'alpha'] ?? 1; o._show && o._show(); } } mfb.classList.toggle('open', !lib.hidden);
     c.querySelector('.nzbox').hidden = !nz; if (nz) { nzUI(i, p); gtabsUI(); }
     c.querySelector('.mplay').hidden = !vid;
+    { const gif = /\.gif$/i.test(f || ''); const sb = c.querySelector('.mspdbox'); if (sb) sb.hidden = !(vid || gif) || !f; }   // SPEED: every video and GIF
     c.querySelector('.mfitbox').hidden = dr || nz || !f || p[m + 'mode'] === 'object';
     $$(`[data-mfit="${i}"]`).forEach(b => b.classList.toggle('on', (+b.dataset.v === 1) === !!p[m + 'fit']));
     const z = c.querySelector(`[data-mzoom="${i}"]`); if (z && !(touching['mz' + i] > performance.now())) { z.value = p[m + 'fzoom'] ?? 1; z._show && z._show(); }
-    { const sp = +p[m + 'speed'] || 1, tr = (+p[m + 'trimin'] || 0) > 0.001 || (p[m + 'trimout'] != null && +p[m + 'trimout'] < 0.999);
-      $('#sum-m' + i + 'play').textContent = [sp !== 1 ? sp.toFixed(2) + '×' : '', tr ? 'trimmed' : ''].filter(Boolean).join(' · '); }
+    { const sp = +(p[m + 'speed'] ?? 1), tr = (+p[m + 'trimin'] || 0) > 0.001 || (p[m + 'trimout'] != null && +p[m + 'trimout'] < 0.999);
+      $('#sum-m' + i + 'play').textContent = [sp < 0.001 ? 'paused' : sp !== 1 ? sp.toFixed(2) + '×' : '', tr ? 'trimmed' : ''].filter(Boolean).join(' · '); }
     c.querySelector('.mkey').hidden = dr || nz || rc; c.querySelector('.mup').hidden = dr || nz || rc;
     c.querySelector('.dpick').hidden = !dr || DR.slot === i; c.querySelector('.dhost').hidden = !dr; });
   const ds = MS.filter(i => p['M' + i + 'on'] && p['M' + i + 'kind'] === 'draw');
@@ -1756,8 +1766,8 @@ function mCropMove(e){ const {i, ed, r, m} = MCROP, x = Math.max(0, Math.min(1, 
 function mTimeUI(i){ const tl = $(`[data-mtl="${i}"]`); if (!tl) return; const p = S.pars, m = 'M' + i, a = +(p[m + 'trimin'] ?? 0), b = +(p[m + 'trimout'] ?? 1), d = (VT[i] || [0, 0])[1];
   tl.querySelector('.mtsel').style.left = a * 100 + '%'; tl.querySelector('.mtsel').style.width = Math.max(0.5, (b - a) * 100) + '%';
   tl.querySelector('.h0').style.left = `calc(22px + (100% - 44px) * ${a} - 20px)`; tl.querySelector('.h1').style.left = `calc(22px + (100% - 44px) * ${b})`;
-  const T = k => $(`[data-mtl="${i}"] + .mtt [data-mtt="${k}"]`), sp = +p[m + 'speed'] || 1;
-  if (T('in')) { T('in').textContent = d ? fmtT(a * d) : Math.round(a * 100) + '%'; T('out').textContent = d ? fmtT(b * d) : Math.round(b * 100) + '%'; T('len').textContent = d ? 'plays ' + fmtT((b - a) * d / sp) : ''; }
+  const T = k => $(`[data-mtl="${i}"] + .mtt [data-mtt="${k}"]`), sp = +(p[m + 'speed'] ?? 1);
+  if (T('in')) { T('in').textContent = d ? fmtT(a * d) : Math.round(a * 100) + '%'; T('out').textContent = d ? fmtT(b * d) : Math.round(b * 100) + '%'; T('len').textContent = !d ? '' : sp > 0.001 ? 'plays ' + fmtT((b - a) * d / sp) : 'paused'; }
   $$(`[data-mspd="${i}"]`).forEach(x => x.classList.toggle('on', Math.abs(+x.dataset.v - sp) < 0.01)); }
 function mTimeTick(i){ const tl = $(`[data-mtl="${i}"]`), v = VT[i]; if (!tl || !v || !v[1]) return; const ph = tl.querySelector('.mtph'); if (ph) ph.style.left = Math.min(100, v[0] / v[1] * 100) + '%'; }
 document.addEventListener('pointerdown', e => { const h = e.target.closest('[data-mth]'); if (!h) return; e.preventDefault(); const tl = h.closest('[data-mtl]'), i = +tl.dataset.mtl;
@@ -2052,9 +2062,15 @@ function buildText(){
     $('#tcolbox' + n).innerHTML = ccBox('text' + n, 'Text colour', true); ccBind($('#tcolbox' + n)); ccUI('text' + n); });
   renderRecent();
 }
+function tlibUI(){ const L = (S && S.tlib) || [];                     // SAVED WORDS: tap = on screen, × = remove (shared by every device)
+  $$('[data-tlib]').forEach(el => { const n = el.dataset.tlib; el.innerHTML = L.map(t => `<span class="tl"><button data-tlibgo="${n}|${encodeURIComponent(t)}" title="${esc(t)}">${esc(t.replace(/\n/g, ' / '))}</button><button class="x" data-tlibx="${encodeURIComponent(t)}" aria-label="Remove">×</button></span>`).join(''); });
+  qRecent(); }
+function tlibSave(n){ const ti = n === 1 ? $('#tin') : $('#tin' + n), v = capsOf(String(n), (ti ? ti.value : '').replace(/\n+$/, ''));
+  if (!v.trim()) { toast('Type the words first'); return; } send({t:'tlib', do:'add', v}); toast('★ Saved — tap it any time'); buzz(12); }
+function tlibGo(n, v){ if (n === 1) { $('#tin').value = v; showText(); } else { const ti = $('#tin' + n); if (ti) { ti.value = v; showTextN(n); } } }
 function renderRecent(){ $('#recent').innerHTML = store.get('recent', []).map(t => `<button data-recent="${encodeURIComponent(t)}">${esc(t)}</button>`).join(''); qRecent(); }
-function qRecent(){ const r = store.get('recent', []); $$('#qk [data-qrec]').forEach(el => { const n = el.dataset.qrec, cur = S && S.pars[QTP(+n) + 'str'];
-  el.innerHTML = r.filter(t => t !== cur).map(t => `<button data-qrecent="${n}|${encodeURIComponent(t)}">${esc(t)}</button>`).join(''); el.hidden = !el.innerHTML; }); }
+function qRecent(){ const sv = (S && S.tlib) || [], r0 = store.get('recent', []), r = sv.concat(r0.filter(x => !sv.includes(x))); $$('#qk [data-qrec]').forEach(el => { const n = el.dataset.qrec, cur = S && S.pars[QTP(+n) + 'str'];
+  el.innerHTML = r.filter(t => t !== cur).map(t => `<button${sv.includes(t) ? ' class="sv"' : ''} data-qrecent="${n}|${encodeURIComponent(t)}">${sv.includes(t) ? '★ ' : ''}${esc(t)}</button>`).join(''); el.hidden = !el.innerHTML; }); }
 function recentAdd(v){ if (!v.trim()) return; store.set('recent', [v].concat(store.get('recent', []).filter(x => x !== v)).slice(0, 10)); renderRecent(); }
 const TADIR_ANIMS = ['scroll', 'wave', 'tile', 'bounce'];
 function textBehind(n){ const k = n === 1 ? 'text' : 'text' + n, o = layerOrder(); for (const t of o) { if (t === k) return false; if (!/^text/.test(t) && layerInfo(t) && layerInfo(t).on && !layerInfo(t).hid) return true; } return false; }
@@ -3491,7 +3507,7 @@ document.addEventListener('click', e => {
     $('#shA').innerHTML = `<button class="pri dng" data-sh="trempty">🗑 Delete them for good</button><button data-sh="cancel">Cancel</button>`; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); buzz(); return; }
   if (d.mfback) { binOf(+d.mfback).f = null; renderMedia(); buzz(); return; }
   if (d.mfall) { binOf(+d.mfall).all = true; renderMedia(); return; }
-  if (d.mspd) { const k = 'M' + d.mspd + 'speed', v = +d.v; S.pars[k] = v; send({t:'set', p:k, v}); mTimeUI(+d.mspd); build(); buzz(); return; }
+  if (d.mspd) { const k = 'M' + d.mspd + 'speed', v = Math.max(0, +d.v); S.pars[k] = v; send({t:'set', p:k, v}); mTimeUI(+d.mspd); build(); buzz(); return; }
   if (d.mqpin) { const sl = +d.mslot, id = d.mqpin, inQ = qList().some(x => x.k === 'vids' && x.t === 'm' + sl && (x.ids || []).includes(id));
     send({t:'quick', do:inQ ? 'drop' : 'add', scope:S.b ? 'preset' : 'all', slot:S.b, item:{k:'vids', t:'m' + sl, ids:[id]}}); e.target.classList.toggle('on', !inQ);
     toast(inQ ? 'Taken out of the quick switch' : '📌 In the quick switch · LIVE → Quick controls · tap a clip there to swap to it'); buzz(); return; }
@@ -3701,6 +3717,9 @@ document.addEventListener('click', e => {
     if (d.tp === 'Motion' && d.tv === 'spin' && !S.pars.Autospin) { S.pars.Autospin = true; send({t:'set', p:'Autospin', v:true}); }
     syncText(S.pars); applyPars(S.pars); buzz(); }
   else if (d.recent) { $('#tin').value = decodeURIComponent(d.recent); showText(); }
+  else if (d.tsave) tlibSave(+d.tsave);
+  else if (d.tlibgo) { const [n, t] = d.tlibgo.split('|'); tlibGo(+n, decodeURIComponent(t)); }
+  else if (d.tlibx) { const t = decodeURIComponent(d.tlibx); if (confirm('Remove the saved words “' + t + '”?')) send({t:'tlib', do:'del', v:t}); }
   else if (t.id === 'tsend') showText();
   else if (d.tsend) showTextN(+d.tsend);
   else if (t.id === 'chpass') { const np = prompt('New remote password (leave empty to remove the lock):'); if (np !== null) {
