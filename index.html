@@ -370,9 +370,9 @@ details.box summary::-webkit-details-marker{display:none}details.box summary::af
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:var(--r1);background:linear-gradient(90deg,var(--acc,var(--hot)) var(--p,50%),var(--panel2) var(--p,50%))}
 input[type=range]::-moz-range-track{height:6px;border-radius:var(--r1);background:var(--panel2)}input[type=range]::-moz-range-progress{height:6px;border-radius:var(--r1);background:var(--acc,var(--hot))}
-input.huer::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}input.huer::-moz-range-track{height:12px;background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}input.huer::-moz-range-progress{background:transparent}input.huer::-webkit-slider-thumb{margin-top:-7px}
+input.huer::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}input.huer::-moz-range-track{height:12px;background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}input.huer::-moz-range-progress{background:transparent}input.huer::-webkit-slider-thumb{margin-top:-7px!important}input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);box-shadow:0 2px 10px #000a}
 .qhsw{width:18px;height:18px;border-radius:50%;flex:0 0 auto;border:2px solid var(--ink);margin-left:auto}.qhue .top{display:flex;align-items:center;gap:8px}.hsvpin{margin-top:6px;width:100%}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:32px;border-radius:50%;background:var(--ink);margin-top:-10px;box-shadow:0 2px 10px #000a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);margin-top:-10px;box-shadow:0 2px 10px #000a}
 input[type=range]::-moz-range-thumb{width:26px;height:32px;border:0;border-radius:50%;background:var(--ink)}
 
 /* cam */
@@ -1151,7 +1151,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-04d';
+const BUILD = '2026-12-04e';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2170,7 +2170,10 @@ function bindSlider(el, id, onv){
   el.addEventListener('pointerdown', () => touching[id] = Infinity);
   const end = () => touching[id] = performance.now() + 600;
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('change', end);
-  el.addEventListener('input', () => { show(); touching[id] = Infinity; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => onv(+el.value)); });
+  let last = 0, tm = 0; const go = () => { last = performance.now(); tm = 0; onv(+el.value); };
+  el.addEventListener('input', () => { show(); touching[id] = Infinity; const dt = performance.now() - last;    // at most ~30 messages a second: the picture follows smoothly, the rig isn't flooded
+    if (dt >= 33) { clearTimeout(tm); go(); } else if (!tm) tm = setTimeout(go, 33 - dt); });
+  el.addEventListener('change', () => { clearTimeout(tm); go(); });
 }
 let EDIT = false;                                            // friends get the simple preset view; EDIT unlocks the rest
 /* ⟳ refresh: same version -> fresh data without reloading (stays full screen); new version -> reload, one tap back to full screen */
@@ -2544,7 +2547,7 @@ function pfTarget(dir){                    // next / previous: the set list when
 function pfStep(dir){ if (ui.setlist && S.queue && (S.queue.v || []).length) { qGo((S.queue.pos < 0 ? 0 : S.queue.pos) + dir); }
   else { const n = pfTarget(dir); if (n) go(n); } setTimeout(pfUI, 120); }
 /* ---------------- quick controls: pinned sliders / switches / effect settings on LIVE ---------------- */
-const qid = it => [it.k, it.p || it.t || it.a || '', it.e || it.b || '', it.f || ''].join(':');
+const qid = it => [it.k, it.p || it.t || it.a || '', it.e || it.b || '', it._f0 || it.f || ''].join(':');
 function mediaFile(i){                   // " · clip-name" so Video 1 and Video 2 can't be mixed up
   const f = S.pars['M' + i + 'file']; if (!f || S.pars['M' + i + 'kind'] === 'draw') return '';
   const n = f.split('/').pop().replace(/\.[^.]+$/, ''); return ' · ' + (n.length > 22 ? n.slice(0, 21) + '…' : n);
@@ -2568,7 +2571,7 @@ function qLabel(it){
   if (it.k === 'hue') return hueName(it);
   if (it.k === 'fxp') { const l = S.layers.find(x => x.k === it.e) || {label:it.e}; return [it.t === 'all' ? 'All layers' : tgtName(it.t), it.name || l.label, 'Setting']; }
   if (it.k === 'fx') { const l = S.layers.find(x => x.k === it.e) || {label:it.e};
-    const pkl = { deg:'Hue shift', sp:'Speed', amt:'Amount', bb:'Beat', ang:'Direction', n:'Copies' };
+    const pkl = { deg:'Hue shift', sp:'Speed', amt:'Amount', bb:'Beat', ang:'Direction', n:'Copies', z:'Zoom' };
     return [it.t === 'all' ? 'All layers' : tgtName(it.t), l.label, it.f === 'amt' ? 'Amount' : it.f === 'on' ? 'On / off' : /^pk:/.test(it.f) ? ((GFX[it.e] && 'abcd'.includes(it.f.slice(3)) ? GFX[it.e]['abcd'.indexOf(it.f.slice(3))] : pkl[it.f.slice(3)] || it.f.slice(3))) : (l.p1label || 'Setting')]; }
   const sd = (S.sliders || []).find(x => x.p === it.p);
   const raw = it.p.replace(/^(M\d|T\d(?=on|str)|Text(?=on))/, '');
@@ -2587,7 +2590,8 @@ function qUsed(it){ if (it.k !== 'fx') return true;
   const k = S.b + '|' + (it.t || 'all'), set = QSEEN[k] || (QSEEN[k] = new Set());
   const on = it.t && it.t !== 'all' ? ((S.tfx || {})[it.t] || []).some(r => r[0] === it.e && r[1]) : !!(S.layers.find(l => l.k === it.e) || {}).on;
   if (on) set.add(it.e); return set.has(it.e); }
-function qList(){ const Q = S.quick || {all:[], p:{}}; return [].concat((Q.p || {})[S.b] || [], (Q.all || []).filter(qUsed)).filter(qAlive); }
+function qList(){ const Q = S.quick || {all:[], p:{}}; return [].concat((Q.p || {})[S.b] || [], (Q.all || []).filter(qUsed)).filter(qAlive)
+  .map(it => it.k === 'fx' && it.f === 'p1' && (GFX[it.e] || it.e === 'zoom') ? Object.assign({}, it, {f:it.e === 'zoom' ? 'pk:z' : 'pk:a', _f0:'p1'}) : it); }   // pinned before the effect had 4 settings: its main one
 function sheetPin(it){
   const pre = S.b && S.bank[S.b - 1], Q = S.quick || {all:[], p:{}};
   const inP = pre && ((Q.p || {})[S.b] || []).some(x => qid(x) === qid(it)), inA = (Q.all || []).some(x => qid(x) === qid(it));
@@ -2684,7 +2688,7 @@ function renderQuick(){
       return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${esc(L.label || it.e)}</b><i class="ck">✓</i>${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}${fd != null ? `<i class="qffd">${fd ? fd + ' s' : 'CUT'}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Transition, move or remove">⋯</button></div>`; }
     if (it.k === 'tog' || it.f === 'on') return `<div class="ctl qrow qbigrow"><button class="qbig" data-qtog="${i}"><i class="qly">${esc(ly)}</i><b>${esc(nm.replace(/ · on \/ off$/, ''))}</b></button><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`;
     if (it.k === 'fx') { const l = S.layers.find(x => x.k === it.e) || {};
-      const [mn, mx, st] = it.f === 'amt' ? [0, 1, 0.01] : /^pk:/.test(it.f) ? [0, 99, 1] : [l.p1min, l.p1max, l.p1step];
+      const [mn, mx, st] = it.f === 'amt' ? [0, 1, 0.01] : it.f === 'pk:z' ? [0, 999, 1] : /^pk:/.test(it.f) ? [0, 99, 1] : [l.p1min, l.p1max, l.p1step];
       return `<div class="ctl">${lab}<input type="range" id="s-qk_${i}" data-qki="${i}" min="${mn}" max="${mx}" step="${st}" style="--acc:${GC[l.g] || '#c7ff3d'}"></div>`; }
     const sd = (S.sliders || []).find(x => x.p === it.p); if (!sd) return '';
     return `<div class="ctl">${lab}<input type="range" id="s-qk_${i}" data-qki="${i}" min="${sd.min}" max="${sd.max}" step="${sd.step}" style="--acc:${ACC[sd.group] || '#c7ff3d'}"></div>`; }).join('');
@@ -2835,6 +2839,7 @@ const PK = {
   rotate: [['fill', 1000, 10], ['dir', 100, 10], ['sp', 1, 100]],
   dvd:    [['cc', 1e6, 10], ['an', 1e4, 100], ['sp', 100, 100], ['sz', 1, 100]],
   glitter:[['beat', 1e6, 10], ['sty', 1e4, 100], ['amt', 100, 100], ['sp', 1, 100]]};
+PK.zoom = [['f', 1e4, 10], ['z', 1, 1000], ['m', 1000, 10], ['bb', 1e5, 100]];   // zoom 0.25x .. 4x, what shows outside when zoomed out, beat push
 Object.keys(GFX).forEach(k => PK[k] = [['f', 1e8, 10], ['a', 1e6, 100], ['b', 1e4, 100], ['c', 100, 100], ['d', 1, 100]]);
 const GLIT = [['PINK','linear-gradient(135deg,#ff3fb3,#ffc2ea)'],['BABY BLUE','linear-gradient(135deg,#4db3ff,#d1f2ff)'],['PURPLE','linear-gradient(135deg,#8c33ff,#e6b3ff)'],['GOLD','linear-gradient(135deg,#d98c14,#fff08c)'],
   ['DISCO','repeating-conic-gradient(#777 0 25%,#fff 0 50%) 0 0/8px 8px'],['RAINBOW','linear-gradient(90deg,#ff4d4d,#ffd24d,#4dff88,#4dc3ff,#c94dff)'],['HEARTS','radial-gradient(circle at 30% 40%,#fff 0 6%,transparent 7%),linear-gradient(135deg,#f2144d,#ff8cb3)'],
@@ -3154,11 +3159,12 @@ function prepMark(k){ const j = PREPJ.find(x => x.id === PREPSEL), v = $('#prepV
   if (k === 'in') { if (t >= o.out - 0.2) o.out = d; o.in = Math.max(0, Math.min(t, o.out - 0.2)); }
   else { if (t <= o.in + 0.2) o.in = 0; o.out = Math.min(d, Math.max(t, o.in + 0.2)); }
   PFREE = false; PV.t = undefined; prepTL(j); if (k === 'out') pSeek(v, Math.max(o.in, o.out - 1.5)); toast(k === 'in' ? 'Clip starts at ' + fmtT(o.in) : 'Clip ends at ' + fmtT(o.out)); }
-function pkDec(k, p){ if (GFX[k] && (+p || 0) < 2) return {f:1, a:Math.round((+p || 0) * 99), b:50, c:50, d:50};   // older presets: one value = the main setting
+function pkDec(k, p){ if (k === 'zoom' && (+p || 0) < 10) { let z = +p || 0; z = z < 1 ? 1 + z : z; return {f:1, z:Math.round(Math.log(z / 0.25) / Math.log(16) * 999), m:1, bb:0}; }   // older presets: a plain zoom in
+  if (GFX[k] && (+p || 0) < 2) return {f:1, a:Math.round((+p || 0) * 99), b:50, c:50, d:50};   // older presets: one value = the main setting
   if (k === 'hue' && (+p || 0) < 2) return {f:1, mode:0, sp:Math.round((+p || 0) * 99), deg:0};   // old hue presets: cycle speed only
   if (k === 'swirl' && (+p || 0) < 2) return {f:1, mode:0, sp:30, amt:Math.round((+p || 0) * 99)};   // old swirl presets: just the amount
   p = Math.round(+p || 0); const c = {}; PK[k].forEach(([f, m, b]) => c[f] = Math.floor(p / m) % b); return c; }
-function pkEnc(k, c){ if (k === 'swirl' || k === 'hue' || GFX[k]) c.f = 1; return PK[k].reduce((a, [f, m]) => a + (c[f] || 0) * m, 0); }
+function pkEnc(k, c){ if (k === 'swirl' || k === 'hue' || k === 'zoom' || GFX[k]) c.f = 1; return PK[k].reduce((a, [f, m]) => a + (c[f] || 0) * m, 0); }
 function pkSet(box, c){ const k = box.dataset.pkk, p1 = pkEnc(k, c); box.dataset.pkv = p1; send({t:'layer', tgt:FXT_SEL, k, p1}); setLay(k, 'p1', p1); const L = S.layers.find(x => x.k === k); if (L) L.p1 = p1;
   const i = box.querySelector('.sppad i'); if (i && k === 'mask') pkDot(i, c); }
 function pkDot(i, c){ i.style.left = c.x / 99 * 100 + '%'; i.style.top = c.y / 99 * 100 + '%'; i.style.width = (1 + c.w / 99 * 60) * 2 * 9 / 16 + '%'; i.style.height = (1 + c.h / 99 * 60) * 2 + '%'; i.style.aspectRatio = 'auto'; i.style.borderRadius = c.shp ? '3px' : '50%'; }
@@ -3182,6 +3188,9 @@ function pkUI(l){ const k = l.k, c = pkDec(k, l.p1); let h = `<div data-pkk="${k
     + pkS(l, 'sp', 'Speed', c.sp) + segUI('Copies across', 'data-pkf="n" data-v', ['1','2','3','4','5','6','8','10'], c.n, [0,1,2,3,4,5,7,9])
     + pkS(l, 'bb', 'Push on the beat', c.bb) + '<p class="hint2">Whatever leaves one edge comes back on the other. Copies across repeats the picture as a seamless wall that moves together.</p>';
   if (k === 'beat') h += segUI('On every beat', 'data-pkf="md" data-v', ['GROW','SHRINK','FLASH','BLINK','SHAKE','SPIN'], c.md) + pkS(l, 'amt', 'How much', c.amt) + pkS(l, 'dec', 'Falls back (short → long)', c.dec);
+  if (k === 'zoom') h += `<div class="sub"><span data-qfx="${l.k}" data-qf="pk:z" title="Hold to pin to Quick">Zoom · out ← 1× → in</span><input type="range" data-pk="z" min="0" max="999" step="1" value="${c.z}" style="--acc:${GC[l.g]}"></div>`
+    + segUI('Outside the picture (zoomed out)', 'data-pkf="m" data-v', ['EMPTY','MIRRORED','REPEATED'], c.m) + pkS(l, 'bb', 'Push on the beat', c.bb)
+    + `<div class="btns" style="grid-template-columns:1fr;margin-top:4px"><button class="btn" data-pkz="1">1× · NO ZOOM</button></div>`;
   if (GFX[k]) { h += GFX[k].map((lab, j) => lab === '—' ? '' : pkS(l, 'abcd'[j], lab, c['abcd'[j]])).join('') + `<div class="btns" style="grid-template-columns:1fr;margin-top:4px"><button class="btn" data-gfxreset="${k}">RESET THESE SETTINGS</button></div>`; }
   if (k === 'dvd') h += pkS(l, 'sp', 'Speed', c.sp) + pkS(l, 'sz', 'Size', c.sz) + pkS(l, 'an', 'Angle', c.an) + segUI('On each bounce', 'data-pkf="cc" data-v', ['SAME COLOUR','NEW COLOUR'], c.cc);
   return h + '</div>'; }
@@ -3624,6 +3633,7 @@ document.addEventListener('click', e => {
   if (d.glon) { const t = d.glon, r = ((S.tfx || {})[t] || []).find(x => x[0] === 'glitter'), c = pkDec('glitter', r ? r[3] : 7050); c.sty = +d.v;
     send({t:'layer', tgt:t, k:'glitter', on:true, amt:1, p1:pkEnc('glitter', c)}); toast('Glitter: ' + GLIT[+d.v][0].toLowerCase()); buzz(); return; }
   if (d.gloff) { send({t:'layer', tgt:d.gloff, k:'glitter', on:false}); buzz(); return; }
+  if (d.pkz) { const box = e.target.closest('[data-pkk]'); if (box) { const c = pkDec('zoom', box.dataset.pkv); c.z = 499; pkSet(box, c); const s_ = box.querySelector('input[data-pk="z"]'); if (s_) { s_.value = 499; s_._show && s_._show(); } } buzz(); return; }
   if (d.gfxreset) { const box = e.target.closest('[data-pkk]'); if (box) { pkSet(box, {f:1, a:50, b:50, c:50, d:50}); box.querySelectorAll('input[data-pk]').forEach(x => { x.value = 50; x._show && x._show(); }); } buzz(); return; }
   if (d.pkf) { const box = e.target.closest('[data-pkk]'), c = pkDec(box.dataset.pkk, box.dataset.pkv); c[d.pkf] = +d.v; pkSet(box, c);
     box.querySelectorAll(`[data-pkf="${d.pkf}"]`).forEach(b => b.classList.toggle('on', b === t)); buzz(); return; }

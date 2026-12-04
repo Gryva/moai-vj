@@ -649,7 +649,7 @@ def _prepDownload(j):
 
 FFMPEG = os.path.join(project.folder, 'tools', 'ffmpeg.exe')
 SRCIDX = os.path.join(VIDEODIR, '.sources.json')                # which full video + settings each saved clip came from (to trim it again)
-def _safeName(x, n=60): return ''.join(ch for ch in str(x or '') if ch.isalnum() or ch in ' -_').strip()[:n]
+def _safeName(x, n=60): return ''.join(ch for ch in str(x or '') if ch.isalnum() or ch in ' -_').strip()[:n].rstrip(' .-_')   # Windows drops a trailing space / dot from folder names: never end with one
 def _srcRead():
     try:
         with open(SRCIDX, encoding='utf-8') as fh: return json.load(fh)

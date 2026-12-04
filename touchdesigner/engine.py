@@ -474,6 +474,14 @@ def pSet(g, k, p1):
         if p >= 10000: q = int(round(p)) - 10000; g.par.vec3valuex = (q // 100) / 99.0; g.par.vec3valuey = (q % 100) / 99.0
         else: g.par.vec3valuex = p; g.par.vec3valuey = p
         return
+    if k == 'zoom':                                                    # 10000 + push*1e5 + edges*1000 + z (0-999: zoom 0.25 .. 4, 499 = none); older: 0..1 = 1 + value, 1..4 = zoom
+        q = float(p1)
+        if q < 1.0: g.par.vec3valuex = 1.0 + q; g.par.vec3valuey = 0; g.par.vec3valuez = 0
+        elif q < 10.0: g.par.vec3valuex = q; g.par.vec3valuey = 0; g.par.vec3valuez = 0
+        else:
+            q = int(round(q)); z = (q % 1000) / 999.0
+            g.par.vec3valuex = 0.25 * (16.0 ** z); g.par.vec3valuey = (q // 1000) % 10; g.par.vec3valuez = ((q // 100000) % 100) / 99.0
+        return
     if k in GFX:                                                       # 1e8 + a*1e6 + b*1e4 + c*100 + d (each 0-99) -> uP.x .. uP.w; older presets: one value = a
         q = float(p1)
         if q < 2.0: g.par.vec3valuex = q; g.par.vec3valuey = g.par.vec3valuez = g.par.vec3valuew = 0.5
