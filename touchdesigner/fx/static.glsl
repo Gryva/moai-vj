@@ -31,9 +31,9 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = floor(uv * RES() / 2.0);
-  float n = hash(px + fract(uTime * 37.0) * 311.0);
-  float roll = smoothstep(0.02, 0.0, abs(fract(uv.y + uTime * 0.3) - 0.5)) * 0.4;
-  vec3 c = tex(uv + vec2((hash(vec2(floor(uv.y * 90.0), floor(uTime * 30.0))) - 0.5) * 0.01 * (1.0 + a.w * 4.0), 0.0));
+  float n = hash(px + fract(uTime * 74.0 * uP.w) * 311.0);                    // w: speed
+  float roll = smoothstep(0.02, 0.0, abs(fract(uv.y + uTime * 0.3) - 0.5)) * 0.8 * uP.y;   // y: rolling bar
+  vec3 c = tex(uv + vec2((hash(vec2(floor(uv.y * 90.0), floor(uTime * 30.0))) - 0.5) * 0.02 * uP.z * (1.0 + a.w * 4.0), 0.0));                                   // z: jitter
   c = mix(c, vec3(n), 0.15 + uP.x * 0.55 + a.w * 0.2) + roll;
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

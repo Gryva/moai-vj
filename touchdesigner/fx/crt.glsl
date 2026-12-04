@@ -33,9 +33,9 @@ void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec2 q = uv * 2.0 - 1.0;
   q *= 1.0 + dot(q, q) * (0.05 + uP.x * 0.15); vec2 s = q * 0.5 + 0.5;
   if (any(lessThan(s, vec2(0.0))) || any(greaterThan(s, vec2(1.0)))) { fragColor = TDOutputSwizzle(vec4(0.0, 0.0, 0.0, 1.0)); return; }
-  vec3 c = vec3(tex(s + vec2(0.0015, 0)).r, tex(s).g, tex(s - vec2(0.0015, 0)).b);
-  float yy = s.y * RES().y; c *= 0.75 + 0.25 * sin(yy * 3.14159);
-  float xx = s.x * RES().x; c *= vec3(0.85 + 0.15 * step(0.66, fract(xx / 3.0)), 0.85 + 0.15 * step(0.33, fract(xx / 3.0)) * step(fract(xx / 3.0), 0.66), 0.85 + 0.15 * step(fract(xx / 3.0), 0.33)) * 1.15;
+  vec3 c = vec3(tex(s + vec2(0.003 * uP.z, 0)).r, tex(s).g, tex(s - vec2(0.003 * uP.z, 0)).b);   // z: colour fringe
+  float yy = s.y * RES().y; c *= 1.0 - 0.5 * uP.y + 0.5 * uP.y * sin(yy * 3.14159);                    // y: scan lines
+  float xx = s.x * RES().x; c *= vec3(1.0 - 0.3 * uP.w + 0.3 * uP.w * step(0.66, fract(xx / 3.0)), 1.0 - 0.3 * uP.w + 0.3 * uP.w * step(0.33, fract(xx / 3.0)) * step(fract(xx / 3.0), 0.66), 1.0 - 0.3 * uP.w + 0.3 * uP.w * step(fract(xx / 3.0), 0.33)) * (1.0 + 0.3 * uP.w);   // w: pixel mask
   c *= smoothstep(1.0, 0.7, max(abs(q.x), abs(q.y))) * (1.0 + a.w * 0.25);
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

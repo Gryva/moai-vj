@@ -92,6 +92,7 @@ SLIDERS = MSLOT_SLIDERS + [
     ('Beatpulse', 'Beat pulse (bigger on the beat)', 0, 0.6, 0.01, 'mobj'), ('Pulsedecay', 'Pulse falls back in (s)', 0.05, 1.5, 0.01, 'mobj'),
     ('Modelscale', 'Size', 0.2, 3, 0.01, 'mobj'), ('Modelturn', 'Turn', -180, 180, 1, 'mobj'), ('Modeltilt', 'Tilt', -90, 90, 1, 'mobj'),
     ('T3amount', 'Amount', 0, 1, 0.01, 'text3'), ('T3size', 'Size', 0.3, 2.5, 0.01, 'text3'), ('T3glow', 'Glow', 0, 1.5, 0.01, 'text3'), ('T3speed', 'Speed', 0, 3, 0.01, 'text3'), ('T3react', 'Beat reaction', 0, 2, 0.01, 'text3'),
+    ('Motion3d', '3D speed (all 3D movement)', 0, 2, 0.01, 'motion'),
     ('Speed', 'Spin speed', -180, 180, 1, 'motion'),
     ('Spinboost', 'Bass spin boost', 0, 300, 1, 'motion'),
     ('Tilt', 'Model tilt', -60, 60, 1, 'motion'),
@@ -1567,6 +1568,7 @@ def _ensurePars():
         for n_, dv in (('Beatpulse', 0.0), ('Pulsedecay', 0.35)):
             if not hasattr(C.par, n_): pp = C.par.Opmodel.page.appendFloat(n_, label=n_)[0]; pp.default = dv; pp.val = dv
         if not hasattr(C.par, 'Fxfade'): pp = pg.appendFloat('Fxfade', label='Effect fade (s)')[0]; pp.default = 0.0; pp.val = 0.0
+        if not hasattr(C.par, 'Motion3d'): pp = pg.appendFloat('Motion3d', label='3D speed')[0]; pp.default = 1.0; pp.val = 1.0; pp.normMin = 0.0; pp.normMax = 2.0
         for n, dv in [('M%dalpha' % i, 1.0) for i in range(1, 7)] + [('Alphamodel', 1.0), ('Alphadraw', 1.0)] + [('M%dcontrast' % i, 1.0) for i in range(1, 7)] + [('Contrastmodel', 1.0), ('Contrastdraw', 1.0)]:
             if not hasattr(C.par, n): pp = pg.appendFloat(n, label=n)[0]; pp.default = dv; pp.val = dv
         for n, dv in [('M%dblend' % i, 'normal') for i in range(1, 7)] + [('Modelblend', 'normal'), ('Drawblend', 'screen')]:

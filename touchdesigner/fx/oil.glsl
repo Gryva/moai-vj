@@ -38,5 +38,6 @@ void main(){
     if (i <= 0 && j >= 0) { m[2] += c; s2[2] += c * c; } if (i >= 0 && j >= 0) { m[3] += c; s2[3] += c * c; } }
   vec3 best = vec3(0); float bv = 1e9;
   for (int k = 0; k < 4; k++) { vec3 mu = m[k] / 16.0; vec3 v = abs(s2[k] / 16.0 - mu * mu); float vv = v.r + v.g + v.b; if (vv < bv) { bv = vv; best = mu; } }
-  fragColor = TDOutputSwizzle(outc(uv, best * (1.0 + a.w * 0.2)));
+  best = mix(vec3(luma(best)), best, uP.y * 2.0);                              // y: colour richness
+  fragColor = TDOutputSwizzle(outc(uv, best * (1.0 + a.w * 0.4 * uP.z)));       // z: beat
 }

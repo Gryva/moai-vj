@@ -37,15 +37,15 @@ float character(int n, vec2 q){
   return 0.0; }
 void main(){
   vec4 a = uAudio; vec2 frag = vUV.st * RES();
-  float cs = 8.0;
+  float cs = floor(4.0 + uP.x * 8.0);                                         // x: letter size
   vec3 c = tex(floor(frag / cs) * cs / RES());
   float g = luma(c) * (1.0 + a.x * 0.8);
   int n = 0;
   if(g > 0.05) n = 4096; if(g > 0.2) n = 65600; if(g > 0.3) n = 332772; if(g > 0.4) n = 15255086;
   if(g > 0.5) n = 23385164; if(g > 0.6) n = 15252014; if(g > 0.7) n = 13199452; if(g > 0.8) n = 11512810;
   vec2 q = mod(frag / 4.0, 2.0) - vec2(1.0);
-  float rain = fract(floor(frag.x / cs) * 0.137 + uTime * (0.2 + a.y));
-  vec3 green = mix(fxTint(vec3(0.1, 1.0, 0.35), vUV.st), vec3(0.9, 1.0, 0.9), a.w * (uCA.w > 0.5 ? 0.3 : 1.0));
-  vec3 o = green * character(n, q) * (0.55 + 0.45 * rain + a.z * 0.5);
+  float rain = fract(floor(frag.x / cs) * 0.137 + uTime * (0.2 + a.y) * uP.y * 2.0);                                     // y: rain speed
+  vec3 green = mix(fxTint(vec3(0.1, 1.0, 0.35), vUV.st), vec3(0.9, 1.0, 0.9), a.w * (uCA.w > 0.5 ? 0.3 : 1.0) * uP.w * 2.0);                         // w: beat flash
+  vec3 o = green * character(n, q) * (0.55 + 0.45 * rain + a.z * 0.5) * uP.z * 2.0;                            // z: brightness
   fragColor = TDOutputSwizzle(outc(vUV.st, o));
 }

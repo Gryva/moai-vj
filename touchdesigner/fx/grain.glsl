@@ -33,9 +33,9 @@ void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec3 c = tex(uv);
   float g = hash(uv * RES() + fract(uTime * 23.0) * 100.0) - 0.5;
   c += g * (0.08 + uP.x * 0.25);
-  c *= 0.94 + 0.06 * hash(vec2(floor(uTime * 24.0), 3.0));                 // projector flicker
-  vec2 q = uv - 0.5; c *= smoothstep(0.85, 0.3, length(q * vec2(1.2, 1.0)));
-  c = mix(vec3(luma(c)), c, 0.75) * vec3(1.05, 1.0, 0.9);
+  c *= 1.0 - 0.12 * uP.y + 0.12 * uP.y * hash(vec2(floor(uTime * 24.0), 3.0));   // y: flicker                 // projector flicker
+  vec2 q = uv - 0.5; c *= mix(1.0, smoothstep(0.85, 0.3, length(q * vec2(1.2, 1.0))), min(1.0, uP.z * 2.0));   // z: dark edges
+  c = mix(vec3(luma(c)), c, 1.0 - 0.5 * uP.w) * mix(vec3(1.0), vec3(1.05, 1.0, 0.9), uP.w * 2.0);   // w: old film colour
   if (hash(vec2(floor(uTime * 12.0), 9.0)) > 0.85) c *= 1.0 - 0.6 * smoothstep(0.002, 0.0, abs(uv.x - hash(vec2(floor(uTime * 12.0), 4.0))));
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

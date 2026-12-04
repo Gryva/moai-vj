@@ -32,7 +32,7 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 void main(){
   vec4 a = uAudio; vec2 res = RES(); float asp = res.x / res.y;
   vec2 q = vUV.st - 0.5; q.x *= asp; float r = length(q);
-  float w = sin(r * (30.0 + uP.x * 50.0) - uTime * 5.0) * (0.02 + a.x * 0.02 + a.w * 0.015) * smoothstep(0.9, 0.05, r);
+  float w = sin(r * (30.0 + uP.x * 50.0) - uTime * 10.0 * uP.z) * (0.02 + a.x * 0.02 + a.w * 0.015) * uP.y * 2.0 * smoothstep(0.9 * (0.4 + uP.w * 1.2), 0.05, r);   // x rings, y strength, z speed, w reach
   vec2 d = r > 0.0 ? q / r : vec2(0.0); q += d * w; q.x /= asp;
   fragColor = TDOutputSwizzle(outc(vUV.st, tex(q + 0.5)));
 }

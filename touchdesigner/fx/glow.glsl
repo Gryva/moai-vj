@@ -34,10 +34,10 @@ void main(){
   vec3 base = tex(uv); vec3 glow = vec3(0.0);
   for(int r = 1; r <= 6; r++){ for(int k = 0; k < 8; k++){
     float ang = float(k) * 0.785398 + float(r);
-    glow += tex(uv + vec2(cos(ang), sin(ang)) * px * float(r) * (3.0 + a.x * 4.0)) / float(r); } }
+    glow += tex(uv + vec2(cos(ang), sin(ang)) * px * float(r) * (3.0 + a.x * 4.0) * uP.x * 2.0) / float(r); } }       // x: radius
   glow /= 18.0;
   vec3 tint = fxTint(mix(vec3(0.15, 0.85, 1.0), vec3(1.0, 0.25, 0.75), clamp(uv.y + 0.4 * sin(uTime * 0.5) + a.z * 0.5, 0.0, 1.0)), uv);
-  vec3 c = base * mix(vec3(1.0), tint, 0.5) + glow * tint * (1.4 + a.x * 2.5) + a.w * 0.12 * tint;
-  c *= 1.0 - 0.6 * length(uv - 0.5);
+  vec3 c = base * mix(vec3(1.0), tint, uP.z) + glow * tint * (1.4 + a.x * 2.5) * uP.y * 2.0 + a.w * 0.12 * tint;   // y: strength, z: tint
+  c *= 1.0 - 1.2 * uP.w * length(uv - 0.5);                                   // w: dark edges
   fragColor = TDOutputSwizzle(outc(vUV.st, c));
 }

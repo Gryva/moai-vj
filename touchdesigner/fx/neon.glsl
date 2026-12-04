@@ -30,15 +30,15 @@ vec2 PX(){ return uTD2DInfos[0].res.xy; }
 vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
-  vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = PX() * (1.0 + a.x * 2.0);
+  vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = PX() * (1.0 + a.x * 2.0) * (0.3 + uP.x * 1.4);                 // x: line width
   float tl = luma(tex(uv + px * vec2(-1, 1))), t = luma(tex(uv + px * vec2(0, 1))), tr = luma(tex(uv + px * vec2(1, 1)));
   float l = luma(tex(uv + px * vec2(-1, 0))), r = luma(tex(uv + px * vec2(1, 0)));
   float bl = luma(tex(uv + px * vec2(-1, -1))), b = luma(tex(uv + px * vec2(0, -1))), br = luma(tex(uv + px * vec2(1, -1)));
   float gx = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);
   float gy = (tl + 2.0 * t + tr) - (bl + 2.0 * b + br);
   float e = smoothstep(0.05, 0.4, length(vec2(gx, gy)));
-  vec3 neon = fxTint(hsv(fract(uv.y * 0.6 + uv.x * 0.3 + uTime * 0.15 + a.z * 0.5), 0.9, 1.0), uv);
-  vec3 c = neon * e * (1.5 + a.x * 3.0);
-  c += vec3(0.02, 0.0, 0.05) + a.w * 0.25 * neon * (1.0 - e);
+  vec3 neon = fxTint(hsv(fract(uv.y * 0.6 + uv.x * 0.3 + uTime * 0.3 * uP.z + a.z * 0.5), 0.9, 1.0), uv);
+  vec3 c = neon * e * (1.5 + a.x * 3.0) * uP.y * 2.0;                       // y: brightness
+  c += vec3(0.02, 0.0, 0.05) + max(0.0, a.w * 0.5 * uP.w + 0.3 * (uP.w - 0.5)) * neon * (1.0 - e);   // w: glow around
   fragColor = TDOutputSwizzle(outc(vUV.st, c));
 }

@@ -32,9 +32,9 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec3 s = tex(uv);
   float l = luma(s) * (1.6 + uP.x * 1.5) + 0.04;
-  l += (hash(uv * RES() + fract(uTime) * 91.0) - 0.5) * 0.18;
-  l *= 0.85 + 0.15 * sin(uv.y * RES().y * 1.5);
-  vec2 q = uv - 0.5; l *= smoothstep(0.75, 0.25, length(q * vec2(1.3, 1.0)));
+  l += (hash(uv * RES() + fract(uTime) * 91.0) - 0.5) * 0.36 * uP.y;            // y: noise
+  l *= 1.0 - 0.3 * uP.z + 0.3 * uP.z * sin(uv.y * RES().y * 1.5);           // z: scan lines
+  vec2 q = uv - 0.5; l *= mix(1.0, smoothstep(0.75, 0.25, length(q * vec2(1.3, 1.0))), min(1.0, uP.w * 2.0));   // w: dark edges
   l *= 1.0 + a.w * 0.5;
   vec3 c = vec3(0.15, 1.0, 0.3) * l;
   fragColor = TDOutputSwizzle(outc(uv, fxTint(c, uv) * (int(uCA.w + 0.5) == 0 ? 1.0 : l)));

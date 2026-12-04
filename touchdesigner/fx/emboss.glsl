@@ -31,7 +31,8 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = 1.0 / RES() * (1.0 + uP.x * 3.0); vec3 base = tex(uv);
-  float d = luma(texK(uv - px)) - luma(texK(uv + px));
-  vec3 c = vec3(0.5 + d * (2.5 + a.x * 2.0)); c = mix(c, c * base * 2.0, 0.35);
+  float an = (uP.w - 0.5) * 6.2831853 + 0.7853982; vec2 dv = vec2(cos(an), sin(an)) * 1.4142 * px;   // w: light direction
+  float d = luma(texK(uv - dv)) - luma(texK(uv + dv));
+  vec3 c = vec3(0.5 + d * (2.5 + a.x * 2.0) * uP.y * 2.0); c = mix(c, c * base * 2.0, min(1.0, 0.7 * uP.z));   // y: contrast, z: keeps the colours
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

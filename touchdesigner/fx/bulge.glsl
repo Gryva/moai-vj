@@ -32,8 +32,9 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 void main(){
   vec4 a = uAudio; vec2 res = RES(); float asp = res.x / res.y;
   vec2 q = vUV.st - 0.5; q.x *= asp; float r = length(q);
-  float k = (uP.x * 2.0 - 1.0) * 1.4 * (1.0 + a.w * 0.6);                  // + bulge out, - pinch in
-  float f = 1.0 - k * 0.6 * smoothstep(0.7, 0.0, r) * (1.0 - r);
+  float k = (uP.x * 2.0 - 1.0) * 1.4 * (1.0 + a.w * 1.2 * uP.z);                     // z: pumps on the beat                  // + bulge out, - pinch in
+  float R = 0.7 * (0.3 + uP.y * 1.4);                                          // y: size
+  float f = 1.0 - k * 0.6 * smoothstep(R, 0.0, r) * (1.0 - min(r / R * 0.7, 1.0));
   q *= f; q.x /= asp;
   fragColor = TDOutputSwizzle(outc(vUV.st, tex(q + 0.5)));
 }

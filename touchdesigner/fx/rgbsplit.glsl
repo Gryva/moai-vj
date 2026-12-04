@@ -30,8 +30,8 @@ vec2 PX(){ return uTD2DInfos[0].res.xy; }
 vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
-  vec4 a = uAudio; vec2 uv = vUV.st; vec2 d = vec2(0.004 + uP.x * 0.02 + a.w * 0.02 + a.x * 0.008, 0.0);
-  float ang = uTime * 0.5; d = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * d;
+  vec4 a = uAudio; vec2 uv = vUV.st; vec2 d = vec2(0.004 + uP.x * 0.02 + a.w * 0.04 * uP.w + a.x * 0.008, 0.0);                                  // w: beat kick
+  float ang = uTime * uP.y + uP.z * 6.2831853;                                 // y: spin speed (0 = still), z: angle d = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * d;
   vec3 c = vec3(tex(uv + d).r, tex(uv).g, tex(uv - d).b);
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

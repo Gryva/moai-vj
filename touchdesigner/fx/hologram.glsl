@@ -31,15 +31,15 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = PX();
-  uv.x += (vnoise(vec2(uv.y * 40.0, uTime * 4.0)) - 0.5) * (0.004 + a.z * 0.03);
+  uv.x += (vnoise(vec2(uv.y * 40.0, uTime * 4.0)) - 0.5) * (0.004 + a.z * 0.03) * uP.y * 2.0;                                       // y: jitter
   float l = luma(tex(uv));
   float gx = luma(tex(uv + vec2(px.x, 0))) - luma(tex(uv - vec2(px.x, 0)));
   float gy = luma(tex(uv + vec2(0, px.y))) - luma(tex(uv - vec2(0, px.y)));
   float edge = clamp(length(vec2(gx, gy)) * 6.0, 0.0, 1.0);
-  float scan = 0.6 + 0.4 * sin((uv.y * 300.0) - uTime * (12.0 + a.y * 30.0));
+  float scan = 0.6 + 0.4 * sin((uv.y * 300.0) - uTime * (12.0 + a.y * 30.0) * uP.z * 2.0);   // z: scan speed
   float band = smoothstep(0.0, 0.03, abs(fract(uv.y * 0.5 - uTime * 0.15) - 0.5) - 0.45);
-  float flick = 0.8 + 0.2 * hash(vec2(floor(uTime * 20.0), 1.0)) + a.w * 0.6;
+  float fk = uP.w * 2.0; float flick = 1.0 - 0.2 * fk + 0.2 * fk * hash(vec2(floor(uTime * 20.0), 1.0)) + a.w * 0.6 * fk;   // w: flicker
   vec3 cyan = fxTint(mix(vec3(0.2, 0.9, 1.0), vec3(0.6, 0.4, 1.0), a.x), uv);
-  vec3 c = cyan * (l * 0.7 * scan + edge * (1.4 + a.y * 2.0)) * flick + band * cyan * 0.25 * step(0.02, l);
+  vec3 c = cyan * (l * 0.7 * scan + edge * (1.4 + a.y * 2.0) * uP.x * 2.0) * flick + band * cyan * 0.25 * step(0.02, l);
   fragColor = TDOutputSwizzle(outc(vUV.st, c));
 }

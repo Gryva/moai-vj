@@ -30,11 +30,11 @@ vec2 PX(){ return uTD2DInfos[0].res.xy; }
 vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
-  vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = 1.0 / RES(); tex(uv);
+  vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = 1.0 / RES() * (0.4 + uP.y * 1.2); tex(uv);                      // y: line width
   float gx = 0.0, gy = 0.0;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { float l = luma(texK(uv + vec2(i, j) * px * 1.5)); gx += float(i) * l * (j == 0 ? 2.0 : 1.0); gy += float(j) * l * (i == 0 ? 2.0 : 1.0); }
   float e = clamp(length(vec2(gx, gy)) * (2.0 + uP.x * 4.0), 0.0, 1.0);
-  float paper = 0.92 + 0.06 * hash(floor(uv * RES() / 2.0) + floor(uTime * 8.0));
+  float paper = 0.98 - 0.12 * uP.z + 0.12 * uP.z * hash(floor(uv * RES() / 2.0) + floor(uTime * 16.0 * uP.w));   // z: paper grain, w: grain speed
   vec3 c = vec3(paper) * (1.0 - e * (0.85 + a.w * 0.15));
   int cm = int(uCA.w + 0.5);
   vec3 ink = cm >= 2 ? uCA.rgb : fxTint(vec3(0.05), uv);       // two colours: A = lines, B = paper

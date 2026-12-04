@@ -36,13 +36,13 @@ vec3 pal(float t){ t = clamp(t, 0.0, 1.0);
   return mix(c, vec3(1.0, 1.0, 0.85), smoothstep(0.75, 1.0, t)); }
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st;
-  uv.x += sin(uv.y * 30.0 + uTime * 3.0) * 0.003 * (1.0 + a.x * 4.0);
+  uv.x += sin(uv.y * 30.0 + uTime * 3.0) * 0.006 * uP.y * (1.0 + a.x * 4.0);            // y: heat shimmer
   float l = luma(tex(uv));
   float bl = 0.0; for(int i = -2; i <= 2; i++) for(int j = -2; j <= 2; j++) bl += luma(tex(uv + vec2(i, j) * PX() * 2.0));
-  l = mix(l, bl / 25.0, 0.5);
-  l = l * (0.95 + a.x * 0.8) + a.w * 0.15 + (vnoise(uv * 8.0 + uTime) - 0.5) * 0.06;
+  l = mix(l, bl / 25.0, uP.z);                                                // z: blur
+  l = l * (0.95 + a.x * 0.8) * (0.4 + uP.x * 1.2) + a.w * 0.15 + (vnoise(uv * 8.0 + uTime) - 0.5) * 0.06;
   vec3 c = pal(l);
   if (uCA.w > 0.5) { float k = clamp(l, 0.0, 1.0); c = int(uCA.w + 0.5) == 1 ? uCA.rgb * (0.08 + k * 1.3) : mix(uCA.rgb, uCB.rgb, k) * (0.35 + k * 0.9); }
-  c *= 0.9 + 0.1 * sin(vUV.t * RES().y * 0.8);
+  c *= 1.0 - 0.2 * uP.w + 0.2 * uP.w * sin(vUV.t * RES().y * 0.8);          // w: scan lines
   fragColor = TDOutputSwizzle(outc(vUV.st, c));
 }

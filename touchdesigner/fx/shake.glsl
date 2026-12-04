@@ -30,10 +30,10 @@ vec2 PX(){ return uTD2DInfos[0].res.xy; }
 vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
-  vec4 a = uAudio; vec2 uv = vUV.st; float t = floor(uTime * 30.0);
-  float s = (0.004 + uP.x * 0.02) * (0.3 + a.w * 2.0 + a.x);
+  vec4 a = uAudio; vec2 uv = vUV.st; float t = floor(uTime * 60.0 * uP.y);                                        // y: speed
+  float s = (0.004 + uP.x * 0.02) * (0.6 * uP.w + a.w * 2.0 + a.x);                                            // w: shakes without a beat too
   vec2 o = (vec2(hash(vec2(t, 1.0)), hash(vec2(2.0, t))) - 0.5) * s * 2.0;
-  float z = 1.0 - a.w * 0.06 * (0.5 + uP.x);
+  float z = 1.0 - a.w * 0.12 * uP.z * (0.5 + uP.x);                          // z: beat zoom
   vec3 c = tex((uv - 0.5) * z + 0.5 + o);
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

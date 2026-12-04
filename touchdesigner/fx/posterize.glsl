@@ -32,7 +32,7 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec3 c = tex(uv);
   float n = floor(2.0 + uP.x * 6.0); c = floor(c * n + 0.5) / n;
-  vec2 px = 1.0 / RES(); float e = abs(luma(texK(uv + vec2(px.x, 0))) - luma(texK(uv - vec2(px.x, 0)))) + abs(luma(texK(uv + vec2(0, px.y))) - luma(texK(uv - vec2(0, px.y))));
-  c *= 1.0 - smoothstep(0.15, 0.35, e) * 0.9;
-  fragColor = TDOutputSwizzle(outc(uv, c * (1.0 + a.w * 0.3)));
+  vec2 px = 1.0 / RES() * (0.5 + uP.z);                                       // z: outline width float e = abs(luma(texK(uv + vec2(px.x, 0))) - luma(texK(uv - vec2(px.x, 0)))) + abs(luma(texK(uv + vec2(0, px.y))) - luma(texK(uv - vec2(0, px.y))));
+  c *= 1.0 - smoothstep(0.15, 0.35, e) * min(1.0, 0.9 * uP.y * 2.0);         // y: outline
+  fragColor = TDOutputSwizzle(outc(uv, c * (1.0 + a.w * 0.6 * uP.w)));
 }

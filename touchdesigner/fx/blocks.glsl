@@ -30,10 +30,10 @@ vec2 PX(){ return uTD2DInfos[0].res.xy; }
 vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
-  vec4 a = uAudio; vec2 uv = vUV.st; float t = floor(uTime * (4.0 + a.w * 20.0));
+  vec4 a = uAudio; vec2 uv = vUV.st; float t = floor(uTime * (4.0 + a.w * 20.0) * uP.w * 2.0);                 // w: speed
   vec2 b = floor(uv * vec2(16.0, 9.0) * (1.0 + uP.x * 2.0));
   float h = hash(b + t * 1.7); vec2 o = vec2(0.0);
-  if (h > 0.82 - a.w * 0.3) o = (vec2(hash(b + t), hash(b - t)) - 0.5) * 0.12;
+  if (h > 1.0 - 0.36 * uP.y - a.w * 0.3) o = (vec2(hash(b + t), hash(b - t)) - 0.5) * 0.24 * uP.z;   // y: how many blocks, z: how far
   vec3 c = tex(uv + o);
   if (h > 0.96) c = c.gbr;
   fragColor = TDOutputSwizzle(outc(uv, c));

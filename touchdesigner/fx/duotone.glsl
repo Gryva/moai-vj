@@ -31,10 +31,10 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; float l = luma(tex(uv));
-  l = smoothstep(0.05, 0.85, l + a.x * 0.1);
+  l = smoothstep(0.05, 0.85, l + a.x * 0.2 * uP.z + (uP.y - 0.5) * 0.7);    // y: balance (more shadows / highlights), z: beat
   vec3 lo = int(uCA.w + 0.5) == 0 ? vec3(0.12, 0.02, 0.35) : uCA.rgb * 0.25, hi = int(uCA.w + 0.5) == 0 ? vec3(1.0, 0.45, 0.25) : (int(uCA.w + 0.5) == 1 ? uCA.rgb : uCB.rgb);
   if (int(uCA.w + 0.5) == 1) lo = vec3(0.0);
   if (int(uCA.w + 0.5) >= 2) lo = uCA.rgb;
-  vec3 c = mix(lo, hi, pow(l, 0.8 + uP.x));
+  vec3 c = mix(lo, hi, pow(clamp(l, 0.0, 1.0), 0.8 + uP.x));
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

@@ -21,14 +21,14 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec2 px = PX();
   float col = floor(uv.x * RES().x / 3.0);
-  float len = (30.0 + a.x * 260.0) * (0.3 + hash(vec2(col, floor(uTime * 2.0))));
-  float thr = 0.35 - a.y * 0.2;
+  float len = (30.0 + a.x * 260.0) * (0.3 + hash(vec2(col, floor(uTime * 4.0 * uP.w)))) * (uP.x * 2.0);   // x length, w how fast the drips change
+  float thr = 0.7 - uP.y * 0.7 - a.y * 0.2;                                   // y: more of the picture drips
   vec3 best = tex(uv);
   for(int i = 1; i <= 40; i++){
     vec3 s = tex(uv + vec2(0.0, float(i) / 40.0 * len * px.y));
     float f = 1.0 - float(i) / 40.0;
     if(luma(s) > thr && luma(s) * f > luma(best) * 0.9) best = mix(best, s, f);
   }
-  best = mix(best, best * hsv(fract(uv.x + uTime * 0.1), 0.6, 1.3), 0.4 + a.z * 0.4);
+  best = mix(best, best * hsv(fract(uv.x + uTime * 0.1), 0.6, 1.3), (0.4 + a.z * 0.4) * uP.z * 2.0);                                            // z: rainbow wash
   fragColor = TDOutputSwizzle(outc(vUV.st, best));
 }

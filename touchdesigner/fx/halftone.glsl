@@ -38,12 +38,12 @@ float dots(vec2 frag, float ang, float cell){
 }
 void main(){
   vec4 a = uAudio; vec2 frag = vUV.st * RES();
-  float cell = 12.0 - a.x * 6.0;
-  float off = 3.0 + a.w * 14.0;
+  float cell = (5.0 + uP.x * 14.0) - a.x * 6.0;                              // x: dot size
+  float off = (3.0 + a.w * 14.0) * uP.y * 2.0;                               // y: colour offset
   float red = dots(frag + vec2(off, off * 0.6), 0.26, cell);
   float ink = dots(frag, 0.785, cell);
   vec3 c = vec3(0.96, 0.92, 0.84);
-  c = mix(c, fxTint(mix(vec3(1.0, 0.18, 0.12), vec3(0.1, 0.4, 1.0), a.z), vUV.st), red * 0.85);
-  c = mix(c, vec3(0.06, 0.06, 0.12), ink * 0.9);
+  c = mix(c, fxTint(mix(vec3(1.0, 0.18, 0.12), vec3(0.1, 0.4, 1.0), a.z), vUV.st), red * min(1.0, 0.85 * uP.w * 2.0));                                        // w: colour dots
+  c = mix(c, vec3(0.06, 0.06, 0.12), ink * min(1.0, 0.9 * uP.z * 2.0));                                           // z: ink
   fragColor = TDOutputSwizzle(outc(vUV.st, c));
 }

@@ -31,7 +31,7 @@ vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
   vec4 a = uAudio; vec2 uv = vUV.st; vec3 c = tex(uv);
-  float k = smoothstep(0.3, 0.9, a.w) * (0.6 + uP.x * 0.8);
-  c = mix(c, vec3(1.0) - c * 0.2, k * 0.7) + k * 0.25;
+  float lo = 0.05 + uP.y * 0.5; float k = smoothstep(lo, lo + 0.6, a.w) * (0.6 + uP.x * 0.8);   // y: only on strong beats
+  c = mix(c, vec3(1.0) - c * 0.2, min(1.0, k * 1.4 * uP.z)) + k * 0.5 * uP.w;   // z: invert, w: brighten
   fragColor = TDOutputSwizzle(outc(uv, fxTint(vec3(1.0), uv) * c));
 }

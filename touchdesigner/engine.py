@@ -426,6 +426,8 @@ def textBlendUpdate(C):
         g = op(path)
         if g is not None: setVec(g, 'uTL', bl + [0.0]); setVec(g, 'uTD', md + [0.0])
 
+GFX = ('melt', 'liquid', 'ripple', 'bulge', 'shards', 'thermal', 'hologram', 'neon', 'halftone', 'ascii', 'posterize', 'duotone', 'sketch', 'emboss',
+       'nightvis', 'oil', 'glitch', 'glow', 'rgbsplit', 'grain', 'crt', 'blocks', 'flash', 'static', 'punch', 'shake')   # effects with their own 4 settings
 def pSet(g, k, p1):
     """An effect's one setting into its shader. CLONES needs more bits than one float holds: split over uP.x / uP.y."""
     if k == 'mask':                                                    # invert*1e11 + shape*1e10 + x*1e8 + y*1e6 + w*1e4 + h*100 + soft
@@ -469,6 +471,13 @@ def pSet(g, k, p1):
         p = float(p1)
         if p >= 10000: q = int(round(p)) - 10000; g.par.vec3valuex = (q // 100) / 99.0; g.par.vec3valuey = (q % 100) / 99.0
         else: g.par.vec3valuex = p; g.par.vec3valuey = p
+        return
+    if k in GFX:                                                       # 1e8 + a*1e6 + b*1e4 + c*100 + d (each 0-99) -> uP.x .. uP.w; older presets: one value = a
+        q = float(p1)
+        if q < 2.0: g.par.vec3valuex = q; g.par.vec3valuey = g.par.vec3valuez = g.par.vec3valuew = 0.5
+        else:
+            q = int(round(q)); g.par.vec3valuex = ((q // 1000000) % 100) / 99.0; g.par.vec3valuey = ((q // 10000) % 100) / 99.0
+            g.par.vec3valuez = ((q // 100) % 100) / 99.0; g.par.vec3valuew = (q % 100) / 99.0
         return
     if k == 'clones':
         c = clDecode(p1)
@@ -1879,7 +1888,7 @@ def histGo(redo=False):
 def histList():
     return {'u': [[x['at'], x['l']] for x in HIST['undo'][-15:]], 'r': len(HIST['redo'])}
 
-EXTRAPARS = ['Flip', 'Modelyaw', 'Cammirror', 'Clipspeed', 'Clipbounce', 'Alphamodel', 'Alphadraw', 'Modelblend', 'Drawblend', 'Contrastmodel', 'Contrastdraw', 'Allalpha', 'Allcontrast']
+EXTRAPARS = ['Motion3d', 'Flip', 'Modelyaw', 'Cammirror', 'Clipspeed', 'Clipbounce', 'Alphamodel', 'Alphadraw', 'Modelblend', 'Drawblend', 'Contrastmodel', 'Contrastdraw', 'Allalpha', 'Allcontrast']
 
 # ------------------------------------------------------------------ source (what the effects work on) in presets
 MPARS = ['on', 'vis', 'kind', 'file', 'mode', 'cropl', 'cropr', 'cropt', 'cropb', 'keyon', 'keycolor', 'keyhex', 'keytol', 'keysoft', 'keyspill',
@@ -3123,12 +3132,13 @@ def _models(C, dt, T, react, grid):
     if msh != S.get('msw'): S['msw'] = msh; staticSwitch(msh)
     _safe('objects', objUpdate, C)
     NR = noReact(C); mreact = 0.0 if 'model' in NR else react
-    ag = _safe('animation', animUpdate, C, dt, mreact)
-    o_ry, o_rx, o_rz, o_ty = motionOffsets(C, T, mreact)
+    m3 = S.get('m3d', 1.0); dt3 = dt * m3; T3 = S.get('t3d', T)            # 3D SPEED
+    ag = _safe('animation', animUpdate, C, dt3, mreact)
+    o_ry, o_rx, o_rz, o_ty = motionOffsets(C, T3, mreact)
     mf = S.get('mfade')
     if mf:                                                       # a new kind of statue motion blends in over the transition
         u = min(1.0, (T - mf['t0']) / max(0.01, mf['dur'])); e = u * u * (3.0 - 2.0 * u)
-        a = motionOffsets(C, T, mreact, mf['m'], mf['a'])
+        a = motionOffsets(C, T3, mreact, mf['m'], mf['a'])
         o_ry, o_rx, o_rz, o_ty = (a[0] + (o_ry - a[0]) * e, a[1] + (o_rx - a[1]) * e, a[2] + (o_rz - a[2]) * e, a[3] + (o_ty - a[3]) * e)
         if u >= 1.0: S['mfade'] = None
     ax = C.par.Spinaxis.eval() if hasattr(C.par, 'Spinaxis') else 'y'   # spin axis: y = turn, x = tumble, z = roll
@@ -3138,10 +3148,10 @@ def _models(C, dt, T, react, grid):
         own = ownMotion(C, g.name)                                # a 3D picture / video / drawing / text with its own motion
         if own:
             m_, spd, ax_, amt, rev = own
-            if m_ == 'spin': OANG[g.name] = (OANG.get(g.name, 0.0) + (-1.0 if rev else 1.0) * (spd + C.par.Spinboost.eval() * S['low'] * react) * dt) % 360.0
+            if m_ == 'spin': OANG[g.name] = (OANG.get(g.name, 0.0) + (-1.0 if rev else 1.0) * (spd + C.par.Spinboost.eval() * S['low'] * react) * dt3) % 360.0
             spin = OANG.get(g.name, 0.0) if m_ == 'spin' else 0.0
             if m_ == 'still': OANG[g.name] = 0.0
-            b_ry, b_rx, b_rz, b_ty = motionOffsets(C, T, react, m_, amt)
+            b_ry, b_rx, b_rz, b_ty = motionOffsets(C, T3, react, m_, amt)
             applyModelXform(C, g, ms, (spin if ax_ == 'y' else 0.0) + b_ry)
             g.par.rx = b_rx + (spin if ax_ == 'x' else 0.0); g.par.rz = b_rz + (spin if ax_ == 'z' else 0.0)
             if b_ty: g.par.ty = g.par.ty.eval() + b_ty
@@ -3316,9 +3326,11 @@ def onFrameStart(frame):
     if PRELOAD['todo'] is None or PRELOAD['todo']: _safe('preload', preloadStep)
     _safe('audio', audioUpdate, C, dt, T)
     react = C.par.Reactivity.eval()
+    m3 = max(0.0, float(C.par.Motion3d.eval())) if hasattr(C.par, 'Motion3d') else 1.0     # 3D SPEED: slows / speeds every 3D movement together
+    S['m3d'] = m3; S['t3d'] = S.get('t3d', 0.0) + dt * m3; dt3 = dt * m3
     if C.par.Autospin.eval() and C.par.Motion.eval() == 'spin':
         sd = -1.0 if C.par.Spinrev.eval() else 1.0                  # spin direction (statues, animations, pictures, drawings)
-        S['angle'] = (S['angle'] + sd * (C.par.Speed.eval() + C.par.Spinboost.eval() * S['low'] * (0.0 if 'model' in noReact(C) else react)) * dt) % 360.0
+        S['angle'] = (S['angle'] + sd * (C.par.Speed.eval() + C.par.Spinboost.eval() * S['low'] * (0.0 if 'model' in noReact(C) else react)) * dt3) % 360.0
     sc = C.par.Scene.eval()
     if sc != S['scene']:
         _safe('scene', applyScene, sc); S['scene'] = sc; S['obj'] = None; S['anim'] = '?'

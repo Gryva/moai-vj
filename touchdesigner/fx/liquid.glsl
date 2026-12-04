@@ -19,14 +19,14 @@ vec2 PX(){ return uTD2DInfos[0].res.xy; }
 vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
-  vec4 a = uAudio; vec2 uv = vUV.st; float t = uTime;
+  vec4 a = uAudio; vec2 uv = vUV.st; float t = uTime * uP.y * 2.0;              // y: flow speed
   vec2 w = vec2(fbm(uv * 3.0 + t * 0.25), fbm(uv * 3.0 + 5.2 - t * 0.2)) - 0.5;
-  uv += w * (0.04 + a.x * 0.18);
+  uv += w * (0.04 + a.x * 0.18) * uP.x * 2.0;                                // x: warp
   vec3 c = tex(uv); float l = luma(c);
   c = mix(c, vec3(l) * vec3(1.1, 0.95, 0.8), 0.5);
-  float levels = 6.0 - floor(a.y * 3.0);
+  float levels = max(2.0, 2.0 + floor(uP.z * 8.0) - floor(a.y * 3.0));      // z: colour steps
   c = floor(c * levels) / levels;
-  c += (hash(floor(vUV.st * RES() / 2.0) + fract(t) * 91.0) - 0.5) * (0.2 + a.z * 0.35);
+  c += (hash(floor(vUV.st * RES() / 2.0) + fract(t) * 91.0) - 0.5) * (0.2 + a.z * 0.35) * uP.w * 2.0;                                          // w: grain
   c *= 1.0 - 0.8 * pow(length(vUV.st - 0.5), 2.0);
   c += a.w * 0.08;
   fragColor = TDOutputSwizzle(outc(vUV.st, c));

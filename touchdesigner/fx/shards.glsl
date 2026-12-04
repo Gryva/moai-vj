@@ -34,7 +34,7 @@ void main(){
   vec4 a = uAudio; vec2 res = RES(); float asp = res.x / res.y; vec2 uv = vUV.st;
   vec2 p = uv * vec2(asp, 1.0) * (3.0 + uP.x * 9.0); vec2 ip = floor(p), best = vec2(0.0); float md = 9.0;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), o = h2(ip + g); float d = length(g + o - fract(p)); if (d < md) { md = d; best = ip + g; } }
-  vec2 o = (h2(best + 7.0) - 0.5) * (0.03 + a.w * 0.06 + a.x * 0.02);
-  vec3 c = tex(uv + o) * (0.85 + 0.3 * h2(best).x);
+  vec2 o = (h2(best + 7.0) - 0.5) * (0.03 * uP.y * 2.0 + a.w * 0.12 * uP.w + a.x * 0.02);               // y: shift, w: beat jump
+  vec3 c = tex(uv + o) * (1.0 - 0.15 * uP.z * 2.0 + 0.6 * uP.z * h2(best).x);                 // z: light / dark facets
   fragColor = TDOutputSwizzle(outc(uv, c));
 }

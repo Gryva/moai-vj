@@ -30,13 +30,14 @@ vec2 PX(){ return uTD2DInfos[0].res.xy; }
 vec2 RES(){ return uTD2DInfos[0].res.zw; }
 
 void main(){
-  vec4 a = uAudio; vec2 uv = vUV.st; float t = floor(uTime * (10.0 + a.z * 20.0));
+  vec4 a = uAudio; vec2 uv = vUV.st; float t = floor(uTime * (10.0 + a.z * 20.0) * uP.y * 2.0);                // y: speed
+  float gi = uP.x * 2.0;                                                       // x: intensity
   float row = floor(uv.y * 28.0);
-  float tear = step(0.8 - a.y * 0.3, hash(vec2(row, t))) * (hash(vec2(t, row + 3.0)) - 0.5) * (0.15 + a.x * 0.3);
-  float burst = max(step(0.85, hash(vec2(floor(uTime * 3.0), 7.0))), step(0.5, a.w));
+  float tear = step(0.8 - a.y * 0.3, hash(vec2(row, t))) * (hash(vec2(t, row + 3.0)) - 0.5) * (0.15 + a.x * 0.3) * gi;
+  float burst = max(step(1.0 - 0.3 * uP.z, hash(vec2(floor(uTime * 3.0), 7.0))), step(0.5, a.w));   // z: bursts
   vec2 blk = floor(uv * vec2(18.0, 10.0));
   uv.x += tear + burst * step(0.7, hash(blk + t)) * (hash(blk * 1.7 + t) - 0.5) * 0.2;
-  float s = 0.004 + burst * 0.025 + abs(tear) * 0.25 + a.z * 0.02;
+  float s = (0.004 + burst * 0.025 + abs(tear) * 0.25 + a.z * 0.02) * uP.w * 2.0;   // w: colour split
   vec3 c = vec3(tex(uv + vec2(s, 0)).r, tex(uv).g, tex(uv - vec2(s, 0)).b);
   c *= 0.82 + 0.18 * sin(vUV.t * RES().y * 1.6);
   // (inverted blocks removed: they flashed as white squares)
