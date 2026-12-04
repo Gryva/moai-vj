@@ -3224,6 +3224,9 @@ def _colsave(T):
 PROJ_FILE = 'td/projector.json'
 PROJ_KEYS = ['Kstlx', 'Kstly', 'Kstrx', 'Kstry', 'Ksblx', 'Ksbly', 'Ksbrx', 'Ksbry', 'Kszoom', 'Ksx', 'Ksy', 'Ksrot',
              'Ksfeather', 'Ksbright', 'Kslift', 'Ksgamma', 'Ksflipx', 'Ksflipy', 'Kstest', 'Projmon']
+MAPCORN = ('a', 'b', 'c', 'd')                                    # bottom-left, bottom-right, top-right, top-left (0-1 on the projector, y up)
+MAPKEYS = ['Mapon', 'Maptest'] + ['Sf%d%s' % (n, k) for n in (1, 2, 3) for k in ['on', 'src', 'bright', 'soft'] + [c + xy for c in MAPCORN for xy in 'xy']]
+PROJ_KEYS = PROJ_KEYS + MAPKEYS                                   # mapping is part of the venue setup too
 PROJ = {'sig': None, 'loaded': False, 'dirty': 0.0, 'win': None}
 
 def _projLoad(C):
@@ -3289,6 +3292,29 @@ def projUpdate(C):
     if PROJ['dirty'] and absTime.seconds - PROJ['dirty'] > 1.0:       # saved a second after the last change
         PROJ['dirty'] = 0.0; _projSave(C)
     projWindow(C)
+    mapUpdate(C)
+
+MAPSIG = {'s': None}
+def mapUpdate(C):
+    """PROJECTION MAPPING: up to 3 surfaces, each its own corners and its own picture; the rest of the projector stays black."""
+    g = op('/project1/map_out')
+    if g is None or not hasattr(C.par, 'Mapon'): return
+    on = bool(C.par.Mapon.eval())
+    if g.bypass != (not on): g.bypass = not on
+    if not on: return
+    sig = tuple(C.par[k].eval() for k in MAPKEYS)
+    if sig == MAPSIG['s']: return
+    MAPSIG['s'] = sig
+    import numpy as np
+    for n in (1, 2, 3):
+        f = lambda k: float(C.par['Sf%d%s' % (n, k)].eval())
+        q = [(f(c + 'x'), f(c + 'y')) for c in MAPCORN]
+        try: Hi = np.linalg.inv(_homography([(0, 0), (1, 0), (1, 1), (0, 1)], q))      # projector point -> across the surface
+        except Exception: Hi = np.zeros((3, 3))
+        for r, nm in enumerate('ABC'): setVec(g, 'u%s%d' % (nm, n), [float(v) for v in Hi[r]] + [0.0])
+        sv = str(C.par['Sf%dsrc' % n].eval()); si = 0 if sv == 'all' else -1 if sv == 'black' else int(sv[1:]) if sv[:1] == 'm' and sv[1:].isdigit() else 0
+        setVec(g, 'uS%d' % n, [1.0 if C.par['Sf%don' % n].eval() else 0.0, float(si), f('bright'), f('soft')])
+    setVec(g, 'uG', [1.0 if C.par.Maptest.eval() else 0.0, 0.0, 0.0, 0.0])
 
 def projMonitors():
     try: return [(m.width, m.height) for m in monitors]

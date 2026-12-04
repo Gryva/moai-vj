@@ -583,6 +583,8 @@ header .now{display:none}   /* the preset on air shows on its tile and the LIVE 
 .sheet .acts .pri{background:var(--ink);color:var(--bg)}.sheet .acts .dan{color:var(--hot)}
 .btn.big{padding:17px 0;font-size:14px;letter-spacing:.06em}
 .kspad{position:relative;margin:16px 14% 20px;aspect-ratio:16/9;touch-action:none}
+.mappad polygon{fill:none;stroke:#fff3;stroke-width:.6;vector-effect:non-scaling-stroke}.mappad polygon.sel{fill:#c6ff3d22;stroke:var(--lime);stroke-width:2}.mappad polygon.off{stroke-dasharray:3 3}
+#mapsurf button.off{opacity:.45}
 .kspad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.kspad .ksframe{fill:none;stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
 .kspad polygon{fill:#ffffff14;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .ksh{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--c);touch-action:none}
@@ -1051,6 +1053,16 @@ header .r1 .fps{font:500 12px var(--mono)}
       <button data-ksstep class="kstep">FINE</button></div>
     <div class="ksrow"><span>Test</span><div class="opts" id="o-Kstest"></div></div>
     <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" id="t-Ksflipx" data-tog="Ksflipx">FLIP ↔</button><button class="btn" id="t-Ksflipy" data-tog="Ksflipy">FLIP ↕</button><button class="btn" data-act="ksreset">RESET CORNERS</button></div>
+    <h2>Projection mapping</h2>
+    <div class="btns" style="grid-template-columns:1.4fr 1fr"><button class="btn big" id="t-Mapon" data-tog="Mapon">◩ MAPPING</button><button class="btn" id="t-Maptest" data-tog="Maptest">▦ TEST GRID</button></div>
+    <div class="seg sm" id="mapsurf" style="margin-top:8px"><button data-mapsel="1">1 · LEFT WALL</button><button data-mapsel="2">2 · RIGHT WALL</button><button data-mapsel="3">3 · CEILING</button></div>
+    <div class="kspad mappad" id="mappad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="ksframe" x="0" y="0" width="100" height="100"/><polygon id="mpoly1" points=""/><polygon id="mpoly2" points=""/><polygon id="mpoly3" points=""/></svg>
+      <button class="ksh" data-mapc="d" style="--c:#ff4b4b"></button><button class="ksh" data-mapc="c" style="--c:#3ddc6a"></button>
+      <button class="ksh" data-mapc="a" style="--c:#5a86ff"></button><button class="ksh" data-mapc="b" style="--c:#ffd84a"></button></div>
+    <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" id="mapsfon" data-mapon="1">SURFACE ON</button><button class="btn" data-mapcorner="1">◣◢ ROOM CORNER LAYOUT</button></div>
+    <div class="ksrow"><span>Shows</span><div class="opts" id="mapsrc"></div></div>
+    <div id="g-sfmap1" class="mapsl"></div><div id="g-sfmap2" class="mapsl"></div><div id="g-sfmap3" class="mapsl"></div>
+    <p class="hint2">Point the projector into the corner, turn on TEST GRID, then drag each surface's 4 corners onto its wall or ceiling (red = top-left, green = top-right, blue = bottom-left, yellow = bottom-right). Everything outside the surfaces stays pitch black. Each surface can show the whole picture or one layer. Saved on the computer with the projector setup, not in presets.</p>
     </div><div class="colB">
     <h2>Position</h2><div id="g-proj"></div>
     <h2>Picture</h2><div id="g-projlook"></div>
@@ -1166,7 +1178,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-05b';
+const BUILD = '2026-12-05c';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2096,6 +2108,36 @@ function qRecent(){ const sv = (S && S.tlib) || [], r0 = store.get('recent', [])
 function recentAdd(v){ if (!v.trim()) return; store.set('recent', [v].concat(store.get('recent', []).filter(x => x !== v)).slice(0, 10)); renderRecent(); }
 const TADIR_ANIMS = ['scroll', 'wave', 'tile', 'bounce'];
 function textBehind(n){ const k = n === 1 ? 'text' : 'text' + n, o = layerOrder(); for (const t of o) { if (t === k) return false; if (!/^text/.test(t) && layerInfo(t) && layerInfo(t).on && !layerInfo(t).hid) return true; } return false; }
+// ---- OUTPUT tab: projection mapping (3 surfaces, each with 4 corners; the rest black) -----------------------
+let MAP_SEL = 1, MAP_T = 0;
+const MAPDEF = {1: [[0, 0], [0.5, 0], [0.5, 0.62], [0, 0.78]], 2: [[0.5, 0], [1, 0], [1, 0.78], [0.5, 0.62]], 3: [[0, 0.78], [0.5, 0.62], [1, 0.78], [0.5, 1]]};
+const mapPos = (n, c) => { const p = S.pars, d = MAPDEF[n]['abcd'.indexOf(c)]; return [+(p['Sf' + n + c + 'x'] ?? d[0]), +(p['Sf' + n + c + 'y'] ?? d[1])]; };
+function mapDraw(){
+  const pad = $('#mappad'); if (!pad || !S) return; const p = S.pars;
+  [1, 2, 3].forEach(n => { const pl = $('#mpoly' + n); pl.setAttribute('points', ['d', 'c', 'b', 'a'].map(c => { const [x, y] = mapPos(n, c); return (x * 100) + ',' + ((1 - y) * 100); }).join(' '));
+    pl.classList.toggle('sel', n === MAP_SEL); pl.classList.toggle('off', !p['Sf' + n + 'on']); });
+  $$('#mappad .ksh').forEach(h => { const [x, y] = mapPos(MAP_SEL, h.dataset.mapc); h.style.left = (x * 100) + '%'; h.style.top = ((1 - y) * 100) + '%'; });
+  $$('[data-mapsel]').forEach(b => { b.classList.toggle('on', +b.dataset.mapsel === MAP_SEL); b.classList.toggle('off', !p['Sf' + b.dataset.mapsel + 'on']); });
+  const on = !!p['Sf' + MAP_SEL + 'on'], b = $('#mapsfon'); b.classList.toggle('on', on); b.textContent = on ? 'SURFACE ON' : 'SURFACE OFF';
+  const cur = p['Sf' + MAP_SEL + 'src'] || 'all', opts = [['all', 'WHOLE PICTURE']].concat(MS.filter(i => p['M' + i + 'on']).map(i => ['m' + i, String(mediaName(i) || 'Layer ' + i).toUpperCase()])).concat([['black', 'BLACK']]);
+  $('#mapsrc').innerHTML = opts.map(([v, l]) => `<button data-mapsrc="${v}" class="${cur === v ? 'on' : ''}">${esc(l)}</button>`).join('');
+  [1, 2, 3].forEach(n => { const g = $('#g-sfmap' + n); if (g) g.hidden = n !== MAP_SEL; });
+  ['Mapon', 'Maptest'].forEach(k => { const t = $('#t-' + k); if (t) t.classList.toggle('on', !!p[k]); });
+}
+function mapSet(c, x, y, force){
+  const cl = v => Math.max(-0.5, Math.min(1.5, v)), kx = 'Sf' + MAP_SEL + c + 'x', ky = 'Sf' + MAP_SEL + c + 'y';
+  S.pars[kx] = +cl(x).toFixed(4); S.pars[ky] = +cl(y).toFixed(4); mapDraw();
+  const now = performance.now(); if (!force && now - MAP_T < 45) return; MAP_T = now;
+  send({t:'set', p:kx, v:S.pars[kx]}); send({t:'set', p:ky, v:S.pars[ky]});
+}
+(function(){
+  const pad = $('#mappad'); if (!pad) return; let drag = null;
+  const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height]; };
+  pad.addEventListener('pointerdown', e => { const h = e.target.closest('.ksh'); if (!h) return; e.preventDefault(); drag = h.dataset.mapc; h.setPointerCapture(e.pointerId); buzz(6); });
+  pad.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = at(e); mapSet(drag, x, y); });
+  const end = e => { if (!drag) return; const [x, y] = at(e); mapSet(drag, x, y, true); drag = null; };
+  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+})();
 // ---- OUTPUT tab: keystone pad -------------------------------------------------------------------------
 const KSC = {Kstl: [0, 1, 'Top-left'], Kstr: [1, 1, 'Top-right'], Ksbl: [0, 0, 'Bottom-left'], Ksbr: [1, 0, 'Bottom-right']};
 let KS_SEL = 'Kstl', KS_FINE = true, KS_T = 0;
@@ -2271,7 +2313,7 @@ function applyPars(p){
   $$('[data-preset]').forEach(b => b.classList.toggle('on', +b.dataset.preset === p.Presetslot));
   ['Autospin','Spinrev','Showlabel','Texton','Monitor','Statue','Drawon','Automic','Trreplay'].forEach(t => $('#t-' + t).classList.toggle('on', !!p[t])); if (mk) { cancelAnimationFrame(applyPars._r); applyPars._r = requestAnimationFrame(() => mediaCardsUI(S.pars)); }
   $('#spinrow').hidden = p.Motion !== 'spin';
-  syncText(p); clipUI(p); ccUI('text'); ksDraw(); keyUI(p);
+  syncText(p); clipUI(p); ccUI('text'); ksDraw(); mapDraw(); keyUI(p);
   $('#t-Statue').textContent = p.Statue === false ? 'OFF' : 'ON';
   $('#t-Drawon').textContent = p.Drawon ? 'ON' : 'OFF';
   cards();
@@ -3789,6 +3831,11 @@ document.addEventListener('click', e => {
   else if (d.vwt) { VW_SEL = d.vwt; viewTargets(); buzz(); }
   else if (d.ksn !== undefined) { const [dx, dy] = d.ksn.split(',').map(Number), st = KS_FINE ? 0.002 : 0.02, [x, y] = ksPos(KS_SEL); ksSet(KS_SEL, x + dx * st, y + dy * st, true); buzz(5); }
   else if (d.ksstep !== undefined) { KS_FINE = !KS_FINE; ksDraw(); }
+  else if (d.mapsel) { MAP_SEL = +d.mapsel; mapDraw(); buzz(); }
+  else if (d.mapon) { const k = 'Sf' + MAP_SEL + 'on', v = !S.pars[k]; S.pars[k] = v; send({t:'set', p:k, v}); mapDraw(); buzz(); }
+  else if (d.mapsrc) { const k = 'Sf' + MAP_SEL + 'src'; S.pars[k] = d.mapsrc; send({t:'set', p:k, v:d.mapsrc}); mapDraw(); buzz(); }
+  else if (d.mapcorner) { [1, 2, 3].forEach(n => MAPDEF[n].forEach(([x, y], j) => { const c = 'abcd'[j]; S.pars['Sf' + n + c + 'x'] = x; S.pars['Sf' + n + c + 'y'] = y; send({t:'set', p:'Sf' + n + c + 'x', v:x}); send({t:'set', p:'Sf' + n + c + 'y', v:y}); }));
+    if (!S.pars.Mapon) { S.pars.Mapon = true; send({t:'set', p:'Mapon', v:true}); } mapDraw(); toast('Room corner layout: now drag the corners onto your walls'); buzz(); }
   else if (d.act === 'ksreset' || d.act === 'ksall') {
     const ks = ['Kstl','Kstr','Ksbl','Ksbr'].flatMap(k => [[k + 'x', 0], [k + 'y', 0]]);
     if (d.act === 'ksall') ks.push(['Kszoom', 1], ['Ksx', 0], ['Ksy', 0], ['Ksrot', 0], ['Ksfeather', 0], ['Ksbright', 1], ['Kslift', 0], ['Ksgamma', 1], ['Ksflipx', false], ['Ksflipy', false]);
