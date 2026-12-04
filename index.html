@@ -1183,7 +1183,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-05l';
+const BUILD = '2026-12-05m';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2119,14 +2119,20 @@ const MAPDEF = {1: [[0, 0], [0.5, 0], [0.5, 0.62], [0, 0.78]], 2: [[0.5, 0], [1,
 const MAPL = -0.3, MAPH = 1.3, mapV = v => (v - MAPL) / (MAPH - MAPL);   // the pad shows a margin around the projector frame (dashed box), so corners can go past it
 const mapFX = () => !!S.pars.Ksflipx, mapFY = () => !!S.pars.Ksflipy;     // projector flipped: the pad flips too, so it matches the room as you see it
 const mapX = v => mapFX() ? 1 - mapV(v) : mapV(v), mapY = v => mapFY() ? 1 - mapV(v) : mapV(v);
-const mapName = n => n === 3 ? 'CEILING' : ((n === 1) !== mapFX() ? 'LEFT' : 'RIGHT');     // which wall it really lands on
+function mapNames(){     // name each surface by where it really is on the pad (= in the room): the highest one is the ceiling, then left / right
+  const c = [1, 2, 3].map(n => { let x = 0, y = 0; 'abcd'.split('').forEach(k => { const [a, b] = mapPos(n, k); x += mapX(a) / 4; y += mapY(b) / 4; }); return {n, x, y}; });
+  const top = c.reduce((a, b) => b.y > a.y ? b : a), rest = c.filter(o => o !== top).sort((a, b) => a.x - b.x), r = {};
+  r[top.n] = 'CEILING'; r[rest[0].n] = 'LEFT'; r[rest[1].n] = 'RIGHT'; return r;
+}
+const mapInside = (n, x, y) => { const q = ['a', 'b', 'c', 'd'].map(k => { const [a, b] = mapPos(n, k); return [mapX(a), mapY(b)]; }); let i = false;
+  for (let j = 0, k = 3; j < 4; k = j++) { const [xi, yi] = q[j], [xk, yk] = q[k]; if ((yi > y) !== (yk > y) && x < (xk - xi) * (y - yi) / (yk - yi) + xi) i = !i; } return i; };
 const mapPos = (n, c) => { const p = S.pars, d = MAPDEF[n]['abcd'.indexOf(c)], k = v => Math.max(MAPL, Math.min(MAPH, v)); return [k(+(p['Sf' + n + c + 'x'] ?? d[0])), k(+(p['Sf' + n + c + 'y'] ?? d[1]))]; };   // shown inside the pad, always reachable
 function mapDraw(){
   const pad = $('#mappad'); if (!pad || !S) return; const p = S.pars;
   [1, 2, 3].forEach(n => { const pl = $('#mpoly' + n); pl.setAttribute('points', ['d', 'c', 'b', 'a'].map(c => { const [x, y] = mapPos(n, c); return (mapX(x) * 100) + ',' + ((1 - mapY(y)) * 100); }).join(' '));
     pl.classList.toggle('sel', n === MAP_SEL); pl.classList.toggle('sfoff', !p['Sf' + n + 'on']); });
   $$('#mappad .ksh').forEach(h => { const [x, y] = mapPos(MAP_SEL, h.dataset.mapc); h.style.left = (mapX(x) * 100) + '%'; h.style.top = ((1 - mapY(y)) * 100) + '%'; });
-  $$('[data-mapsel]').forEach(b => { const n = +b.dataset.mapsel, nm = mapName(n); b.textContent = n + ' · ' + nm + (b.closest('#mapsurf') && n < 3 ? ' WALL' : ''); b.style.order = nm === 'LEFT' ? 0 : nm === 'RIGHT' ? 1 : 2; });
+  { const NM = mapNames(); $$('[data-mapsel]').forEach(b => { const n = +b.dataset.mapsel, nm = NM[n]; b.textContent = n + ' · ' + nm + (b.closest('#mapsurf') && nm !== 'CEILING' ? ' WALL' : ''); b.style.order = nm === 'LEFT' ? 0 : nm === 'RIGHT' ? 1 : 2; }); }
   { const f = $('#mapframe'), a = mapV(0) * 100, w = (mapV(1) - mapV(0)) * 100; f.setAttribute('x', a); f.setAttribute('y', a); f.setAttribute('width', w); f.setAttribute('height', w); }
   $$('.maptools .mtg').forEach(b => b.classList.toggle('on', !!p.Maptest));
   $$('[data-mapsel]').forEach(b => { b.classList.toggle('on', +b.dataset.mapsel === MAP_SEL); b.classList.toggle('sfoff', !p['Sf' + b.dataset.mapsel + 'on']); });
@@ -2150,7 +2156,10 @@ function mapSet(c, x, y, force){
   const pad = $('#mappad'); if (!pad) return; let drag = null, off = [0, 0];
   const raw = e => { const r = pad.getBoundingClientRect(); let u = (e.clientX - r.left) / r.width, v = 1 - (e.clientY - r.top) / r.height; if (mapFX()) u = 1 - u; if (mapFY()) v = 1 - v; return [MAPL + u * (MAPH - MAPL), MAPL + v * (MAPH - MAPL)]; };
   const at = e => { const [x, y] = raw(e); return [x + off[0], y + off[1]]; };       // keep the grab point: the corner doesn't jump to the finger
-  pad.addEventListener('pointerdown', e => { const h = e.target.closest('.ksh'); if (!h) return; e.preventDefault(); drag = h.dataset.mapc;
+  pad.addEventListener('pointerdown', e => { const h = e.target.closest('.ksh');
+    if (!h) { const r = pad.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = 1 - (e.clientY - r.top) / r.height;      // tap inside a shape: pick that surface
+      const hit = [MAP_SEL, 1, 2, 3].find(n => mapInside(n, u, v)); if (hit && hit !== MAP_SEL) { MAP_SEL = hit; mapDraw(); buzz(6); } return; }
+    e.preventDefault(); drag = h.dataset.mapc;
     const [x, y] = raw(e), [hx, hy] = mapPos(MAP_SEL, drag); off = [hx - x, hy - y]; h.setPointerCapture(e.pointerId); buzz(6); });
   pad.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = at(e); mapSet(drag, x, y); });
   const end = e => { if (!drag) return; const [x, y] = at(e); mapSet(drag, x, y, true); drag = null; };

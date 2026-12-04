@@ -37,9 +37,9 @@ vec3 colr(int m, vec3 c){
   if (m == 3) return mix(vec3(0.08, 0.0, 0.35), vec3(1.0, 0.55, 0.1), l);
   return c;
 }
-vec2 place(vec2 uv, vec4 T){                                     // move / size / turn the picture inside its surface; past the edge it mirrors
+vec2 place(vec2 uv, vec4 T, float asp){                                     // move / size / turn the picture inside its surface; past the edge it mirrors
   float z = max(0.05, T.z), a = radians(T.w), c = cos(a), s = sin(a);
-  vec2 d = (uv - 0.5) / z; d = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+  vec2 d = (uv - 0.5) / z; d.x /= max(0.05, asp);          // asp > 1: picture wider, < 1: taller d = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
   vec2 q = d + 0.5 - T.xy;
   return 1.0 - abs(1.0 - mod(q, 2.0));
 }
@@ -52,7 +52,7 @@ vec4 surf(vec2 p, vec4 A, vec4 B, vec4 C, vec4 Sx, vec4 V, vec4 T, vec3 tint){
   float f = max(1e-4, Sx.w * 0.25), e = smoothstep(0.0, f, uv.x) * smoothstep(0.0, f, 1.0 - uv.x) * smoothstep(0.0, f, uv.y) * smoothstep(0.0, f, 1.0 - uv.y);
   if (Sx.w < 0.001) e = 1.0;
   int s = int(floor(Sx.y + 0.5));
-  vec3 c = s < 0 ? vec3(0.0) : max(hue(colr(int(V.z + 0.5), src(s, look(int(V.x + 0.5), place(clamp(uv, 0.0, 1.0), T)))), V.y), 0.0) * Sx.z;
+  vec3 c = s < 0 ? vec3(0.0) : max(hue(colr(int(V.z + 0.5), src(s, look(int(V.x + 0.5), place(clamp(uv, 0.0, 1.0), T, V.w <= 0.0 ? 1.0 : V.w)))), V.y), 0.0) * Sx.z;
   if (uG.x > 0.5) {                                              // TEST: the surface's colour, a grid and its edge, so you can line it up on the wall
     vec2 g = abs(fract(uv * 8.0) - 0.5); float l = 1.0 - smoothstep(0.46, 0.49, max(g.x, g.y));
     float b = 1.0 - smoothstep(0.0, 0.012, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));

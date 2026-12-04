@@ -93,8 +93,8 @@ SLIDERS = MSLOT_SLIDERS + [
     ('Modelscale', 'Size', 0.2, 3, 0.01, 'mobj'), ('Modelturn', 'Turn', -180, 180, 1, 'mobj'), ('Modeltilt', 'Tilt', -90, 90, 1, 'mobj'),
     ('T3amount', 'Amount', 0, 1, 0.01, 'text3'), ('T3size', 'Size', 0.3, 2.5, 0.01, 'text3'), ('T3glow', 'Glow', 0, 1.5, 0.01, 'text3'), ('T3speed', 'Speed', 0, 3, 0.01, 'text3'), ('T3react', 'Beat reaction', 0, 2, 0.01, 'text3'),
     ('Motion3d', '3D speed (all 3D movement)', 0, 2, 0.01, 'motion'),
-] + [('Sf%d%s' % (_n, _k), _l, _a, _b, _s, ('sfmap%d' if _k in ('bright', 'soft', 'hue', 'px', 'py', 'zoom', 'rot') else 'sfc%d') % _n) for _n in (1, 2, 3) for _k, _l, _a, _b, _s in
-     [('px', 'Picture left / right', -1, 1, 0.005), ('py', 'Picture down / up', -1, 1, 0.005), ('zoom', 'Picture size', 0.25, 3, 0.01), ('rot', 'Picture turn', -180, 180, 1), ('hue', 'Colour shift', 0, 1, 0.01), ('bright', 'Brightness', 0, 1.5, 0.01), ('soft', 'Soft edges', 0, 1, 0.01)] + [(c + xy, c + xy, -0.5, 1.5, 0.001) for c in 'abcd' for xy in 'xy']] + [
+] + [('Sf%d%s' % (_n, _k), _l, _a, _b, _s, ('sfmap%d' if _k in ('bright', 'soft', 'hue', 'px', 'py', 'zoom', 'rot', 'asp') else 'sfc%d') % _n) for _n in (1, 2, 3) for _k, _l, _a, _b, _s in
+     [('px', 'Picture left / right', -1, 1, 0.005), ('py', 'Picture down / up', -1, 1, 0.005), ('zoom', 'Picture size', 0.25, 3, 0.01), ('asp', 'Picture shape: tall ↔ wide', 0.3, 3, 0.01), ('rot', 'Picture turn', -180, 180, 1), ('hue', 'Colour shift', 0, 1, 0.01), ('bright', 'Brightness', 0, 1.5, 0.01), ('soft', 'Soft edges', 0, 1, 0.01)] + [(c + xy, c + xy, -0.5, 1.5, 0.001) for c in 'abcd' for xy in 'xy']] + [
 
     ('Speed', 'Spin speed', -180, 180, 1, 'motion'),
     ('Spinboost', 'Bass spin boost', 0, 300, 1, 'motion'),
@@ -1584,6 +1584,9 @@ def _ensurePars():
             for n in (1, 2, 3):
                 for k, l, dv in (('px', 'move x', 0.0), ('py', 'move y', 0.0), ('zoom', 'size', 1.0), ('rot', 'turn', 0.0)):
                     p_ = pg_.appendFloat('Sf%d%s' % (n, k), label='Surface %d picture %s' % (n, l))[0]; p_.default = dv; p_.val = dv
+        if hasattr(C.par, 'Mapon') and not hasattr(C.par, 'Sf1asp'):    # the picture's shape inside each surface (stretch wide / tall)
+            for n in (1, 2, 3):
+                p_ = C.par.Mapon.page.appendFloat('Sf%dasp' % n, label='Surface %d picture shape' % n)[0]; p_.default = 1.0; p_.val = 1.0
         fx = op('/project1/fx_src')
         for i in range(1, 7):                          # per layer: fill the screen (crop) or show the whole picture
             if not hasattr(C.par, 'M%dfit' % i):
