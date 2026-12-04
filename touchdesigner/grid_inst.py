@@ -8,8 +8,8 @@ def onCook(scriptOp):
     C = op('/project1/CONTROLS'); S = op('/project1/fx_engine').module.S
     n, d = int(C.par.Gridcount.eval()), int(C.par.Griddepth.eval())
     sp, wave, stag = C.par.Gridspace.eval(), C.par.Gridwave.eval(), C.par.Gridstagger.eval()
-    react = C.par.Reactivity.eval(); low, kick = S['low'] * react, S['kick'] * react
-    T = absTime.seconds; base = S['angle'] + S.get('angoffv', 0.0) + C.par.Angle.eval()
+    react = 0.0 if S.get('still3d') else C.par.Reactivity.eval(); low, kick = S['low'] * react, S['kick'] * react   # STILL: no beat
+    T = float(S.get('t3d', absTime.seconds)); base = S['angle'] + C.par.Angle.eval()
     G = max(0.0, min(1.0, float(S.get('gridgrow', 1.0))))          # 0 = all copies sit in the middle one (looks like a single statue), 1 = the full grid
     Gs = G * G * (3.0 - 2.0 * G)
     ic = (d // 2) * n * n + (n // 2) * n + (n // 2)                 # the copy that stays: the middle one

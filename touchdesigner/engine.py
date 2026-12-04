@@ -3337,7 +3337,7 @@ def onFrameStart(frame):
     _safe('audio', audioUpdate, C, dt, T)
     react = C.par.Reactivity.eval()
     m3 = max(0.0, float(C.par.Motion3d.eval())) if hasattr(C.par, 'Motion3d') else 1.0     # 3D SPEED: slows / speeds every 3D movement together
-    still = float(C.par.Motionamt.eval()) < 0.001                  # Motion amount 0 = the 3D models stand completely still (no spin, no beat, no drift)
+    still = float(C.par.Motionamt.eval()) < 0.001 or str(C.par.Motion.eval()) == 'still'   # STILL: models AND the 3D camera stand completely still (no spin, sway, shake, beat, drift)
     S['still3d'] = still
     if still: m3 = 0.0
     S['lowsm'] = _ease(S.get('lowsm', 0.0), S['low'], 0.35, dt)      # spin boost follows the bass smoothly (no twitching on every kick)
@@ -3577,7 +3577,8 @@ def camUpdate(C, dt):
     if a: pan += (C.par.Pan.eval() - pan) * a; CS['pan'] = pan
 
     react = C.par.Reactivity.eval()
-    kick, low, ac = S['kick'] * react, S['low'] * react, cur['Audiocam']
+    still = bool(S.get('still3d')); m3 = 0.0 if still else S.get('m3d', 1.0)
+    kick, low, ac = S['kick'] * react, S['low'] * react, (0.0 if still else cur['Audiocam'])
     if A['lastkick'] != CS.get('lastkick'):                 # new beat -> smooth sideways nudge
         CS['lastkick'] = A['lastkick']
         soft = 1.0 - 0.6 * float(C.par.Beatfeel.eval())
@@ -3586,8 +3587,8 @@ def camUpdate(C, dt):
     CS['jolt'] = _ease(CS.get('jolt', 0.0), CS['joltT'], 0.08, dt)
     if abs(CS['joltT']) < 1e-6: CS['joltT'] = 0.0               # flush tiny values: denormals broke the camera roll
     if abs(CS['jolt']) < 1e-6: CS['jolt'] = 0.0
-    CS['t'] += dt * cur['Swayspeed'] * (1.0 + low * ac)
-    CS['orb'] = (CS['orb'] + cur['Orbitspeed'] * dt * (1.0 + low * ac * 0.5)) % 360.0
+    CS['t'] += dt * m3 * cur['Swayspeed'] * (1.0 + low * ac)
+    CS['orb'] = (CS['orb'] + cur['Orbitspeed'] * dt * m3 * (1.0 + low * ac * 0.5)) % 360.0
     t = CS['t']
     yaw = cur['Orbit'] + CS['orb'] + cur['Orbitsway'] * math.sin(t * 0.7) + CS['jolt']
     pitch = cur['Elevation'] + cur['Elevsway'] * math.sin(t * 0.53 + 1.0)
@@ -3595,7 +3596,7 @@ def camUpdate(C, dt):
     punch = min(C.par.Punch.eval() * kick * ac, base * 0.35)            # never push more than 35% closer
     dist = max(0.5, base - punch)
     roll = cur['Roll'] + cur['Rollsway'] * math.sin(t * 0.37 + 0.5) + CS['jolt'] * 0.3
-    sh = cur['Shake'] + low * ac * 0.25
+    sh = 0.0 if still else cur['Shake'] + low * ac * 0.25
     yaw += sh * 2.0 * (math.sin(T * 7.3) + 0.5 * math.sin(T * 11.7))
     pitch += sh * 1.5 * (math.sin(T * 8.1 + 3.0) + 0.5 * math.sin(T * 13.3))
     roll += sh * math.sin(T * 9.7 + 1.0)
