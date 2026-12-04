@@ -3225,7 +3225,7 @@ PROJ_FILE = 'td/projector.json'
 PROJ_KEYS = ['Kstlx', 'Kstly', 'Kstrx', 'Kstry', 'Ksblx', 'Ksbly', 'Ksbrx', 'Ksbry', 'Kszoom', 'Ksx', 'Ksy', 'Ksrot',
              'Ksfeather', 'Ksbright', 'Kslift', 'Ksgamma', 'Ksflipx', 'Ksflipy', 'Kstest', 'Projmon']
 MAPCORN = ('a', 'b', 'c', 'd')                                    # bottom-left, bottom-right, top-right, top-left (0-1 on the projector, y up)
-MAPKEYS = ['Mapon', 'Maptest'] + ['Sf%d%s' % (n, k) for n in (1, 2, 3) for k in ['on', 'src', 'bright', 'soft'] + [c + xy for c in MAPCORN for xy in 'xy']]
+MAPKEYS = ['Mapon', 'Maptest'] + ['Sf%d%s' % (n, k) for n in (1, 2, 3) for k in ['on', 'src', 'bright', 'soft', 'look', 'col', 'hue'] + [c + xy for c in MAPCORN for xy in 'xy']]
 PROJ_KEYS = PROJ_KEYS + MAPKEYS                                   # mapping is part of the venue setup too
 PROJ = {'sig': None, 'loaded': False, 'dirty': 0.0, 'win': None}
 
@@ -3314,6 +3314,9 @@ def mapUpdate(C):
         for r, nm in enumerate('ABC'): setVec(g, 'u%s%d' % (nm, n), [float(v) for v in Hi[r]] + [0.0])
         sv = str(C.par['Sf%dsrc' % n].eval()); si = 0 if sv == 'all' else -1 if sv == 'black' else int(sv[1:]) if sv[:1] == 'm' and sv[1:].isdigit() else 0
         setVec(g, 'uS%d' % n, [1.0 if C.par['Sf%don' % n].eval() else 0.0, float(si), f('bright'), f('soft')])
+        lk = {'mirror': 1, 'flip': 2, 'kaleido': 3, 'tiles': 4, 'zoom': 5, 'side': 6}; cm = {'mono': 1, 'invert': 2, 'duo': 3}
+        ga = lambda k, d: C.par['Sf%d%s' % (n, k)].eval() if hasattr(C.par, 'Sf%d%s' % (n, k)) else d
+        setVec(g, 'uV%d' % n, [float(lk.get(str(ga('look', '')), 0)), float(ga('hue', 0.0)) % 1.0, float(cm.get(str(ga('col', '')), 0)), 0.0])
     setVec(g, 'uG', [1.0 if C.par.Maptest.eval() else 0.0, 0.0, 0.0, 0.0])
 
 def projMonitors():

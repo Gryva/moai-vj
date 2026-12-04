@@ -93,8 +93,8 @@ SLIDERS = MSLOT_SLIDERS + [
     ('Modelscale', 'Size', 0.2, 3, 0.01, 'mobj'), ('Modelturn', 'Turn', -180, 180, 1, 'mobj'), ('Modeltilt', 'Tilt', -90, 90, 1, 'mobj'),
     ('T3amount', 'Amount', 0, 1, 0.01, 'text3'), ('T3size', 'Size', 0.3, 2.5, 0.01, 'text3'), ('T3glow', 'Glow', 0, 1.5, 0.01, 'text3'), ('T3speed', 'Speed', 0, 3, 0.01, 'text3'), ('T3react', 'Beat reaction', 0, 2, 0.01, 'text3'),
     ('Motion3d', '3D speed (all 3D movement)', 0, 2, 0.01, 'motion'),
-] + [('Sf%d%s' % (_n, _k), _l, _a, _b, _s, ('sfmap%d' if _k in ('bright', 'soft') else 'sfc%d') % _n) for _n in (1, 2, 3) for _k, _l, _a, _b, _s in
-     [('bright', 'Brightness', 0, 1.5, 0.01), ('soft', 'Soft edges', 0, 1, 0.01)] + [(c + xy, c + xy, -0.5, 1.5, 0.001) for c in 'abcd' for xy in 'xy']] + [
+] + [('Sf%d%s' % (_n, _k), _l, _a, _b, _s, ('sfmap%d' if _k in ('bright', 'soft', 'hue') else 'sfc%d') % _n) for _n in (1, 2, 3) for _k, _l, _a, _b, _s in
+     [('hue', 'Colour shift', 0, 1, 0.01), ('bright', 'Brightness', 0, 1.5, 0.01), ('soft', 'Soft edges', 0, 1, 0.01)] + [(c + xy, c + xy, -0.5, 1.5, 0.001) for c in 'abcd' for xy in 'xy']] + [
 
     ('Speed', 'Spin speed', -180, 180, 1, 'motion'),
     ('Spinboost', 'Bass spin boost', 0, 300, 1, 'motion'),
@@ -137,7 +137,7 @@ SLIDERS = MSLOT_SLIDERS + [
     ('Alphadraw', 'Opacity', 0, 1, 0.01, 'opdraw'), ('Opdraw', 'Brightness', 0, 2, 0.01, 'opdraw'), ('Contrastdraw', 'Contrast', 0, 2, 0.01, 'opdraw'),
 ]
 TOGGLES = ['Mapon', 'Maptest', 'Sf1on', 'Sf2on', 'Sf3on', 'Nobeat', 'Trreplay', 'Textcrawl', 'T2crawl', 'T3crawl'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('on', 'vis', 'keyon', 'mrev', 'fit', 'cueon', 'mirror', 'flip')] + ['Textmrev', 'T2mrev', 'T3mrev'] + [ 'Autopilot', 'Autospin', 'Spinrev', 'Blackout', 'Showlabel', 'Texton', 'T2on', 'T3on', 'Monitor', 'Cammirror', 'Textpin', 'Statue', 'Clipbounce', 'Drawon', 'Ksflipx', 'Ksflipy', 'Projwin', 'Aplost', 'Automic']
-TEXTMENUS = ['Sf1src', 'Sf2src', 'Sf3src'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('kind', 'file', 'mode', 'keycolor', 'keyhex', 'motion', 'maxis', 'name', 'nztype', 'nzcmode', 'nzc1', 'nzc2', 'nzc3', 'blend', 'rcol', 'rcol2', 'rfill', 'lay', 'caxis', 'pat', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'anim', 'adir', 'cues')] + ['Textmotion', 'Textmaxis', 'T2motion', 'T2maxis', 'T3motion', 'T3maxis', 'Textname', 'T2name', 'T3name', 'Modelname'] + ['Spinaxis', 'Layerorder', 'Links', 'Textstr', 'Textmode', 'Textlayout', 'Textanim', 'Textfont', 'Textcolor', 'Textdir', 'Textadir', 'Textspace'] + ['T%d%s' % (n, k) for n in (2, 3) for k in ('str', 'mode', 'layout', 'anim', 'font', 'color', 'dir', 'adir', 'space')] + ['Textalign', 'T2align', 'T3align', 'Textfill', 'T2fill', 'T3fill', 'Textblend', 'T2blend', 'T3blend'] + ['Camsrc', 'Clipstate', 'Camfit', 'Motion', 'Kstest', 'Projmon', 'Automode', 'Noreact', 'Modelblend', 'Drawblend', 'Transtyle']
+TEXTMENUS = ['Sf1src', 'Sf2src', 'Sf3src', 'Sf1look', 'Sf2look', 'Sf3look', 'Sf1col', 'Sf2col', 'Sf3col'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('kind', 'file', 'mode', 'keycolor', 'keyhex', 'motion', 'maxis', 'name', 'nztype', 'nzcmode', 'nzc1', 'nzc2', 'nzc3', 'blend', 'rcol', 'rcol2', 'rfill', 'lay', 'caxis', 'pat', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'anim', 'adir', 'cues')] + ['Textmotion', 'Textmaxis', 'T2motion', 'T2maxis', 'T3motion', 'T3maxis', 'Textname', 'T2name', 'T3name', 'Modelname'] + ['Spinaxis', 'Layerorder', 'Links', 'Textstr', 'Textmode', 'Textlayout', 'Textanim', 'Textfont', 'Textcolor', 'Textdir', 'Textadir', 'Textspace'] + ['T%d%s' % (n, k) for n in (2, 3) for k in ('str', 'mode', 'layout', 'anim', 'font', 'color', 'dir', 'adir', 'space')] + ['Textalign', 'T2align', 'T3align', 'Textfill', 'T2fill', 'T3fill', 'Textblend', 'T2blend', 'T3blend'] + ['Camsrc', 'Clipstate', 'Camfit', 'Motion', 'Kstest', 'Projmon', 'Automode', 'Noreact', 'Modelblend', 'Drawblend', 'Transtyle']
 ALLOWED = set(s[0] for s in SLIDERS) | set(TOGGLES) | {'Model', 'Height', 'Pan', 'Orbit', 'Scene', 'Modelstyle'} | set(TEXTMENUS)
 
 def _C(): return op('/project1/CONTROLS')
@@ -1572,6 +1572,12 @@ def _ensurePars():
                 for (x, y), c in zip(CORN[n], 'abcd'):
                     p_ = pg_.appendFloat('Sf%d%sx' % (n, c))[0]; p_.default = x; p_.val = x
                     p_ = pg_.appendFloat('Sf%d%sy' % (n, c))[0]; p_.default = y; p_.val = y
+        if hasattr(C.par, 'Mapon') and not hasattr(C.par, 'Sf1look'):   # each surface its own look, so the 3 walls differ from the start
+            pg_ = C.par.Mapon.page
+            for n, lk, hu in ((1, 'none', 0.0), (2, 'mirror', 0.33), (3, 'kaleido', 0.66)):
+                p_ = pg_.appendStr('Sf%dlook' % n, label='Surface %d look' % n)[0]; p_.default = 'none'; p_.val = lk
+                p_ = pg_.appendStr('Sf%dcol' % n, label='Surface %d colour' % n)[0]; p_.default = 'none'; p_.val = 'none'
+                p_ = pg_.appendFloat('Sf%dhue' % n, label='Surface %d colour shift' % n)[0]; p_.default = 0.0; p_.val = hu
         fx = op('/project1/fx_src')
         for i in range(1, 7):                          # per layer: fill the screen (crop) or show the whole picture
             if not hasattr(C.par, 'M%dfit' % i):

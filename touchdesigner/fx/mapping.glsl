@@ -5,6 +5,7 @@
 uniform vec4 uA1; uniform vec4 uB1; uniform vec4 uC1; uniform vec4 uS1;
 uniform vec4 uA2; uniform vec4 uB2; uniform vec4 uC2; uniform vec4 uS2;
 uniform vec4 uA3; uniform vec4 uB3; uniform vec4 uC3; uniform vec4 uS3;
+uniform vec4 uV1; uniform vec4 uV2; uniform vec4 uV3;   // uVn = (look: 0 normal 1 mirror 2 upside down 3 kaleido 4 tiles 5 zoom in 6 sideways, hue shift 0-1, colour: 0 normal 1 mono 2 invert 3 duo, 0)
 uniform vec4 uG;
 layout(location = 0) out vec4 fragColor;
 vec3 src(int s, vec2 uv){
@@ -13,7 +14,29 @@ vec3 src(int s, vec2 uv){
          : s == 4 ? texture(sTD2DInputs[4], uv) : s == 5 ? texture(sTD2DInputs[5], uv) : texture(sTD2DInputs[6], uv);
   return t.rgb * t.a;
 }
-vec4 surf(vec2 p, vec4 A, vec4 B, vec4 C, vec4 Sx, vec3 tint){
+vec2 look(int m, vec2 uv){
+  if (m == 1) return vec2(0.5 - abs(uv.x - 0.5), uv.y);                         // mirror: left half folded onto the right
+  if (m == 2) return vec2(uv.x, 1.0 - uv.y);                                    // upside down
+  if (m == 3) { vec2 d = uv - 0.5; float a = atan(d.y, d.x), r = length(d), k = 6.2831853 / 6.0;
+                a = abs(mod(a, k) - k * 0.5); return clamp(0.5 + r * vec2(cos(a), sin(a)), 0.0, 1.0); }   // kaleido, 6 slices
+  if (m == 4) return fract(uv * 2.0);                                           // 2x2 tiles
+  if (m == 5) return 0.25 + uv * 0.5;                                           // zoom in on the middle
+  if (m == 6) return vec2(uv.y, 1.0 - uv.x);                                    // turned sideways
+  return uv;
+}
+vec3 hue(vec3 c, float h){
+  if (h < 0.001) return c;
+  const vec3 k = vec3(0.57735); float a = h * 6.2831853, ca = cos(a);
+  return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
+}
+vec3 colr(int m, vec3 c){
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  if (m == 1) return vec3(l);
+  if (m == 2) return clamp(1.0 - c, 0.0, 1.0) * smoothstep(0.0, 0.08, l + 0.02);
+  if (m == 3) return mix(vec3(0.08, 0.0, 0.35), vec3(1.0, 0.55, 0.1), l);
+  return c;
+}
+vec4 surf(vec2 p, vec4 A, vec4 B, vec4 C, vec4 Sx, vec4 V, vec3 tint){
   if (Sx.x < 0.5) return vec4(0.0);
   vec3 h = vec3(dot(A.xyz, vec3(p, 1.0)), dot(B.xyz, vec3(p, 1.0)), dot(C.xyz, vec3(p, 1.0)));
   if (abs(h.z) < 1e-6) return vec4(0.0);
@@ -22,7 +45,7 @@ vec4 surf(vec2 p, vec4 A, vec4 B, vec4 C, vec4 Sx, vec3 tint){
   float f = max(1e-4, Sx.w * 0.25), e = smoothstep(0.0, f, uv.x) * smoothstep(0.0, f, 1.0 - uv.x) * smoothstep(0.0, f, uv.y) * smoothstep(0.0, f, 1.0 - uv.y);
   if (Sx.w < 0.001) e = 1.0;
   int s = int(floor(Sx.y + 0.5));
-  vec3 c = s < 0 ? vec3(0.0) : src(s, clamp(uv, 0.0, 1.0)) * Sx.z;
+  vec3 c = s < 0 ? vec3(0.0) : max(hue(colr(int(V.z + 0.5), src(s, look(int(V.x + 0.5), clamp(uv, 0.0, 1.0)))), V.y), 0.0) * Sx.z;
   if (uG.x > 0.5) {                                              // TEST: the surface's colour, a grid and its edge, so you can line it up on the wall
     vec2 g = abs(fract(uv * 8.0) - 0.5); float l = 1.0 - smoothstep(0.46, 0.49, max(g.x, g.y));
     float b = 1.0 - smoothstep(0.0, 0.012, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
@@ -33,8 +56,8 @@ vec4 surf(vec2 p, vec4 A, vec4 B, vec4 C, vec4 Sx, vec3 tint){
 }
 void main(){
   vec2 p = vUV.st; vec3 o = vec3(0.0);
-  vec4 s1 = surf(p, uA1, uB1, uC1, uS1, vec3(1.0, 0.3, 0.3)); o = mix(o, s1.rgb, s1.a);
-  vec4 s2 = surf(p, uA2, uB2, uC2, uS2, vec3(0.3, 1.0, 0.45)); o = mix(o, s2.rgb, s2.a);
-  vec4 s3 = surf(p, uA3, uB3, uC3, uS3, vec3(0.35, 0.55, 1.0)); o = mix(o, s3.rgb, s3.a);
+  vec4 s1 = surf(p, uA1, uB1, uC1, uS1, uV1, vec3(1.0, 0.3, 0.3)); o = mix(o, s1.rgb, s1.a);
+  vec4 s2 = surf(p, uA2, uB2, uC2, uS2, uV2, vec3(0.3, 1.0, 0.45)); o = mix(o, s2.rgb, s2.a);
+  vec4 s3 = surf(p, uA3, uB3, uC3, uS3, uV3, vec3(0.35, 0.55, 1.0)); o = mix(o, s3.rgb, s3.a);
   fragColor = TDOutputSwizzle(vec4(o, 1.0));
 }

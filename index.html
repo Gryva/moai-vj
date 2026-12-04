@@ -1061,6 +1061,8 @@ header .r1 .fps{font:500 12px var(--mono)}
       <button class="ksh" data-mapc="a" style="--c:#5a86ff"></button><button class="ksh" data-mapc="b" style="--c:#ffd84a"></button></div>
     <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn" id="mapsfon" data-mapon="1">SURFACE ON</button><button class="btn" data-mapcorner="1">◣◢ ROOM CORNER LAYOUT</button></div>
     <div class="ksrow"><span>Shows</span><div class="opts" id="mapsrc"></div></div>
+    <div class="ksrow"><span>Look</span><div class="opts" id="maplook"></div></div>
+    <div class="ksrow"><span>Colour</span><div class="opts" id="mapcol"></div></div>
     <div id="g-sfmap1" class="mapsl"></div><div id="g-sfmap2" class="mapsl"></div><div id="g-sfmap3" class="mapsl"></div>
     <p class="hint2">Point the projector into the corner, turn on TEST GRID, then drag each surface's 4 corners onto its wall or ceiling (red = top-left, green = top-right, blue = bottom-left, yellow = bottom-right). Everything outside the surfaces stays pitch black. Each surface can show the whole picture or one layer. Saved on the computer with the projector setup, not in presets.</p>
     </div><div class="colB">
@@ -1178,7 +1180,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-05c';
+const BUILD = '2026-12-05d';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2121,6 +2123,9 @@ function mapDraw(){
   const on = !!p['Sf' + MAP_SEL + 'on'], b = $('#mapsfon'); b.classList.toggle('on', on); b.textContent = on ? 'SURFACE ON' : 'SURFACE OFF';
   const cur = p['Sf' + MAP_SEL + 'src'] || 'all', opts = [['all', 'WHOLE PICTURE']].concat(MS.filter(i => p['M' + i + 'on']).map(i => ['m' + i, String(mediaName(i) || 'Layer ' + i).toUpperCase()])).concat([['black', 'BLACK']]);
   $('#mapsrc').innerHTML = opts.map(([v, l]) => `<button data-mapsrc="${v}" class="${cur === v ? 'on' : ''}">${esc(l)}</button>`).join('');
+  const lk = p['Sf' + MAP_SEL + 'look'] || 'none', cl = p['Sf' + MAP_SEL + 'col'] || 'none';
+  $('#maplook').innerHTML = [['none', 'NORMAL'], ['mirror', 'MIRROR'], ['flip', 'UPSIDE DOWN'], ['side', 'SIDEWAYS'], ['kaleido', 'KALEIDO'], ['tiles', 'TILES'], ['zoom', 'ZOOM IN']].map(([v, l]) => `<button data-maplook="${v}" class="${lk === v ? 'on' : ''}">${l}</button>`).join('');
+  $('#mapcol').innerHTML = [['none', 'NORMAL'], ['mono', 'B&W'], ['invert', 'INVERT'], ['duo', 'DUOTONE']].map(([v, l]) => `<button data-mapcol="${v}" class="${cl === v ? 'on' : ''}">${l}</button>`).join('');
   [1, 2, 3].forEach(n => { const g = $('#g-sfmap' + n); if (g) g.hidden = n !== MAP_SEL; });
   ['Mapon', 'Maptest'].forEach(k => { const t = $('#t-' + k); if (t) t.classList.toggle('on', !!p[k]); });
 }
@@ -3834,6 +3839,7 @@ document.addEventListener('click', e => {
   else if (d.mapsel) { MAP_SEL = +d.mapsel; mapDraw(); buzz(); }
   else if (d.mapon) { const k = 'Sf' + MAP_SEL + 'on', v = !S.pars[k]; S.pars[k] = v; send({t:'set', p:k, v}); mapDraw(); buzz(); }
   else if (d.mapsrc) { const k = 'Sf' + MAP_SEL + 'src'; S.pars[k] = d.mapsrc; send({t:'set', p:k, v:d.mapsrc}); mapDraw(); buzz(); }
+  else if (d.maplook || d.mapcol) { const k = 'Sf' + MAP_SEL + (d.maplook ? 'look' : 'col'), v = d.maplook || d.mapcol; S.pars[k] = v; send({t:'set', p:k, v}); mapDraw(); buzz(); }
   else if (d.mapcorner) { [1, 2, 3].forEach(n => MAPDEF[n].forEach(([x, y], j) => { const c = 'abcd'[j]; S.pars['Sf' + n + c + 'x'] = x; S.pars['Sf' + n + c + 'y'] = y; send({t:'set', p:'Sf' + n + c + 'x', v:x}); send({t:'set', p:'Sf' + n + c + 'y', v:y}); }));
     if (!S.pars.Mapon) { S.pars.Mapon = true; send({t:'set', p:'Mapon', v:true}); } mapDraw(); toast('Room corner layout: now drag the corners onto your walls'); buzz(); }
   else if (d.act === 'ksreset' || d.act === 'ksall') {
