@@ -1057,7 +1057,7 @@ header .r1 .fps{font:500 12px var(--mono)}
     <h2>Projection mapping</h2>
     <div class="btns" style="grid-template-columns:1.4fr 1fr"><button class="btn big" id="t-Mapon" data-tog="Mapon">◩ MAPPING</button><button class="btn" id="t-Maptest" data-tog="Maptest">▦ TEST GRID</button></div>
     <div class="seg sm" id="mapsurf" style="margin-top:8px"><button data-mapsel="1">1 · LEFT WALL</button><button data-mapsel="2">2 · RIGHT WALL</button><button data-mapsel="3">3 · CEILING</button></div>
-    <div class="mapwrap" id="mapwrap"><div class="maptools"><span class="mfo"><button data-mapsel="1">1 · LEFT</button><button data-mapsel="2">2 · RIGHT</button><button data-mapsel="3">3 · CEILING</button><button data-tog="Maptest" class="mtg">▦ GRID</button></span><button data-mapmx="1" id="mapmxb">⇆ SWAP LEFT/RIGHT</button><button data-mapfull="1" id="mapfullb">⛶ FULL SCREEN</button></div><div class="kspad mappad" id="mappad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="mapout" x="0" y="0" width="100" height="100"/><rect class="ksframe mapframe" id="mapframe" x="0" y="0" width="100" height="100"/><polygon id="mpoly1" points=""/><polygon id="mpoly2" points=""/><polygon id="mpoly3" points=""/></svg>
+    <div class="mapwrap" id="mapwrap"><div class="maptools"><span class="mfo"><button data-mapsel="1">1 · LEFT</button><button data-mapsel="2">2 · RIGHT</button><button data-mapsel="3">3 · CEILING</button><button data-tog="Maptest" class="mtg">▦ GRID</button></span><button data-mapfull="1" id="mapfullb">⛶ FULL SCREEN</button></div><div class="kspad mappad" id="mappad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="mapout" x="0" y="0" width="100" height="100"/><rect class="ksframe mapframe" id="mapframe" x="0" y="0" width="100" height="100"/><polygon id="mpoly1" points=""/><polygon id="mpoly2" points=""/><polygon id="mpoly3" points=""/></svg>
       <button class="ksh" data-mapc="d" style="--c:#ff4b4b"></button><button class="ksh" data-mapc="c" style="--c:#3ddc6a"></button>
       <button class="ksh" data-mapc="a" style="--c:#5a86ff"></button><button class="ksh" data-mapc="b" style="--c:#ffd84a"></button></div></div>
     <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" id="mapsfon" data-mapon="1">SURFACE ON</button><button class="btn" id="maptop" data-maptop="1">ON TOP</button><button class="btn" data-mapcorner="1">◣◢ ROOM CORNER LAYOUT</button></div>
@@ -1182,7 +1182,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-05h';
+const BUILD = '2026-12-05i';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2116,16 +2116,12 @@ function textBehind(n){ const k = n === 1 ? 'text' : 'text' + n, o = layerOrder(
 let MAP_SEL = 1, MAP_T = 0;
 const MAPDEF = {1: [[0, 0], [0.5, 0], [0.5, 0.62], [0, 0.78]], 2: [[0.5, 0], [1, 0], [1, 0.78], [0.5, 0.62]], 3: [[0, 0.78], [0.5, 0.62], [1, 0.78], [0.5, 1]]};
 const MAPL = -0.3, MAPH = 1.3, mapV = v => (v - MAPL) / (MAPH - MAPL);   // the pad shows a margin around the projector frame (dashed box), so corners can go past it
-let MAP_MX = (() => { try { return localStorage.getItem('mapmx') === '1'; } catch (e) { return false; } })();
-const mapFX = () => !!S.pars.Ksflipx !== MAP_MX, mapFY = () => !!S.pars.Ksflipy;     // the pad shows the room the way you see it, even when the projector output is flipped
-const mapX = v => mapFX() ? 1 - mapV(v) : mapV(v), mapY = v => mapFY() ? 1 - mapV(v) : mapV(v);
 const mapPos = (n, c) => { const p = S.pars, d = MAPDEF[n]['abcd'.indexOf(c)], k = v => Math.max(MAPL, Math.min(MAPH, v)); return [k(+(p['Sf' + n + c + 'x'] ?? d[0])), k(+(p['Sf' + n + c + 'y'] ?? d[1]))]; };   // shown inside the pad, always reachable
 function mapDraw(){
   const pad = $('#mappad'); if (!pad || !S) return; const p = S.pars;
-  [1, 2, 3].forEach(n => { const pl = $('#mpoly' + n); pl.setAttribute('points', ['d', 'c', 'b', 'a'].map(c => { const [x, y] = mapPos(n, c); return (mapX(x) * 100) + ',' + ((1 - mapY(y)) * 100); }).join(' '));
+  [1, 2, 3].forEach(n => { const pl = $('#mpoly' + n); pl.setAttribute('points', ['d', 'c', 'b', 'a'].map(c => { const [x, y] = mapPos(n, c); return (mapV(x) * 100) + ',' + ((1 - mapV(y)) * 100); }).join(' '));
     pl.classList.toggle('sel', n === MAP_SEL); pl.classList.toggle('off', !p['Sf' + n + 'on']); });
-  $$('#mappad .ksh').forEach(h => { const [x, y] = mapPos(MAP_SEL, h.dataset.mapc); h.style.left = (mapX(x) * 100) + '%'; h.style.top = ((1 - mapY(y)) * 100) + '%'; });
-  { const b = $('#mapmxb'); if (b) { b.classList.toggle('on', MAP_MX); } }
+  $$('#mappad .ksh').forEach(h => { const [x, y] = mapPos(MAP_SEL, h.dataset.mapc); h.style.left = (mapV(x) * 100) + '%'; h.style.top = ((1 - mapV(y)) * 100) + '%'; });
   { const f = $('#mapframe'), a = mapV(0) * 100, w = (mapV(1) - mapV(0)) * 100; f.setAttribute('x', a); f.setAttribute('y', a); f.setAttribute('width', w); f.setAttribute('height', w); }
   $$('.maptools .mtg').forEach(b => b.classList.toggle('on', !!p.Maptest));
   $$('[data-mapsel]').forEach(b => { b.classList.toggle('on', +b.dataset.mapsel === MAP_SEL); b.classList.toggle('off', !p['Sf' + b.dataset.mapsel + 'on']); });
@@ -2147,7 +2143,7 @@ function mapSet(c, x, y, force){
 }
 (function(){
   const pad = $('#mappad'); if (!pad) return; let drag = null, off = [0, 0];
-  const raw = e => { const r = pad.getBoundingClientRect(); let u = (e.clientX - r.left) / r.width, v = 1 - (e.clientY - r.top) / r.height; if (mapFX()) u = 1 - u; if (mapFY()) v = 1 - v; return [MAPL + u * (MAPH - MAPL), MAPL + v * (MAPH - MAPL)]; };
+  const raw = e => { const r = pad.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = 1 - (e.clientY - r.top) / r.height; return [MAPL + u * (MAPH - MAPL), MAPL + v * (MAPH - MAPL)]; };
   const at = e => { const [x, y] = raw(e); return [x + off[0], y + off[1]]; };       // keep the grab point: the corner doesn't jump to the finger
   pad.addEventListener('pointerdown', e => { const h = e.target.closest('.ksh'); if (!h) return; e.preventDefault(); drag = h.dataset.mapc;
     const [x, y] = raw(e), [hx, hy] = mapPos(MAP_SEL, drag); off = [hx - x, hy - y]; h.setPointerCapture(e.pointerId); buzz(6); });
@@ -3848,7 +3844,6 @@ document.addEventListener('click', e => {
   else if (d.vwt) { VW_SEL = d.vwt; viewTargets(); buzz(); }
   else if (d.ksn !== undefined) { const [dx, dy] = d.ksn.split(',').map(Number), st = KS_FINE ? 0.002 : 0.02, [x, y] = ksPos(KS_SEL); ksSet(KS_SEL, x + dx * st, y + dy * st, true); buzz(5); }
   else if (d.ksstep !== undefined) { KS_FINE = !KS_FINE; ksDraw(); }
-  else if (d.mapmx) { MAP_MX = !MAP_MX; try { localStorage.setItem('mapmx', MAP_MX ? '1' : '0'); } catch (e) {} mapDraw(); buzz(); }
   else if (d.mapfull) { const w = $('#mapwrap'), f = !w.classList.contains('full'); w.classList.toggle('full', f); $('#mapfullb').textContent = f ? '✓ DONE' : '⛶ FULL SCREEN'; mapDraw(); buzz(); }
   else if (d.mapsel) { MAP_SEL = +d.mapsel; mapDraw(); buzz(); }
   else if (d.mapon) { const k = 'Sf' + MAP_SEL + 'on', v = !S.pars[k]; S.pars[k] = v; send({t:'set', p:k, v}); mapDraw(); buzz(); }
