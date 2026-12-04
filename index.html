@@ -583,8 +583,9 @@ header .now{display:none}   /* the preset on air shows on its tile and the LIVE 
 .sheet .acts .pri{background:var(--ink);color:var(--bg)}.sheet .acts .dan{color:var(--hot)}
 .btn.big{padding:17px 0;font-size:14px;letter-spacing:.06em}
 .kspad{position:relative;margin:16px 14% 20px;aspect-ratio:16/9;touch-action:none}
+[data-mapsel].sfoff{opacity:.45;text-decoration:line-through}
 .mapwrap{position:relative;overflow:hidden;padding:12px 14px 16px;margin:10px 0;border-radius:12px;background:#0006;isolation:isolate}.mapwrap .mappad{margin:6px 2% 0}.mappad .mapout{fill:#ffffff06;stroke:none}.mappad .mapframe{fill:#ffffff0d!important;stroke:#ffffffb0!important;stroke-width:1.4!important;stroke-dasharray:5 4!important}.maptools{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.maptools button{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#0008;color:var(--ink);font:inherit;font-size:12px;letter-spacing:.06em}.maptools button.on{background:var(--lime);color:#000;border-color:var(--lime)}.maptools .mfo{display:none;gap:6px;flex-wrap:wrap;margin-right:auto}.mapwrap.full{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;background:#05060a;padding:10px 12px;display:flex;flex-direction:column}.mapwrap.full .mfo{display:flex}.mapwrap.full .mappad{margin:10px auto 0;width:min(100%,calc((100dvh - 80px)*16/9));aspect-ratio:16/9}.mapwrap.full .ksh{width:40px;height:40px;margin:-20px 0 0 -20px}.mappad svg{overflow:hidden!important}
-.mappad polygon{fill:none;stroke:#fff3;stroke-width:.6;vector-effect:non-scaling-stroke}.mappad polygon.sel{fill:#c6ff3d22;stroke:var(--lime);stroke-width:2}.mappad polygon.off{stroke-dasharray:3 3}
+.mappad polygon{fill:none;stroke:#fff3;stroke-width:.6;vector-effect:non-scaling-stroke}.mappad polygon.sel{fill:#c6ff3d22;stroke:var(--lime);stroke-width:2}.mappad polygon.sfoff{stroke-dasharray:3 3}
 #mapsurf button.off{opacity:.45}
 .kspad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.kspad .ksframe{fill:none;stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
 .kspad polygon{fill:#ffffff14;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
@@ -1182,7 +1183,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-05i';
+const BUILD = '2026-12-05j';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2120,11 +2121,11 @@ const mapPos = (n, c) => { const p = S.pars, d = MAPDEF[n]['abcd'.indexOf(c)], k
 function mapDraw(){
   const pad = $('#mappad'); if (!pad || !S) return; const p = S.pars;
   [1, 2, 3].forEach(n => { const pl = $('#mpoly' + n); pl.setAttribute('points', ['d', 'c', 'b', 'a'].map(c => { const [x, y] = mapPos(n, c); return (mapV(x) * 100) + ',' + ((1 - mapV(y)) * 100); }).join(' '));
-    pl.classList.toggle('sel', n === MAP_SEL); pl.classList.toggle('off', !p['Sf' + n + 'on']); });
+    pl.classList.toggle('sel', n === MAP_SEL); pl.classList.toggle('sfoff', !p['Sf' + n + 'on']); });
   $$('#mappad .ksh').forEach(h => { const [x, y] = mapPos(MAP_SEL, h.dataset.mapc); h.style.left = (mapV(x) * 100) + '%'; h.style.top = ((1 - mapV(y)) * 100) + '%'; });
   { const f = $('#mapframe'), a = mapV(0) * 100, w = (mapV(1) - mapV(0)) * 100; f.setAttribute('x', a); f.setAttribute('y', a); f.setAttribute('width', w); f.setAttribute('height', w); }
   $$('.maptools .mtg').forEach(b => b.classList.toggle('on', !!p.Maptest));
-  $$('[data-mapsel]').forEach(b => { b.classList.toggle('on', +b.dataset.mapsel === MAP_SEL); b.classList.toggle('off', !p['Sf' + b.dataset.mapsel + 'on']); });
+  $$('[data-mapsel]').forEach(b => { b.classList.toggle('on', +b.dataset.mapsel === MAP_SEL); b.classList.toggle('sfoff', !p['Sf' + b.dataset.mapsel + 'on']); });
   const tp = $('#maptop'); if (tp) { const t = String(p.Maptop || '0') === String(MAP_SEL); tp.classList.toggle('on', t); tp.textContent = t ? '▲ ON TOP' : 'ON TOP'; }
   const on = !!p['Sf' + MAP_SEL + 'on'], b = $('#mapsfon'); b.classList.toggle('on', on); b.textContent = on ? 'SURFACE ON' : 'SURFACE OFF';
   const cur = p['Sf' + MAP_SEL + 'src'] || 'all', opts = [['all', 'WHOLE PICTURE']].concat(MS.filter(i => p['M' + i + 'on']).map(i => ['m' + i, String(mediaName(i) || 'Layer ' + i).toUpperCase()])).concat([['black', 'BLACK']]);
