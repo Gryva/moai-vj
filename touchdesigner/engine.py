@@ -429,7 +429,8 @@ def textBlendUpdate(C):
         if g is not None: setVec(g, 'uTL', bl + [0.0]); setVec(g, 'uTD', md + [0.0])
 
 GFX = ('melt', 'liquid', 'ripple', 'bulge', 'shards', 'thermal', 'hologram', 'neon', 'halftone', 'ascii', 'posterize', 'duotone', 'sketch', 'emboss',
-       'nightvis', 'oil', 'glitch', 'glow', 'rgbsplit', 'grain', 'crt', 'blocks', 'flash', 'static', 'punch', 'shake')   # effects with their own 4 settings
+       'nightvis', 'oil', 'glitch', 'glow', 'rgbsplit', 'grain', 'crt', 'blocks', 'flash', 'static', 'punch', 'shake',
+       'bloom', 'vignette', 'chroma', 'filmfade', 'haze', 'lightleak', 'scanline', 'dither', 'breathe', 'prism')   # effects with their own 4 settings
 def pSet(g, k, p1):
     """An effect's one setting into its shader. CLONES needs more bits than one float holds: split over uP.x / uP.y."""
     if k == 'mask':                                                    # invert*1e11 + shape*1e10 + x*1e8 + y*1e6 + w*1e4 + h*100 + soft

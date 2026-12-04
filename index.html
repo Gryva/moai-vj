@@ -415,6 +415,7 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .go{border-radius:var(--r2);padding:15px;font-weight:700;letter-spacing:.1em;background:var(--hot);color:#fff}
 .tog{border-radius:var(--r2);padding:15px;font-weight:700;letter-spacing:.1em;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
 .tog.on{background:var(--lime);color:#0b0a0f;border-color:transparent}
+.lt button{position:relative}.lt .newb{position:absolute;top:4px;left:4px;font:800 9px var(--mono);letter-spacing:.06em;padding:2px 5px;border-radius:4px;background:var(--lime);color:#000;font-style:normal;pointer-events:none}
 .recent{display:flex;gap:6px;overflow-x:auto;margin:8px -16px 0;padding:0 16px 2px}
 .tlib{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tlib:empty{display:none}.tlib .tl{display:inline-flex;align-items:stretch;border-radius:var(--r2);background:var(--panel2);border:1px solid color-mix(in srgb,var(--lime) 45%,transparent);overflow:hidden;max-width:100%}
 .tlib .tl button{padding:9px 12px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}.tlib .tl .x{padding:9px 9px;opacity:.55;font-weight:400}.tlib .tl .x:hover{opacity:1}
@@ -631,7 +632,9 @@ body.cuepicking .lt button{outline:2px dashed #c6ff3d66;outline-offset:-2px}body
 .prepnote{position:absolute;left:8px;top:8px;font:700 10px var(--mono);background:#000a;padding:3px 6px;border-radius:var(--r1);color:var(--lime)}.prepnote:empty{display:none}
 .preptg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.preptg button{height:40px;border-radius:var(--r2);border:1px solid var(--line);background:var(--raise);color:var(--ink);font:700 10px var(--sans);letter-spacing:.06em}.preptg button.on{background:var(--lime);color:#0b0a0f;border-color:var(--lime)}
 .preplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:6px 0}.preplist .clip{position:relative;aspect-ratio:16/9}.preplist .clip b{position:absolute;left:4px;right:4px;bottom:3px;font-size:10px;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlib{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}.mtile{position:relative;min-width:0}.mtile .clip{width:100%;aspect-ratio:16/9;display:block}.mtile.on .clip{outline:2px solid var(--lime);outline-offset:1px}
+.mlib{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}.mlib .mtile{content-visibility:auto;contain-intrinsic-size:auto 110px}
+.mlib.lview{grid-template-columns:1fr;gap:4px}.mlib.lview .mtile{display:grid;grid-template-columns:96px 1fr;column-gap:10px;align-items:center;contain-intrinsic-size:auto 58px}.mlib.lview .mtile .clip{grid-row:1/3}.mlib.lview .mname{margin-top:0;font-size:12.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mlib.lview .mfsub,.mlib.lview .mfbar,.mlib.lview .mfsearch,.mlib.lview .mfmore,.mlib.lview .mtrash,.mlib.lview .mvbar{grid-column:1/-1}
+.mvbar{grid-column:1/-1;display:flex;gap:6px;align-items:center}.mvbar button{padding:6px 10px;border-radius:var(--r2);background:var(--panel2);font:700 11px var(--mono)}.mvbar button.on{background:var(--lime);color:#000}.mvbar span{margin-left:auto;font:500 11px var(--mono);opacity:.6}.mtile{position:relative;min-width:0}.mtile .clip{width:100%;aspect-ratio:16/9;display:block}.mtile.on .clip{outline:2px solid var(--lime);outline-offset:1px}
 .mdots{position:absolute;right:4px;top:4px;width:28px;height:24px;border-radius:var(--r1);border:0;background:#000b;color:#fff;font:700 14px/1 var(--sans);z-index:2}
 .mtile .clip .vid{right:auto;left:5px}.mname{display:block;font-size:11px;line-height:1.25;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mdate{display:block;font:500 10px var(--mono);font-style:normal;opacity:.55}
 .mfrow{display:flex;gap:6px}.mfrow .mfile{flex:1;min-width:0}.mtrimb{flex:none;padding:0 14px;border-radius:var(--r2);border:1px solid #3ef0ff66;background:#3ef0ff12;color:var(--cyan);font:700 11px var(--sans);letter-spacing:.06em}.mtrimb[hidden]{display:none}
@@ -809,10 +812,14 @@ header .r1 .fps{font:500 12px var(--mono)}
     <div class="fxfrow"><span>Effect on / off fade</span><span class="tin"><input type="number" min="0" max="600" step="0.1" inputmode="decimal" id="fxfadein"><i>s</i></span><span class="hint2">0 = instant</span></div>
     </div><div class="colB">
     <div class="cuepickbar"><span>Pick the effect for your cue</span><button data-cuepickx="1">CANCEL</button></div>
+    <h2>Move</h2><div class="lt" id="lt-move"></div>
     <h2>Warp</h2><div class="lt" id="lt-warp"></div>
-    <h2>Style</h2><div class="lt" id="lt-style"></div>
-    <h2>Post</h2><div class="lt" id="lt-post"></div>
+    <h2>Colour</h2><div class="lt" id="lt-colour"></div>
+    <h2>Art &amp; texture</h2><div class="lt" id="lt-art"></div>
+    <h2>Light</h2><div class="lt" id="lt-light"></div>
+    <h2>Retro &amp; glitch</h2><div class="lt" id="lt-retro"></div>
     <h2>Glitter core</h2><div class="lt" id="lt-glitter"></div>
+    <h2>More</h2><div class="lt" id="lt-style"></div><div class="lt" id="lt-post"></div>
   </div>
   </section>
 
@@ -1144,14 +1151,22 @@ const KEYSW = ['#00ff00','#0047ff','#000000','#ffffff','#ff0000','#ff00ff','#fff
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true); })();
 const store = { get(k, d){ try { const v = localStorage.getItem('mvj_' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem('mvj_' + k, JSON.stringify(v)); } catch(e){} } };
-const GC = {warp:'#3ef0ff', style:'#b06bff', post:'#ff4d2e', glitter:'#ff5fd2'};
+const GC = {warp:'#3ef0ff', style:'#b06bff', post:'#ff4d2e', glitter:'#ff5fd2', move:'#4dff9a', colour:'#ffc740', art:'#b06bff', light:'#ffe9a8', retro:'#ff4d2e'};
+const FXGRP = {move:['zoom','breathe','rotate','scroll','dvd','speed','shake','pulse','beat','spotpulse','clones','tile','mirror','kaleido'],     // FX tab groups (what the effect does to the picture)
+  warp:['melt','liquid','swirl','ripple','bulge','wave','polar','shards','tunnel','pixelate','mask'],
+  colour:['hue','palette','duotone','thermal','nightvis','matte','posterize','toon','punch','filmfade'],
+  art:['halftone','ascii','sketch','emboss','oil','scrapbook','dither','neon','hologram','lines'],
+  light:['glow','bloom','haze','lightleak','prism','flash','strobe','trails','vignette'],
+  retro:['glitch','rgbsplit','chroma','vhs','crt','static','blocks','sort','grain','scanline','letterbox']};
+const FXG = {}; Object.entries(FXGRP).forEach(([g, L]) => L.forEach(k => FXG[k] = g));
+const NEWFX = new Set(['bloom','vignette','chroma','filmfade','haze','lightleak','scanline','dither','breathe','prism']);
 const SWATCH = {palette:['#ff2114','#ff7a0d','#ffdb1a','#33ff59','#1ae0ff','#2e59ff','#9e38ff','#ff40b3']};
 const MODES = {wave:['SIDEWAYS','UP-DOWN','BOTH'], polar:['TINY PLANET','TUNNEL'], strobe:['INVERT','BLACK'], lines:['WAVES','CONTOUR','HATCH','SCAN'], palette:null};
 const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-04e';
+const BUILD = '2026-12-05a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1230,6 +1245,7 @@ function onMsg(m){
   if (m.t === 'state') { clearTimeout(thumbsCheck._t); thumbsCheck._t = setTimeout(thumbsCheck, 5000); setTimeout(thumbsCheck, 12000);
     const keep = S ? {clips: S.clips, clipcur: S.clipcur, media: S.media, fxps: S.fxps} : {};
     S = Object.assign(m, keep); S.queue = S.queue || {v:[], pos:-1}; S.lcols = S.lcols || {};
+    (S.layers || []).forEach(l => { if (FXG[l.k]) l.g = FXG[l.k]; });     // FX tab groups
     if (m.local) store.set('local', m.local); if (m.store) storeState(m.store); setTimeout(renderAudioIn, 0);
     S.allL = S.layers.map(l => [l.k, l.on ? 1 : 0, l.amt, l.p1]); S.tfx = S.tfx || {};
     build(); applyPars(m.pars); applyTarget(); renderPads(); renderFxps(); renderMedia(); renderClips(); renderQueue(); }
@@ -1781,7 +1797,7 @@ document.addEventListener('pointermove', e => { if (MCROP) mCropMove(e);
 document.addEventListener('pointerup', () => { if (MCROP) { const i = MCROP.i; MCROP = null; ['l','r','t','b'].forEach(n => send({t:'set', p:'M' + i + 'crop' + n, v:+S.pars['M' + i + 'crop' + n] || 0})); }
   if (MTDRAG) { const m = 'M' + MTDRAG.i; MTDRAG = null; send({t:'set', p:m + 'trimin', v:S.pars[m + 'trimin'] ?? 0}); send({t:'set', p:m + 'trimout', v:S.pars[m + 'trimout'] ?? 1}); } });
 /* the video list: folders (a full video + the clips cut from it), newest first */
-const MBIN = {}; let TRASH = null;
+const MBIN = {}; let TRASH = null; let MVIEW = store.get('mview', 'grid');      // the video list as BLOCKS or a LIST (this device)
 function binOf(i){ return MBIN[i] || (MBIN[i] = {f:null, q:'', all:false}); }
 function renderMedia(){
   if (!S) return;
@@ -1796,7 +1812,7 @@ function renderMedia(){
       ${x.kind === 'video' ? `<button class="mqpin ${qList().some(q => q.k === 'vids' && q.t === 'm' + i && (q.ids || []).includes(x.id)) ? 'on' : ''}" data-mqpin="${esc(x.id)}" data-mslot="${i}" aria-label="Quick switch">📌</button>` : ''}
       <b class="mname" title="${esc(nm(x.id))}">${esc(nm(x.id))}</b><i class="mdate ${x.used ? 'used' : ''}">${x.used ? '● preset ' + x.used.slice(0, 4).join(', ') + (x.used.length > 4 ? '…' : '') : when(x.mt)}</i></div>`;
     const L = all.filter(x => (x.kind === 'video') === vid);
-    if (!vid) { el.innerHTML = L.map(tile).join('') || `<p class="hint2">No pictures yet · ＋ ADD</p>`; return; }
+    if (!vid) { el.classList.toggle('lview', MVIEW === 'list'); el.innerHTML = L.map(tile).join('') || `<p class="hint2">No pictures yet · ＋ ADD</p>`; return; }
     const B = binOf(i), fo = {}, loose = [];
     L.forEach(x => { const p = String(x.id).split('/'), f = p[0] === 'videos' ? (p.length > 2 ? p[1] : '') : (p.length > 1 && p[0] !== 'uploads' ? p[0] : ''); if (f) (fo[f] = fo[f] || []).push(x); else loose.push(x); });   // any sub-folder (videos/x/ or media/x/) is a folder tile
     const dl = PREPJ.filter(j => j.url && j.state === 'download').map(j => `<div class="mtile mdl"><div class="clip"><i class="mdlbar" style="width:${j.pct || 0}%"></i><span>⬇ ${j.pct || 0}%</span></div><b class="mname">${esc(j.title)}</b><i class="mdate">downloading</i></div>`).join('');
@@ -1814,11 +1830,13 @@ function renderMedia(){
     const E = Object.keys(fo).map(f => fo[f].length === 1 ? {t:fo[f][0].mt, x:fo[f][0]} : {t:Math.max(...fo[f].map(x => x.mt || 0)), f}).concat(loose.map(x => ({t:x.mt, x}))).sort((a, b) => (b.t || 0) - (a.t || 0));
     if (TRASH === null && !renderMedia._ta) { renderMedia._ta = 1; send({t:'media', do:'trashlist'}); }
     E.forEach(e => e.used = e.x ? !!e.x.used : fo[e.f].some(x => x.used));
-    const U = E.filter(e => e.used), N = E.filter(e => !e.used), shownN = B.all ? N : N.slice(0, Math.max(6, 12 - U.length));
+    const N = E, shownN = B.all ? N : N.slice(0, 24);                                    // one list, newest first (a new download is always at the top)
+    el.classList.toggle('lview', MVIEW === 'list');
+    const vbar = `<div class="mvbar"><button data-mview="grid" class="${MVIEW === 'list' ? '' : 'on'}">▦ BLOCKS</button><button data-mview="list" class="${MVIEW === 'list' ? 'on' : ''}">☰ LIST</button><span>newest first</span></div>`;
     const ent = e => { if (e.x) return tile(e.x); const F = fo[e.f], cv = F.find(x => x.full && x.thumb) || F.find(x => x.thumb), on = F.some(x => x.id === cur), nu = F.filter(x => x.used).length;
         return `<div class="mtile mfoldt ${on ? 'on' : ''}"><button class="clip" data-mfold="${esc(e.f)}" data-mslot="${i}">${cv ? `<img src="data:image/jpeg;base64,${cv.thumb}" alt="">` : ''}<span class="mfcnt">${F.length}</span></button><b class="mname">📁 ${esc(e.f)}</b><i class="mdate ${nu ? 'used' : ''}">${nu ? '● ' + nu + ' of ' + F.length + ' in presets' : F.length + ' videos · ' + when(e.t)}</i></div>`; };
     const hd = (t, n) => `<p class="mfsub">${t} <span>${n}</span></p>`;
-    el.innerHTML = srch + linkT + dl + (U.length ? hd('In presets', U.length) + U.map(ent).join('') : '') + (N.length ? hd(U.length ? 'Not in any preset' : 'Your videos', N.length) + shownN.map(ent).join('') : '')
+    el.innerHTML = vbar + srch + dl + linkT + (N.length ? hd('Your videos', N.length) + shownN.map(ent).join('') : '')
       + (N.length > shownN.length ? `<button class="mfmore" data-mfall="${i}">Show all ${N.length}</button>` : '')
       + `<button class="mtrash" data-mtrash="${i}">🗑 Trash${TRASH && TRASH.length ? ' · ' + TRASH.length : ''}</button>`;
   });
@@ -1979,8 +1997,9 @@ const EL = {};
 var ACC = {};
 function build(){
 
-  ['warp','style','post','glitter'].forEach(g => $('#lt-' + g).innerHTML = S.layers.filter(l => l.g === g).map(l =>
-    `<button data-layer="${l.k}" style="--c:${GC[g]}"><img src="thumbs/fx/${l.k}.jpg?${FXV}" alt="" loading="lazy" onerror="this.remove()"><b>${l.label}</b><i class="ck">✓</i><span class="fxbt" data-fxbeat="${l.k}" role="button" aria-label="Only on the beat">♪</span></button>`).join(''));
+  ['move','warp','colour','art','light','retro','glitter','style','post'].forEach(g => { const el = $('#lt-' + g); if (!el) return; const L = S.layers.filter(l => l.g === g).sort((a, b) => NEWFX.has(b.k) - NEWFX.has(a.k));
+    el.innerHTML = L.map(l => `<button data-layer="${l.k}" style="--c:${GC[g]}"><img src="thumbs/fx/${l.k}.jpg?${FXV}" alt="" loading="lazy" onerror="this.remove()"><b>${l.label}</b>${NEWFX.has(l.k) ? '<em class="newb">NEW</em>' : ''}<i class="ck">✓</i><span class="fxbt" data-fxbeat="${l.k}" role="button" aria-label="Only on the beat">♪</span></button>`).join('');
+    const h = el.previousElementSibling; if (h && h.tagName === 'H2') h.hidden = !L.length; el.hidden = !L.length; });
   const mb = m => `<button class="model" data-model="${esc(m.name)}"><img src="thumbs/${esc(m.name)}.jpg" alt="" onerror="this.style.visibility='hidden'"><span>${esc(m.label)}</span></button>`;
   const isA = m => m.anim || String(m.name).startsWith('anim_');
   $('#models').innerHTML = S.models.filter(m => !isA(m)).map(mb).join('');
@@ -2236,6 +2255,7 @@ $('#slTog').addEventListener('click', () => { ui.setlist = !ui.setlist; uiPrefs(
 
 /* ---------------- render ---------------- */
 function applyPars(p){
+  const mk = !applyPars._done || Object.keys(p).some(k => /^(M\d|Layerorder|Scene|Statue|Model|Noreact)/.test(k)); applyPars._done = true;
   Object.assign(S.pars, p); p = S.pars; const now = performance.now();
   for (const k in EL.sl) { const el = EL.sl[k]; if (p[k] !== undefined && !(touching[k] > now) && +el.value !== p[k]) { el.value = p[k]; el._show(); } }
   EL.scene.forEach(b => b.classList.toggle('on', b.dataset.scene === p.Scene));
@@ -2249,7 +2269,7 @@ function applyPars(p){
     $('#animLoopBox').hidden = !a; if (a) $$('[data-aloop]').forEach(b => b.classList.toggle('on', b.dataset.aloop === (cur.loop || 'loop'))); }
   $$('[data-mstyle]').forEach(b => b.classList.toggle('on', b.dataset.mstyle === p.Modelstyle));
   $$('[data-preset]').forEach(b => b.classList.toggle('on', +b.dataset.preset === p.Presetslot));
-  ['Autospin','Spinrev','Showlabel','Texton','Monitor','Statue','Drawon','Automic','Trreplay'].forEach(t => $('#t-' + t).classList.toggle('on', !!p[t])); mediaCardsUI(p);
+  ['Autospin','Spinrev','Showlabel','Texton','Monitor','Statue','Drawon','Automic','Trreplay'].forEach(t => $('#t-' + t).classList.toggle('on', !!p[t])); if (mk) { cancelAnimationFrame(applyPars._r); applyPars._r = requestAnimationFrame(() => mediaCardsUI(S.pars)); }
   $('#spinrow').hidden = p.Motion !== 'spin';
   syncText(p); clipUI(p); ccUI('text'); ksDraw(); keyUI(p);
   $('#t-Statue').textContent = p.Statue === false ? 'OFF' : 'ON';
@@ -2828,7 +2848,7 @@ function recTick(){ const b = $('#recbtn'); if (!b) return; b.classList.toggle('
   if (pl) { pl.textContent = '● REC ' + tm; pl.hidden = $('#stat2').classList.contains('open'); } }
 document.getElementById('recpill').addEventListener('click', () => { $('#stat2').classList.add('open'); store.set('stat2open', true); $('#stat').classList.remove('open'); store.set('statopen', false); recTick(); buzz(); });
 setInterval(() => REC.on && recTick(), 500);
-const GFX = {"melt": ["Drip length", "How much drips", "Rainbow wash", "Drip change speed"], "liquid": ["Warp", "Flow speed", "Colour steps", "Grain"], "ripple": ["Rings", "Strength", "Speed", "Reach"], "bulge": ["Pinch ← → Bulge", "Size", "Beat pump", "—"], "shards": ["Shard count", "Shift", "Light / dark facets", "Beat jump"], "thermal": ["Heat", "Shimmer", "Blur", "Scan lines"], "hologram": ["Edge glow", "Jitter", "Scan speed", "Flicker"], "neon": ["Line width", "Brightness", "Colour speed", "Glow around"], "halftone": ["Dot size", "Colour offset", "Ink", "Colour dots"], "ascii": ["Letter size", "Rain speed", "Brightness", "Beat flash"], "posterize": ["Colour steps", "Outline", "Outline width", "Beat pop"], "duotone": ["Contrast", "Balance (shadows ← → highlights)", "Beat", "—"], "sketch": ["Line strength", "Line width", "Paper grain", "Grain speed"], "emboss": ["Depth", "Contrast", "Keep colours", "Light direction"], "nightvis": ["Gain", "Noise", "Scan lines", "Dark edges"], "oil": ["Brush size", "Colour richness", "Beat", "—"], "glitch": ["Intensity", "Speed", "Bursts", "Colour split"], "glow": ["Radius", "Strength", "Tint", "Dark edges"], "rgbsplit": ["Distance", "Spin speed (0 = still)", "Angle", "Beat kick"], "grain": ["Grain", "Flicker", "Dark edges", "Old film colour"], "crt": ["Screen curve", "Scan lines", "Colour fringe", "Pixel mask"], "blocks": ["Block size", "How many blocks", "How far they jump", "Speed"], "flash": ["Strength", "Only strong beats", "Invert", "Brighten"], "static": ["Noise", "Rolling bar", "Jitter", "Speed"], "punch": ["Strength", "Contrast", "Colour", "Beat"], "shake": ["Strength", "Speed", "Beat zoom", "Shake without beat"]};   // effects with 4 own settings (each 0-99): a = the main one (older presets kept it), b-d new
+const GFX = {"melt": ["Drip length", "How much drips", "Rainbow wash", "Drip change speed"], "liquid": ["Warp", "Flow speed", "Colour steps", "Grain"], "ripple": ["Rings", "Strength", "Speed", "Reach"], "bulge": ["Pinch ← → Bulge", "Size", "Beat pump", "—"], "shards": ["Shard count", "Shift", "Light / dark facets", "Beat jump"], "thermal": ["Heat", "Shimmer", "Blur", "Scan lines"], "hologram": ["Edge glow", "Jitter", "Scan speed", "Flicker"], "neon": ["Line width", "Brightness", "Colour speed", "Glow around"], "halftone": ["Dot size", "Colour offset", "Ink", "Colour dots"], "ascii": ["Letter size", "Rain speed", "Brightness", "Beat flash"], "posterize": ["Colour steps", "Outline", "Outline width", "Beat pop"], "duotone": ["Contrast", "Balance (shadows ← → highlights)", "Beat", "—"], "sketch": ["Line strength", "Line width", "Paper grain", "Grain speed"], "emboss": ["Depth", "Contrast", "Keep colours", "Light direction"], "nightvis": ["Gain", "Noise", "Scan lines", "Dark edges"], "oil": ["Brush size", "Colour richness", "Beat", "—"], "glitch": ["Intensity", "Speed", "Bursts", "Colour split"], "glow": ["Radius", "Strength", "Tint", "Dark edges"], "rgbsplit": ["Distance", "Spin speed (0 = still)", "Angle", "Beat kick"], "grain": ["Grain", "Flicker", "Dark edges", "Old film colour"], "crt": ["Screen curve", "Scan lines", "Colour fringe", "Pixel mask"], "blocks": ["Block size", "How many blocks", "How far they jump", "Speed"], "flash": ["Strength", "Only strong beats", "Invert", "Brighten"], "static": ["Noise", "Rolling bar", "Jitter", "Speed"], "punch": ["Strength", "Contrast", "Colour", "Beat"], "shake": ["Strength", "Speed", "Beat zoom", "Shake without beat"], "bloom": ["Strength", "Threshold (only the brightest)", "Radius", "Cool ← → warm"], "vignette": ["Strength", "Size", "Softness", "Round ← → screen shape"], "chroma": ["Strength", "Starts (edges ← → middle)", "Twist", "Beat"], "filmfade": ["Fade", "Colour", "Warm ← → cool", "Contrast"], "haze": ["Amount", "Softness", "Mist brightness", "Drift"], "lightleak": ["Strength", "Speed", "Size", "Colour"], "scanline": ["Strength", "Lines", "Slow roll", "Beat"], "dither": ["Colour steps", "Dot size", "Mono ← → colour", "Contrast"], "breathe": ["How much", "Speed", "Beat", "Sway"], "prism": ["Strength", "Edge width", "Colour speed", "Beat"]};   // effects with 4 own settings (each 0-99): a = the main one (older presets kept it), b-d new
 const PK = {
   beat:   [['md', 1e4, 10], ['amt', 100, 100], ['dec', 1, 100]],
   speed:  [['st', 1e7, 10], ['ang', 1e4, 1000], ['sp', 100, 100], ['bb', 1, 100]],
@@ -3559,8 +3579,8 @@ document.addEventListener('click', e => {
   if (d.preplocal) { send({t:'prep', do:'local', mid:d.preplocal}); $('#prepPick').innerHTML = ''; PREPWANT = true; toast('Opening the video…'); buzz(); return; }
   if (d.qvid) { const sl = +d.qvslot; if (S.pars['M' + sl + 'file'] !== d.qvid) { send({t:'media', do:'play', slot:sl, id:d.qvid}); S.pars['M' + sl + 'file'] = d.qvid; QSIG = ''; renderQuick(); } buzz(); return; }
   if (d.mfold !== undefined && d.mslot) { binOf(+d.mslot).f = d.mfold; renderMedia(); buzz(); return; }
-  if (d.mtab) { const i = +d.mtabi, cur = mtOpen(i), at = cur.indexOf(d.mtab); const was = at >= 0; cur.length = 0; if (!was) cur.push(d.mtab);   // one part open at a time: tapping another closes the first store.set('mtab', MTAB); mTabsUI(i);
-    if (cur.includes('frame') && d.mtab === 'frame') { MFR[i + 'ask'] = ''; mCropUI(i); } if (cur.includes('cues') && d.mtab === 'cues') cueUI(i); buzz(); return; }
+  if (d.mtab) { const i = +d.mtabi, cur = mtOpen(i), at = cur.indexOf(d.mtab); const was = at >= 0; cur.length = 0; if (!was) cur.push(d.mtab);   // one part open at a time: tapping another closes the first mTabsUI(i); buzz();                                                        // the tab opens at once
+    setTimeout(() => { store.set('mtab', MTAB); if (cur.includes('frame') && d.mtab === 'frame') { MFR[i + 'ask'] = ''; mCropUI(i); } if (cur.includes('cues') && d.mtab === 'cues') cueUI(i); }, 0); return; }
   if (d.mfr) { MFR[+d.mfr + 'ask'] = S.pars['M' + d.mfr + 'file']; mFrameAsk(+d.mfr); toast('Grabbing the frame playing now…'); buzz(); return; }
   if (d.pfstep) { pfStep(+d.pfstep); buzz(12); return; }
   if (d.pftr) { store.set('pftr', !store.get('pftr', false)); pfUI(); buzz(); return; }
@@ -3633,6 +3653,7 @@ document.addEventListener('click', e => {
   if (d.glon) { const t = d.glon, r = ((S.tfx || {})[t] || []).find(x => x[0] === 'glitter'), c = pkDec('glitter', r ? r[3] : 7050); c.sty = +d.v;
     send({t:'layer', tgt:t, k:'glitter', on:true, amt:1, p1:pkEnc('glitter', c)}); toast('Glitter: ' + GLIT[+d.v][0].toLowerCase()); buzz(); return; }
   if (d.gloff) { send({t:'layer', tgt:d.gloff, k:'glitter', on:false}); buzz(); return; }
+  if (d.mview) { MVIEW = d.mview; store.set('mview', MVIEW); renderMedia(); buzz(); return; }
   if (d.pkz) { const box = e.target.closest('[data-pkk]'); if (box) { const c = pkDec('zoom', box.dataset.pkv); c.z = 499; pkSet(box, c); const s_ = box.querySelector('input[data-pk="z"]'); if (s_) { s_.value = 499; s_._show && s_._show(); } } buzz(); return; }
   if (d.gfxreset) { const box = e.target.closest('[data-pkk]'); if (box) { pkSet(box, {f:1, a:50, b:50, c:50, d:50}); box.querySelectorAll('input[data-pk]').forEach(x => { x.value = 50; x._show && x._show(); }); } buzz(); return; }
   if (d.pkf) { const box = e.target.closest('[data-pkk]'), c = pkDec(box.dataset.pkk, box.dataset.pkv); c[d.pkf] = +d.v; pkSet(box, c);

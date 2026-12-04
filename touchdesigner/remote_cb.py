@@ -393,7 +393,7 @@ def mediaMsg():
     return {'t': 'media', 'v': items[-400:]}
 
 def mediaThumbs(send):
-    for rel, full, kind in _mediaFiles()[-80:]:
+    for rel, full, kind in list(reversed(_mediaFiles()))[:400]:          # every file, newest first (they were cut off after 80)
         th = _mediaThumb(rel, full, kind)
         if th: send({'t': 'mthumb', 'id': rel, 'img': th})
 
@@ -634,8 +634,13 @@ def _prepDownload(j):
         if f.lower().endswith('.mp4'):                            # the full video goes into its own folder in your videos
             d = os.path.join(VIDEODIR, j['folder']); os.makedirs(d, exist_ok=True)
             dst = os.path.join(d, j['folder'] + ' (full).mp4'); n = 2
-            while os.path.exists(dst): dst = os.path.join(d, '%s (full) %d.mp4' % (j['folder'], n)); n += 1
-            shutil.move(f, dst); f = dst; j['fullrel'] = _relOf(dst)
+            same = next((x for x in glob.glob(os.path.join(d, '*.mp4')) if os.path.getsize(x) == os.path.getsize(f)), None)
+            if same:                                              # the same video downloaded again: keep the one you have, no copy
+                os.remove(f); f = same
+            else:
+                while os.path.exists(dst): dst = os.path.join(d, '%s (full) %d.mp4' % (j['folder'], n)); n += 1
+                shutil.move(f, dst); f = dst
+            j['fullrel'] = _relOf(f)
         j['raw'] = f; _prepProbe(j); j['state'] = 'ready'; j['pct'] = 100
         S = _srcRead(); S['~' + f] = {'src': f, 'url': j['url'], 'title': j.get('title'), 'folder': j.get('folder')}; _srcWrite(S)
         tr = j.pop('trim', None)
