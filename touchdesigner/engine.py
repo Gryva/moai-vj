@@ -520,7 +520,7 @@ def noiseUpdate(C, T):
         if ty == 'aurora':                                                # aurora's own settings
             ga = lambda n, d: float(mp(C, i, n).eval()) if hasattr(C.par, 'M%d%s' % (i, n)) else d
             setVec(g, 'uN4', [ga('nzarough', 0.5), ga('nzaglow', 1.0), ga('nzafade', 1.0), ga('nzarays', 1.0)])
-            setVec(g, 'uN5', [ga('nzastars', 0.6), ga('nzasoft', 0.4), 0.0, 0.0])
+            setVec(g, 'uN5', [ga('nzastars', 0.6), ga('nzasoft', 0.4), ga('nzasway', 0.6), ga('nzaswsp', 1.0)])
         for vi, n in ((5, 'nzc1'), (6, 'nzc2'), (7, 'nzc3')):
             h = mp(C, i, n).eval()
             pp['vec%dvaluex' % vi], pp['vec%dvaluey' % vi], pp['vec%dvaluez' % vi] = hexc(h, 0), hexc(h, 1), hexc(h, 2)

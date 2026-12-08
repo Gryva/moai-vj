@@ -3,7 +3,7 @@
 // uN2 = (warp, contrast, direction degrees, music)   uN3 = (colour mode 0 two 1 three 2 rainbow 3 mono, brightness, seed, steps 0 = smooth)
 // uC1 / uC2 / uC3 = the colours (dark -> mid -> light)   uT.x = time   uA = audio (low, mid, high, kick)
 uniform vec4 uT; uniform vec4 uA; uniform vec4 uN1; uniform vec4 uN2; uniform vec4 uN3; uniform vec4 uC1; uniform vec4 uC2; uniform vec4 uC3;
-uniform vec4 uN4; uniform vec4 uN5;   // aurora only: (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, -, -)
+uniform vec4 uN4; uniform vec4 uN5;   // aurora only: (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, sway amount, sway speed)
 layout(location = 0) out vec4 fragColor;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031 + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // stable hash: no blocky seams
 vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973) + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -21,10 +21,12 @@ float cells(vec2 p, float t){ vec2 i = floor(p), f = fract(p); float d = 8.0;
 vec3 aurora(vec2 uv, float asp, float t, int nl){
   float lean = sin(radians(uN2.z)) * 0.9, sc = max(0.2, uN1.y), fold = 0.35 + uN2.x * 0.9, vivid = clamp(uN2.y, 0.2, 4.0);
   float rough = clamp(uN4.x, 0.0, 1.0), glow = max(uN4.y, 0.0), tall = clamp(uN4.z, 0.2, 2.5), thin = clamp(uN4.w, 0.3, 3.0);
-  float stars = clamp(uN5.x, 0.0, 1.0), soft = clamp(uN5.y, 0.0, 1.0);
+  float stars = clamp(uN5.x, 0.0, 1.0), soft = clamp(uN5.y, 0.0, 1.0), sway = clamp(uN5.z, 0.0, 2.0), ts = t * uN5.w;
   float pulse = 1.0 + (uA.x * 0.7 + uA.w * 0.6) * uN2.w;
   vec2 q = vec2((uv.x - 0.5) * asp, uv.y);
   vec2 V = vec2(asp * 0.22 + lean * asp * 0.5, 1.7);                     // vanishing point above the picture: we look up into the light
+  V += sway * vec2(asp * 0.17 * (sin(ts * 0.13) + 0.5 * sin(ts * 0.071 + 1.3)), 0.16 * sin(ts * 0.09 + 0.7));   // ...slowly drifting, so the angle changes
+  float tilt = 0.16 + 0.14 * sway * sin(ts * 0.105 + 2.0);
   vec2 dv = q - V; float r = length(dv), th = atan(dv.x, -dv.y);
   vec3 sky = mix(uC1.rgb * 0.12, uC1.rgb * 0.75, smoothstep(0.0, 1.0, uv.y));
   vec3 col = vec3(0.0);
@@ -34,15 +36,15 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
     float x = th * 3.2 / sc + fk * 7.13;
     float xr = x + t * 0.14 * (fk + 1.0);                                // rays drift along the curtain
     float r0 = 1.42 - fk * 0.17 + fold * 0.13 * (fbm(vec2(x * 0.45 + t * 0.09 * (1.0 + fk * 0.35), fk * 3.7 + t * 0.05), 4) - 0.5) * 2.0
-             + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - th * 0.16;
+             + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - th * tilt;
     r0 -= rough * (0.07 * (vn(vec2(xr * 7.0 * thin, fk * 9.0 + t * 0.2)) - 0.5) + 0.016 * (vn(vec2(xr * 23.0 * thin, fk * 4.0)) - 0.5));   // ragged bottom: every ray starts a bit higher or lower
     float d = r0 - r;                                                     // 0 = where this ray starts (its brightest point), > 0 = higher up
     float kb = mix(110.0, 14.0, soft);                                    // how quickly the light dies below the bottom
     if (d * kb < -6.0) continue;
-    float ray = vn(vec2(xr * 11.0 * thin, d * 1.1 - t * 0.5 + fk * 5.0)) * 0.6 + vn(vec2(xr * 29.0 * thin - t * 0.7, d * 2.0 - t * 0.8)) * 0.4;
+    float ray = vn(vec2(xr * 11.0 * thin, d * 1.1 - t * 0.1 + fk * 5.0)) * 0.6 + vn(vec2(xr * 29.0 * thin - t * 0.25, d * 2.0 - t * 0.14)) * 0.4;   // slow along the ray: no zipping
     ray = pow(ray, 1.4 + thin * 1.2);
     float clump = 0.35 + 1.3 * pow(vn(vec2(xr * 3.2, fk * 2.3 + t * 0.15)), 1.5);                        // bundles of brighter rays
-    float grain = 1.0 + rough * 0.35 * (vn(vec2(xr * 90.0, d * 25.0 - t)) - 0.5);                          // fine streaks along the rays
+    float grain = 1.0 + rough * 0.35 * (vn(vec2(xr * 90.0, d * 25.0 - t * 0.15)) - 0.5);                          // fine streaks along the rays
     float pat = smoothstep(0.3, 0.72, fbm(vec2(x * 0.32 - t * 0.12, fk * 1.9 + t * 0.07), 4)); pat = mix(pat, pat * pat, 0.5);
     float H = (0.14 + 0.24 * fbm(vec2(x * 0.6, fk + t * 0.08), 3)) * tall;                                // how far up the light reaches
     float prof = d >= 0.0 ? exp(-d / H) * (1.0 + glow * 1.4 * exp(-d / (H * 0.22))) : exp(d * kb) * (1.0 + glow * 1.4);   // brightest at the bottom, fading up
@@ -55,9 +57,17 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
     col += c * I * dep * pulse;
   }
   float lc = dot(col, vec3(0.299, 0.587, 0.114)); col = max(mix(vec3(lc), col, 0.55 + vivid * 0.45), 0.0);
-  vec2 sg = uv * vec2(asp, 1.0) * 140.0; vec2 si = floor(sg); float sr = h1(si);
-  float st = step(1.0 - 0.02 * stars, sr) * smoothstep(0.5, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.6)) * (0.35 + 0.65 * fract(sr * 37.1));            // steady stars, each its own brightness (no blinking)
-  vec3 o = sky + col + vec3(st) * 0.8 * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
+  float st = 0.0;                                                        // stars: two layers, every star its own size and brightness, steady
+  for (int L = 0; L < 2; L++) {
+    float dens = L == 0 ? 90.0 : 210.0, keep = (L == 0 ? 0.03 : 0.06) * stars;
+    vec2 sg = uv * vec2(asp, 1.0) * dens + float(L) * 17.3; vec2 si = floor(sg); float sr = h1(si + float(L) * 41.0);
+    if (sr > 1.0 - keep) {
+      float k = (sr - (1.0 - keep)) / max(keep, 1e-4);                   // 0..1 within the stars that exist
+      float sz = mix(0.08, L == 0 ? 0.36 : 0.16, pow(fract(sr * 91.7), 2.0)), br = mix(0.3, 1.4, pow(fract(sr * 53.3), 2.5)) * (L == 0 ? 1.0 : 0.55);
+      st += br * smoothstep(sz, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.7));
+    }
+  }
+  vec3 o = sky + col + vec3(0.9, 0.95, 1.0) * st * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
   float l = max(max(o.r, o.g), o.b), tl = 1.0 - exp(-l * 2.1);
   return o * (tl / max(l, 1e-4));
 }
