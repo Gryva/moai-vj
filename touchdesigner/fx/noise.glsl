@@ -25,8 +25,10 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
   float pulse = 1.0 + (uA.x * 0.7 + uA.w * 0.6) * uN2.w;
   vec2 q = vec2((uv.x - 0.5) * asp, uv.y);
   vec2 V = vec2(asp * 0.22 + lean * asp * 0.5, 1.7);                     // vanishing point above the picture: we look up into the light
-  V += sway * vec2(asp * 0.17 * (sin(ts * 0.13) + 0.5 * sin(ts * 0.071 + 1.3)), 0.16 * sin(ts * 0.09 + 0.7));   // ...slowly drifting, so the angle changes
-  float tilt = 0.16 + 0.14 * sway * sin(ts * 0.105 + 2.0);
+  float wx = (vn(vec2(ts * 0.045, 3.1)) * 0.7 + vn(vec2(ts * 0.11, 8.7)) * 0.3) * 2.0 - 1.0;          // a slow wander across the whole sky...
+  float wy = vn(vec2(ts * 0.06, 5.3)) * 2.0 - 1.0;
+  V += sway * vec2(asp * 0.42 * wx, 0.2 * wy);                           // ...so the light comes from a different side over time
+  float tilt = 0.16 * clamp(V.x / (asp * 0.22), -1.4, 1.4) + 0.06 * sway * sin(ts * 0.105 + 2.0);   // the curtain sweeps up toward wherever the light comes from
   vec2 dv = q - V; float r = length(dv), th = atan(dv.x, -dv.y);
   vec3 sky = mix(uC1.rgb * 0.12, uC1.rgb * 0.75, smoothstep(0.0, 1.0, uv.y));
   vec3 col = vec3(0.0);
@@ -64,7 +66,8 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
     if (sr > 1.0 - keep) {
       float k = (sr - (1.0 - keep)) / max(keep, 1e-4);                   // 0..1 within the stars that exist
       float sz = mix(0.08, L == 0 ? 0.36 : 0.16, pow(fract(sr * 91.7), 2.0)), br = mix(0.3, 1.4, pow(fract(sr * 53.3), 2.5)) * (L == 0 ? 1.0 : 0.55);
-      st += br * smoothstep(sz, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.7));
+      float sm = 0.78 + 0.22 * sin(uT.x * mix(0.25, 0.9, fract(sr * 17.9)) + sr * 113.0) * (0.6 + 0.4 * sin(uT.x * mix(0.11, 0.4, fract(sr * 7.3)) + sr * 29.0));   // smoulder: slow, each star its own pace
+      st += br * sm * smoothstep(sz, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.7));
     }
   }
   vec3 o = sky + col + vec3(0.9, 0.95, 1.0) * st * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
