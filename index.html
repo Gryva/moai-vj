@@ -584,6 +584,10 @@ header .now{display:none}   /* the preset on air shows on its tile and the LIVE 
 .btn.big{padding:17px 0;font-size:14px;letter-spacing:.06em}
 .kspad{position:relative;margin:16px 14% 20px;aspect-ratio:16/9;touch-action:none}
 [data-mapsel].sfoff{opacity:.45;text-decoration:line-through}
+.outmode button{padding:16px 8px;font-size:14px}.outmode button.on{background:var(--lime);color:#000}
+.outmap{display:none}body.mapping .outmap{display:block}
+.outfold{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.outfold>summary{cursor:pointer;list-style:none;padding:13px 2px;font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.outfold>summary::-webkit-details-marker{display:none}.outfold>summary::before{content:'▸ ';color:var(--mute)}.outfold[open]>summary::before{content:'▾ '}.outfold[open]{padding-bottom:12px}
 .mapwrap{position:relative;overflow:hidden;padding:12px 14px 16px;margin:10px 0;border-radius:12px;background:#0006;isolation:isolate}.mapwrap .mappad{margin:6px 2% 0}.mappad .mapout{fill:#ffffff06;stroke:none}.mappad .mapframe{fill:#ffffff0d!important;stroke:#ffffffb0!important;stroke-width:1.4!important;stroke-dasharray:5 4!important}.maptools{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.maptools button{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#0008;color:var(--ink);font:inherit;font-size:12px;letter-spacing:.06em}.maptools button.on{background:var(--lime);color:#000;border-color:var(--lime)}.maptools .mfo{display:none;gap:6px;flex-wrap:wrap;margin-right:auto}.mapwrap.full{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;background:#05060a;padding:10px 12px;display:flex;flex-direction:column}.mapwrap.full .mfo{display:flex}.mapwrap.full .mappad{margin:10px auto 0;width:min(100%,calc((100dvh - 80px)*16/9));aspect-ratio:16/9}.mapwrap.full .ksh{width:40px;height:40px;margin:-20px 0 0 -20px}.mappad svg{overflow:hidden!important}
 .mappad polygon{fill:none;stroke:#fff3;stroke-width:.6;vector-effect:non-scaling-stroke}.mappad polygon.sel{fill:#c6ff3d22;stroke:var(--lime);stroke-width:2}.mappad polygon.sfoff{stroke-dasharray:3 3}
 #mapsurf button.off{opacity:.45}
@@ -1042,21 +1046,17 @@ header .r1 .fps{font:500 12px var(--mono)}
 </div>
   </section>
   <section class="view two" id="v-out"><div class="colA">
+    <h2>Output mode</h2>
+    <div class="seg outmode" id="outmode"><button data-outmode="0">▭ NORMAL</button><button data-outmode="1">◩ PROJECTION MAPPING</button></div>
+    <p class="hint2" id="outmodeh">Normal: the whole picture on the projector, like before. Projection mapping: the picture split onto up to 3 surfaces (walls, ceiling), everything else black. Your mapping stays saved when you switch back.</p>
+    <button class="btn" id="t-Mapon" data-tog="Mapon" hidden></button>
     <h2>Projector</h2>
     <div class="btns" style="grid-template-columns:1fr"><button class="btn big" id="t-Projwin" data-tog="Projwin">⛶ FULL SCREEN OUTPUT</button></div>
     <div class="ksrow"><span>Screen</span><div class="opts" id="o-Projmon"></div></div>
     <p class="hint2">Shows the picture full screen, no borders, on that screen (1 = the computer's main screen, 2 = usually the projector). Tap again to close. TouchDesigner's own perform window closes so the picture is never shown twice.</p>
-    <h2>Keystone</h2>
-    <div class="kspad" id="kspad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="ksframe" x="0" y="0" width="100" height="100"/><polygon id="kspoly" points=""/></svg>
-      <button class="ksh" data-ksc="Kstl" style="--c:#ff4b4b"></button><button class="ksh" data-ksc="Kstr" style="--c:#3ddc6a"></button>
-      <button class="ksh" data-ksc="Ksbl" style="--c:#5a86ff"></button><button class="ksh" data-ksc="Ksbr" style="--c:#ffd84a"></button></div>
-    <p class="hint2">Drag the corners until the picture sits square on the wall. Tap a corner, then nudge it below for fine steps. The test grid shows the same coloured corners.</p>
-    <div class="ksnudge"><span id="kscur">Top-left</span><button data-ksn="-1,0">◀</button><button data-ksn="0,1">▲</button><button data-ksn="0,-1">▼</button><button data-ksn="1,0">▶</button>
-      <button data-ksstep class="kstep">FINE</button></div>
-    <div class="ksrow"><span>Test</span><div class="opts" id="o-Kstest"></div></div>
-    <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" id="t-Ksflipx" data-tog="Ksflipx">FLIP ↔</button><button class="btn" id="t-Ksflipy" data-tog="Ksflipy">FLIP ↕</button><button class="btn" data-act="ksreset">RESET CORNERS</button></div>
-    <h2>Projection mapping</h2>
-    <div class="btns" style="grid-template-columns:1.4fr 1fr"><button class="btn big" id="t-Mapon" data-tog="Mapon">◩ MAPPING</button><button class="btn" id="t-Maptest" data-tog="Maptest">▦ TEST GRID</button></div>
+    <div class="outmap" id="outmap">
+    <h2>Mapping surfaces</h2>
+    <div class="btns" style="grid-template-columns:1fr"><button class="btn" id="t-Maptest" data-tog="Maptest">▦ TEST GRID</button></div>
     <div class="seg sm" id="mapsurf" style="margin-top:8px"><button data-mapsel="1">1 · LEFT WALL</button><button data-mapsel="2">2 · RIGHT WALL</button><button data-mapsel="3">3 · CEILING</button></div>
     <div class="mapwrap" id="mapwrap"><div class="maptools"><span class="mfo"><button data-mapsel="1">1 · LEFT</button><button data-mapsel="2">2 · RIGHT</button><button data-mapsel="3">3 · CEILING</button><button data-tog="Maptest" class="mtg">▦ GRID</button></span><button data-mapfull="1" id="mapfullb">⛶ FULL SCREEN</button></div><div class="kspad mappad" id="mappad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="mapout" x="0" y="0" width="100" height="100"/><rect class="ksframe mapframe" id="mapframe" x="0" y="0" width="100" height="100"/><polygon id="mpoly1" points=""/><polygon id="mpoly2" points=""/><polygon id="mpoly3" points=""/></svg>
       <button class="ksh" data-mapc="d" style="--c:#ff4b4b"></button><button class="ksh" data-mapc="c" style="--c:#3ddc6a"></button>
@@ -1066,15 +1066,31 @@ header .r1 .fps{font:500 12px var(--mono)}
     <div class="ksrow"><span>Look</span><div class="opts" id="maplook"></div></div>
     <div class="ksrow"><span>Colour</span><div class="opts" id="mapcol"></div></div>
     <div id="g-sfmap1" class="mapsl"></div><div id="g-sfmap2" class="mapsl"></div><div id="g-sfmap3" class="mapsl"></div>
-    <div class="btns"><button class="btn" data-mapfit="1">↺ RESET PICTURE POSITION</button></div>
+    <div class="btns" style="grid-template-columns:1fr"><button class="btn" data-mapfit="1">↺ RESET PICTURE POSITION</button></div>
     <p class="hint2">Point the projector into the corner, turn on TEST GRID, then drag each surface's 4 corners onto its wall or ceiling (red = top-left, green = top-right, blue = bottom-left, yellow = bottom-right). Everything outside the surfaces stays pitch black. Each surface can show the whole picture or one layer. Saved on the computer with the projector setup, not in presets.</p>
+    </div>
+    <details class="outfold" id="outks"><summary>Keystone · flip</summary>
+    <h2>Keystone</h2>
+    <div class="kspad" id="kspad"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="ksframe" x="0" y="0" width="100" height="100"/><polygon id="kspoly" points=""/></svg>
+      <button class="ksh" data-ksc="Kstl" style="--c:#ff4b4b"></button><button class="ksh" data-ksc="Kstr" style="--c:#3ddc6a"></button>
+      <button class="ksh" data-ksc="Ksbl" style="--c:#5a86ff"></button><button class="ksh" data-ksc="Ksbr" style="--c:#ffd84a"></button></div>
+    <p class="hint2">Drag the corners until the picture sits square on the wall. Tap a corner, then nudge it below for fine steps. The test grid shows the same coloured corners.</p>
+    <div class="ksnudge"><span id="kscur">Top-left</span><button data-ksn="-1,0">◀</button><button data-ksn="0,1">▲</button><button data-ksn="0,-1">▼</button><button data-ksn="1,0">▶</button>
+      <button data-ksstep class="kstep">FINE</button></div>
+    <div class="ksrow"><span>Test</span><div class="opts" id="o-Kstest"></div></div>
+    <div class="btns" style="grid-template-columns:1fr 1fr 1fr"><button class="btn" id="t-Ksflipx" data-tog="Ksflipx">FLIP ↔</button><button class="btn" id="t-Ksflipy" data-tog="Ksflipy">FLIP ↕</button><button class="btn" data-act="ksreset">RESET CORNERS</button></div>
+    </details>
     </div><div class="colB">
+    <details class="outfold" id="outpos" open><summary>Position · size · picture</summary>
     <h2>Position</h2><div id="g-proj"></div>
     <h2>Picture</h2><div id="g-projlook"></div>
     <div class="btns" style="grid-template-columns:1fr"><button class="btn" data-act="ksall">RESET ALL OUTPUT SETTINGS</button></div>
     <p class="hint2">Saved on the computer, not in presets: the setup stays the same when you change looks.</p>
+    </details>
+    <details class="outfold" id="outrem"><summary>This remote: layout · font</summary>
     <h2>Card layout</h2><div class="seg sm"><button data-layout="tabs">TABS (one part at a time)</button><button data-layout="stacked">STACKED (everything under each other)</button></div><p class="hint2">Tabs keep long cards short. Stacked shows every part at once, the old way.</p>
     <h2>Remote font</h2><div class="seg sm" id="uifonts" style="flex-wrap:wrap"></div><p class="hint2">Only this remote (this tablet / phone) changes. Condensed fonts fit more on the buttons.</p>
+    </details>
   </div>
   </section>
 </main>
@@ -1183,7 +1199,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-05m';
+const BUILD = '2026-12-08a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2145,6 +2161,8 @@ function mapDraw(){
   $('#mapcol').innerHTML = [['none', 'NORMAL'], ['mono', 'B&W'], ['invert', 'INVERT'], ['duo', 'DUOTONE']].map(([v, l]) => `<button data-mapcol="${v}" class="${cl === v ? 'on' : ''}">${l}</button>`).join('');
   [1, 2, 3].forEach(n => { const g = $('#g-sfmap' + n); if (g) g.hidden = n !== MAP_SEL; });
   ['Mapon', 'Maptest'].forEach(k => { const t = $('#t-' + k); if (t) t.classList.toggle('on', !!p[k]); });
+  { const m = !!p.Mapon; document.body.classList.toggle('mapping', m); $$('[data-outmode]').forEach(b => b.classList.toggle('on', (b.dataset.outmode === '1') === m));
+    const k = $('#outks'); if (k && k.dataset.m !== String(m)) { k.dataset.m = String(m); k.open = !m; } }   // keystone open in normal mode, folded while mapping (only when the mode changes)
 }
 function mapSet(c, x, y, force){
   const cl = v => Math.max(MAPL, Math.min(MAPH, v)), kx = 'Sf' + MAP_SEL + c + 'x', ky = 'Sf' + MAP_SEL + c + 'y';
@@ -3858,6 +3876,7 @@ document.addEventListener('click', e => {
   else if (d.vwt) { VW_SEL = d.vwt; viewTargets(); buzz(); }
   else if (d.ksn !== undefined) { const [dx, dy] = d.ksn.split(',').map(Number), st = KS_FINE ? 0.002 : 0.02, [x, y] = ksPos(KS_SEL); ksSet(KS_SEL, x + dx * st, y + dy * st, true); buzz(5); }
   else if (d.ksstep !== undefined) { KS_FINE = !KS_FINE; ksDraw(); }
+  else if (d.outmode !== undefined) { const v = d.outmode === '1'; if (!!S.pars.Mapon !== v) { S.pars.Mapon = v; send({t:'set', p:'Mapon', v}); } if (!v && S.pars.Maptest) { S.pars.Maptest = false; send({t:'set', p:'Maptest', v:false}); } mapDraw(); buzz(); }
   else if (d.mapfull) { const w = $('#mapwrap'), f = !w.classList.contains('full'); w.classList.toggle('full', f); $('#mapfullb').textContent = f ? '✓ DONE' : '⛶ FULL SCREEN'; mapDraw(); buzz(); }
   else if (d.mapsel) { MAP_SEL = +d.mapsel; mapDraw(); buzz(); }
   else if (d.mapon) { const k = 'Sf' + MAP_SEL + 'on', v = !S.pars[k]; S.pars[k] = v; send({t:'set', p:k, v}); mapDraw(); buzz(); }
