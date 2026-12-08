@@ -684,8 +684,11 @@ def _prepDownload(j):
         py = py or shutil.which('python') or shutil.which('py')
         if not py: raise RuntimeError('Python is needed for downloads')
         env = dict(os.environ, PYTHONPATH=PREPLIB, PYTHONIOENCODING='utf-8')
-        cmd = [py, '-m', 'yt_dlp', '-f', 'bv*[height<=720][vcodec^=avc1][ext=mp4]/bv*[height<=720][ext=mp4]/b[height<=720][ext=mp4]/b[ext=mp4]/b',
-               '-o', os.path.join(PREPDIR, j['id'] + '.%(ext)s'), '--no-playlist', '--newline', '--no-warnings', '--max-filesize', '1500M',
+        free = shutil.disk_usage(PREPDIR).free / 1e9                 # long videos (1-3 h) can be several GB
+        if free < 4: raise RuntimeError('not enough disk space (%.1f GB free, keep at least 4 GB)' % free)
+        cmd = [py, '-m', 'yt_dlp', '-f', 'bv*[height<=720][fps<=30][vcodec^=avc1][ext=mp4]/bv*[height<=720][vcodec^=avc1][ext=mp4]/bv*[height<=720][ext=mp4]/b[height<=720][ext=mp4]/b[ext=mp4]/b',
+               '-o', os.path.join(PREPDIR, j['id'] + '.%(ext)s'), '--no-playlist', '--newline', '--no-warnings', '--max-filesize', '8000M',
+               '--retries', '20', '--fragment-retries', '50', '--socket-timeout', '30',
                '--js-runtimes', 'node', '--ffmpeg-location', FFMPEG, '--print', 'before_dl:TITLE:%(title)s', '--no-simulate', j['url']]
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, text=True, encoding='utf-8', errors='replace',
                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0) | getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
@@ -753,6 +756,7 @@ def _prepShot(j, t, w):
 def _prepProxy(j):
     """Something the phone can play for trimming: the video itself when it is ordinary H.264 MP4, else a light 360p copy."""
     if j.get('h264') and j['raw'].lower().endswith('.mp4') and (j.get('h') or 0) <= 1100: j['pv'] = j['raw']   # plays at once...
+    if j.get('pv') and (j.get('dur') or 0) > 900: return                    # long videos (over 15 min): the video itself is enough, no hour-long copy
     out = os.path.join(PREPDIR, j['id'] + '_sc.mp4'); j['busy'] = True                                          # ...then a light copy made for smooth scrubbing
     try:
         r = _prepRun([FFMPEG, '-hide_banner', '-loglevel', 'error', '-y', '-i', j['raw'], '-vf', 'scale=-2:360,fps=30', '-an', '-c:v', 'libx264', '-preset', 'ultrafast',

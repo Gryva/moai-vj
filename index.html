@@ -1199,7 +1199,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-08a';
+const BUILD = '2026-12-08b';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2964,7 +2964,7 @@ document.addEventListener('change', e => { const el = e.target; if (!el.dataset 
   PFREE = false; PV.t = undefined; el.blur(); prepTL(j); const v = $('#prepVid'); if (v) pSeek(v, k === 'out' ? Math.max(o.in, o.out - 1.5) : o.in); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.prepio) e.target.blur(); });
 document.addEventListener('change', e => { if (e.target.id === 'prepCut') $('#prepCutBox').hidden = !e.target.checked; });
-const fmtT = t => { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
+const fmtT = t => { t = Math.max(0, +t || 0); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t - Math.floor(t / 60) * 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + (s < 10 ? '0' : '') + s.toFixed(h ? 0 : 1); };
 const parseT = v => { v = String(v).trim().replace(',', '.'); const p = v.split(':'); const t = p.length > 1 ? (+p[0] || 0) * 60 + (+p[1] || 0) : +v; return isFinite(t) ? Math.max(0, t) : 0; };
 let CPICK = null;
 function cuePickEnd(ok){ const P = CPICK; CPICK = null; document.body.classList.remove('cuepicking'); ui.tab = 'source'; uiPrefs();
