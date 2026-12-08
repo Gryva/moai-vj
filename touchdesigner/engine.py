@@ -2585,6 +2585,7 @@ def qPrewarm():
                 if mn is None:
                     mn = op('/project1').create(moviefileinTOP, 'media_next'); mn.par.play = False
                     mf = op('/project1/mf1'); mn.nodeX = mf.nodeX; mn.nodeY = mf.nodeY - 150
+                full = R.playFile(full)
                 if mn.par.file.eval() != full: mn.par.file = full
                 try: mn.cook(force=True)                         # decodes the first frame now, not at the switch
                 except Exception: pass
@@ -2939,6 +2940,9 @@ def camfeedUpdate(C, dt, T):
         if mf is not None:
             play = mediaActive(C, i)
             if bool(mf.par.play.eval()) != play: mf.par.play = play
+            if i == 1 and S['frame'] % 120 == 7:
+                try: R.playTick()
+                except Exception as e: ERRS['play'] = str(e)[:120]
             if S['frame'] % 30 == i and mp(C, i, 'kind').eval() != 'draw':     # the file a layer names is always the file it plays
                 want = R.mediaFull(mp(C, i, 'file').eval()); have = mf.par.file.eval()
                 if os.path.normcase(os.path.normpath(have or '.')) != os.path.normcase(os.path.normpath(want or '.')):

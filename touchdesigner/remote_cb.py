@@ -427,7 +427,7 @@ def mediaPlay(mid, fit=False, slot=None, keep=False):
         if rel == mid:
             i = slot or mediaFree(kind)
             if not i: return False
-            mf = op('/project1/mf%d' % i); mf.par.file = full; mf.par.play = True
+            mf = op('/project1/mf%d' % i); mf.par.file = playFile(full); mf.par.play = True
             C.par['M%dfile' % i] = rel; C.par['M%dkind' % i] = kind
             if not keep: C.par['M%don' % i] = True; C.par['M%dvis' % i] = True       # picking a file switches its layer on
             if C.par['M%dmode' % i].eval() == 'object' and fit: _fitSoon(i)
@@ -435,10 +435,76 @@ def mediaPlay(mid, fit=False, slot=None, keep=False):
     return False
 
 def mediaFull(rel):
-    """'videos/x.mp4' -> the file in the clip library, anything else -> Visuals/media/..."""
+    """'videos/x.mp4' -> the file in the clip library, anything else -> Visuals/media/... (a light play copy when there is one)"""
     rel = str(rel or '')
     if not rel: return ''
-    return os.path.join(VIDEODIR, rel[7:]) if rel.startswith('videos/') else os.path.join(MEDIADIR, rel)
+    return playFile(os.path.join(VIDEODIR, rel[7:]) if rel.startswith('videos/') else os.path.join(MEDIADIR, rel))
+
+# --- light play copies -----------------------------------------------------------------------------------------------
+# Heavy videos (bigger than 1280 - the most this TouchDesigner licence shows anyway - or faster than 30 fps) get a copy
+# made for live playback: max 1280 px, max 30 fps, a keyframe every 15 frames (cheap to speed up / jump), no sound.
+# The copy lives in td/_play/; the original stays where it is and is never changed. Made one at a time in the background.
+PLAYDIR = os.path.join(project.folder, 'td', '_play')
+PLAY_EXT = ('.mp4', '.m4v', '.webm', '.mkv', '.avi', '.mov')     # not GIFs
+PLAYQ = {'busy': None, 'done': 0, 'skip': {}, 'last': 0.0, 'err': ''}
+
+def _playName(full):
+    import hashlib
+    full = os.path.normcase(os.path.normpath(full))
+    return os.path.join(PLAYDIR, hashlib.md5(full.encode('utf-8')).hexdigest()[:16] + '.mp4')
+
+def playFile(full):
+    """The file a layer should actually play: the light copy if it is ready and not older than the original."""
+    try:
+        if os.path.splitext(full)[1].lower() not in PLAY_EXT: return full
+        c = _playName(full)
+        if os.path.exists(c) and os.path.getmtime(c) >= os.path.getmtime(full): return c
+    except Exception: pass
+    return full
+
+def _probe(full):
+    """(width, height, fps) from ffmpeg's own report."""
+    import re, subprocess
+    r = subprocess.run([FFMPEG, '-hide_banner', '-i', full], capture_output=True, text=True, timeout=30, creationflags=0x08000000)
+    m = re.search(r'Video: .*?(\d{2,5})x(\d{2,5})', r.stderr); f = re.search(r'([\d.]+) fps', r.stderr)
+    if re.search(r'Video: [^\n]*(yuva|rgba|argb|bgra|gbrap)', r.stderr): return None        # see-through video: leave it alone
+    return (int(m.group(1)), int(m.group(2)), float(f.group(1)) if f else 30.0) if m else None
+
+def _playWork(full, out):
+    import subprocess, threading
+    def run():
+        tmp = out + '.part.mp4'
+        try:
+            pr = _probe(full)
+            if not pr or (pr[0] <= 1280 and pr[1] <= 1280 and pr[2] <= 31): PLAYQ['skip'][full] = os.path.getmtime(full); return
+            vf = "scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease:flags=bicubic,scale=trunc(iw/2)*2:trunc(ih/2)*2" + (',fps=30' if pr[2] > 31 else '')
+            cmd = [FFMPEG, '-y', '-hide_banner', '-loglevel', 'error', '-i', full, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'fastdecode',
+                   '-crf', '19', '-g', '15', '-bf', '0', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-threads', '2', tmp]
+            p = subprocess.run(cmd, capture_output=True, text=True, creationflags=0x08000000 | 0x00004000)    # no window, below-normal priority
+            if p.returncode == 0 and os.path.exists(tmp): os.replace(tmp, out); PLAYQ['done'] += 1
+            else: PLAYQ['skip'][full] = os.path.getmtime(full); PLAYQ['err'] = (p.stderr or '').strip()[-150:]
+        except Exception as e: PLAYQ['skip'][full] = 0; PLAYQ['err'] = str(e)[:150]
+        finally:
+            try:
+                if os.path.exists(tmp): os.remove(tmp)
+            except Exception: pass
+            PLAYQ['busy'] = None
+    PLAYQ['busy'] = full; threading.Thread(target=run, daemon=True).start()
+
+def playTick():
+    """Called every few seconds: start the next light copy if nothing is converting or recording."""
+    import time as _t
+    if PLAYQ['busy'] or REC.get('t0') or _t.time() - PLAYQ['last'] < 5: return
+    PLAYQ['last'] = _t.time()
+    os.makedirs(PLAYDIR, exist_ok=True)
+    playing = [os.path.normcase(str(op('/project1/mf%d' % i).par.file.eval())) for i in range(1, 7) if op('/project1/mf%d' % i)]
+    todo = []
+    for rel, full, kind in _mediaFiles():
+        if kind != 'video' or os.path.splitext(full)[1].lower() not in PLAY_EXT or PLAYQ['skip'].get(full) == os.path.getmtime(full): continue
+        c = _playName(full)
+        if os.path.exists(c) and os.path.getmtime(c) >= os.path.getmtime(full): continue
+        todo.append((os.path.normcase(full) not in playing, -os.path.getmtime(full), full, c))      # playing now first, then newest
+    if todo: todo.sort(); _playWork(todo[0][2], todo[0][3])
 
 def mediaStop(i):
     C = _C(); C.par['M%dfile' % i] = ''; op('/project1/mf%d' % i).par.file = ''
