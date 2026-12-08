@@ -522,7 +522,9 @@ def noiseUpdate(C, T):
             setVec(g, 'uN4', [ga('nzarough', 0.5), ga('nzaglow', 1.0), ga('nzafade', 1.0), ga('nzarays', 1.0)])
             setVec(g, 'uN5', [ga('nzastars', 0.6), ga('nzasoft', 0.4), ga('nzasway', 0.6), ga('nzaswsp', 1.0)])
             setVec(g, 'uN6', [ga('nzacloud', 0.0), ga('nzacop', 0.75), ga('nzacsz', 1.0), ga('nzacsp', 0.5)])
-            setVec(g, 'uN7', [ga('nzasky', 1.0), 0.0, 0.0, 0.0])
+            if ga('nzamoff', 0.0) < 0: C.par['M%dnzamoff' % i] = round(((T % TWRAP) * f('nzspeed')) - ga('nzamstay', 15.0) * 6.0, 2)   # MOON NOW: start the cycle so it is rising now
+            setVec(g, 'uN7', [ga('nzasky', 4.0), ga('nzamoon', 1.0), ga('nzamevery', 60.0), ga('nzamstay', 15.0)])
+            setVec(g, 'uN8', [ga('nzamsize', 1.0), ga('nzamoff', 0.0), ga('nzapersp', 0.45), ga('nzalean', 0.25)])
         for vi, n in ((5, 'nzc1'), (6, 'nzc2'), (7, 'nzc3')):
             h = mp(C, i, n).eval()
             pp['vec%dvaluex' % vi], pp['vec%dvaluey' % vi], pp['vec%dvaluez' % vi] = hexc(h, 0), hexc(h, 1), hexc(h, 2)

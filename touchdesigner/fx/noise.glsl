@@ -3,7 +3,7 @@
 // uN2 = (warp, contrast, direction degrees, music)   uN3 = (colour mode 0 two 1 three 2 rainbow 3 mono, brightness, seed, steps 0 = smooth)
 // uC1 / uC2 / uC3 = the colours (dark -> mid -> light)   uT.x = time   uA = audio (low, mid, high, kick)
 uniform vec4 uT; uniform vec4 uA; uniform vec4 uN1; uniform vec4 uN2; uniform vec4 uN3; uniform vec4 uC1; uniform vec4 uC2; uniform vec4 uC3;
-uniform vec4 uN4; uniform vec4 uN5; uniform vec4 uN6; uniform vec4 uN7;   // aurora only: uN6 = clouds (amount, opacity, size, movement), uN7.x = sky rotation; (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, sway amount, sway speed)
+uniform vec4 uN4; uniform vec4 uN5; uniform vec4 uN6; uniform vec4 uN7; uniform vec4 uN8;   // aurora only: uN6 = clouds (amount, opacity, size, movement), uN7 = (sky rotation, moon brightness, moon every min, moon stays min), uN8 = (moon size, moon start, perspective, light from); (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, sway amount, sway speed)
 layout(location = 0) out vec4 fragColor;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031 + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // stable hash: no blocky seams
 vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973) + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -24,21 +24,22 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
   float stars = clamp(uN5.x, 0.0, 1.0), soft = clamp(uN5.y, 0.0, 1.0), sway = clamp(uN5.z, 0.0, 2.0), ts = t * uN5.w;
   float pulse = 1.0 + (uA.x * 0.7 + uA.w * 0.6) * uN2.w;
   vec2 q = vec2((uv.x - 0.5) * asp, uv.y);
-  vec2 V = vec2(asp * 0.22 + lean * asp * 0.5, 1.7);                     // vanishing point above the picture: we look up into the light
+  float persp = clamp(uN8.z, 0.0, 1.0), Vy = mix(7.0, 1.9, persp);         // perspective: far vanishing point = rays nearly parallel, near = strongly converging
+  vec2 V = vec2(clamp(uN8.w, -1.0, 1.0) * asp * 0.6, Vy);               // vanishing point above the picture: we look up into the light
   float wx = (vn(vec2(ts * 0.045, 3.1)) * 0.7 + vn(vec2(ts * 0.11, 8.7)) * 0.3) * 2.0 - 1.0;          // a slow wander across the whole sky...
   float wy = vn(vec2(ts * 0.06, 5.3)) * 2.0 - 1.0;
-  V += sway * vec2(asp * 0.42 * wx, 0.2 * wy);                           // ...so the light comes from a different side over time
-  float tilt = 0.16 * clamp(V.x / (asp * 0.22), -1.4, 1.4) + 0.06 * sway * sin(ts * 0.105 + 2.0);   // the curtain sweeps up toward wherever the light comes from
+  V += sway * vec2(asp * 0.42 * wx * (0.6 + 0.4 * Vy / 1.9), 0.2 * wy * Vy / 1.9);                           // ...so the light comes from a different side over time
+  float tilt = 0.09 * clamp(V.x / (asp * 0.3), -1.4, 1.4) + 0.035 * sway * sin(ts * 0.105 + 2.0);    // per unit across the sky   // the curtain sweeps up toward wherever the light comes from
   vec2 dv = q - V; float r = length(dv), th = atan(dv.x, -dv.y);
   vec3 sky = mix(uC1.rgb * 0.12, uC1.rgb * 0.75, smoothstep(0.0, 1.0, uv.y));
   vec3 col = vec3(0.0);
   for (int k = 0; k < 8; k++) {
     if (k >= nl) break;
     float fk = float(k), dep = 1.0 / (1.0 + fk * 0.45);
-    float x = th * 3.2 / sc + fk * 7.13;
+    float sx = th * Vy, x = sx * 1.9 / sc + fk * 7.13;                    // position along the curtain
     float xr = x + t * 0.14 * (fk + 1.0);                                // rays drift along the curtain
-    float r0 = 1.42 - fk * 0.17 + fold * 0.13 * (fbm(vec2(x * 0.45 + t * 0.09 * (1.0 + fk * 0.35), fk * 3.7 + t * 0.05), 4) - 0.5) * 2.0
-             + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - th * tilt;
+    float r0 = Vy - (0.1 + fk * 0.15) + fold * 0.13 * (fbm(vec2(x * 0.45 + t * 0.09 * (1.0 + fk * 0.35), fk * 3.7 + t * 0.05), 4) - 0.5) * 2.0
+             + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - sx * tilt;
     r0 -= rough * (0.07 * (vn(vec2(xr * 7.0 * thin, fk * 9.0 + t * 0.2)) - 0.5) + 0.016 * (vn(vec2(xr * 23.0 * thin, fk * 4.0)) - 0.5));   // ragged bottom: every ray starts a bit higher or lower
     float d = r0 - r;                                                     // 0 = where this ray starts (its brightest point), > 0 = higher up
     float kb = mix(110.0, 14.0, soft);                                    // how quickly the light dies below the bottom
@@ -48,7 +49,7 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
     float clump = 0.35 + 1.3 * pow(vn(vec2(xr * 3.2, fk * 2.3 + t * 0.15)), 1.5);                        // bundles of brighter rays
     float grain = 1.0 + rough * 0.35 * (vn(vec2(xr * 90.0, d * 25.0 - t * 0.15)) - 0.5);                          // fine streaks along the rays
     float pat = smoothstep(0.3, 0.72, fbm(vec2(x * 0.32 - t * 0.12, fk * 1.9 + t * 0.07), 4)); pat = mix(pat, pat * pat, 0.5);
-    float H = (0.14 + 0.24 * fbm(vec2(x * 0.6, fk + t * 0.08), 3)) * tall;                                // how far up the light reaches
+    float H = (0.2 + 0.32 * fbm(vec2(x * 0.6, fk + t * 0.08), 3)) * tall * mix(1.7, 1.0, persp);   // rays reach up toward the top                                // how far up the light reaches
     float prof = d >= 0.0 ? exp(-d / H) * (1.0 + glow * 1.4 * exp(-d / (H * 0.22))) : exp(d * kb) * (1.0 + glow * 1.4);   // brightest at the bottom, fading up
     float I = prof * (0.12 + 2.4 * ray) * clump * grain * pat;
     float up = clamp(smoothstep(0.0, H * 1.6, d) + fk * 0.12, 0.0, 1.0);
@@ -59,6 +60,22 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
     col += c * I * dep * pulse;
   }
   float lc = dot(col, vec3(0.299, 0.587, 0.114)); col = max(mix(vec3(lc), col, 0.55 + vivid * 0.45), 0.0);
+  float mA = 0.0, mDisc = 0.0, mHalo = 0.0;                               // THE MOON: comes up every N minutes, crosses the sky on an arc, stays M minutes
+  vec3 mCol = vec3(0.0);
+  if (uN7.y > 0.001) {
+    float per = max(uN7.z, 1.0) * 60.0, stay = clamp(uN7.w, 0.5, uN7.z) * 60.0, ph = mod(t - uN8.y, per);
+    if (ph < stay) {
+      float pm = ph / stay; mA = smoothstep(0.0, 0.07, pm) * smoothstep(1.0, 0.93, pm) * uN7.y;
+      vec2 mp = vec2((mix(-0.1, 1.1, pm) - 0.5) * asp, 0.48 + 0.36 * sin(3.14159 * pm));
+      float R = 0.055 * max(uN8.x, 0.2), dm = length(q - mp);
+      vec2 lc = (q - mp) / R;
+      mDisc = smoothstep(R, R * 0.97, dm);
+      float maria = smoothstep(0.45, 0.68, fbm(lc * 1.6 + 3.0, 4)), crat = fbm(lc * 6.0 + 9.0, 4);
+      float limb = sqrt(max(0.0, 1.0 - dot(lc, lc)));                    // a little darker toward the edge, like a ball
+      mCol = vec3(1.0, 0.98, 0.92) * (0.72 + 0.28 * limb) * (1.0 - maria * 0.32) * (0.9 + 0.2 * crat);
+      mHalo = (exp(-max(dm - R, 0.0) / (R * 0.9)) * 0.35 + exp(-max(dm - R, 0.0) / (R * 6.0)) * 0.12) * (1.0 - mDisc);
+    }
+  }
   float st = 0.0;                                                        // stars: two layers, every star its own size and brightness, steady
   vec2 pole = vec2(-asp * 0.35, 1.45), sq = q - pole;                    // the sky turns around a point up left, at the real speed of the Earth (15 degrees an hour)
   float ra = t * 0.0000727 * max(uN7.x, 0.0), cr = cos(ra), sr0 = sin(ra);
@@ -74,7 +91,8 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
       st += br * sm * smoothstep(sz, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.7));
     }
   }
-  vec3 o = sky + col + vec3(0.9, 0.95, 1.0) * st * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
+  vec3 o = sky + col + vec3(0.9, 0.95, 1.0) * st * (1.0 - mDisc * mA) * (1.0 - clamp(mHalo * mA * 2.0, 0.0, 0.8)) * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
+  o = mix(o, mCol + col * 0.35, mDisc * mA) + vec3(0.55, 0.65, 0.85) * mHalo * mA;   // the aurora is in front of the moon, so its light still shows over it
   float camt = clamp(uN6.x, 0.0, 1.0);
   if (camt > 0.001) {                                                    // night clouds: drift across, hide the stars and the light, glow a little at their edges
     float csz = max(uN6.z, 0.1), tc = t * uN6.w;
@@ -84,6 +102,7 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
     float thick = smoothstep(th0, th0 + 0.35, cn);
     vec3 lit = col * mix(0.75, 0.25, thick) + uC2.rgb * 0.05 * (0.4 + uv.y);   // lit by the aurora (thin edges glow most) and faint sky light
     vec3 cc = uC1.rgb * 1.3 + vec3(0.03, 0.034, 0.048) * (1.0 - thick * 0.5) + lit;
+    cc += vec3(0.7, 0.75, 0.85) * mHalo * mA * mix(1.6, 0.5, thick);      // moonlit cloud edges
     o = mix(o, cc, cov);
   }
   float l = max(max(o.r, o.g), o.b), tl = 1.0 - exp(-l * 2.1);

@@ -40,6 +40,9 @@ for _i in range(1, 7):
                       (_m + 'nzacloud', 'Clouds (0 = none)', 0, 1, 0.01, 'm%dnz' % _i), (_m + 'nzacop', 'Cloud opacity', 0, 1, 0.01, 'm%dnz' % _i),
                       (_m + 'nzacsz', 'Cloud size', 0.2, 4, 0.01, 'm%dnz' % _i), (_m + 'nzacsp', 'Cloud movement', 0, 3, 0.01, 'm%dnz' % _i),
                       (_m + 'nzasky', 'Sky rotation (1 = real Earth)', 0, 50, 0.1, 'm%dnz' % _i),
+                      (_m + 'nzapersp', 'Perspective (angle of the rays)', 0, 1, 0.01, 'm%dnz' % _i), (_m + 'nzalean', 'Light from (left ↔ right)', -1, 1, 0.01, 'm%dnz' % _i),
+                      (_m + 'nzamoon', 'Moon (0 = never)', 0, 1.5, 0.01, 'm%dnz' % _i), (_m + 'nzamevery', 'Moon comes every (minutes)', 5, 180, 1, 'm%dnz' % _i),
+                      (_m + 'nzamstay', 'Moon stays (minutes)', 1, 60, 1, 'm%dnz' % _i), (_m + 'nzamsize', 'Moon size', 0.3, 3, 0.01, 'm%dnz' % _i),
                       (_m + 'rang', 'Gradient angle', 0, 360, 1, 'm%drc' % _i), (_m + 'rstripes', 'Stripes', 2, 40, 1, 'm%drc' % _i),
                       (_m + 'rflow', 'Flow (moves the colours)', 0, 2, 0.01, 'm%drc' % _i), (_m + 'rbeat', 'Flash on the beat', 0, 1, 0.01, 'm%drc' % _i),
                       (_m + 'rw', 'Width', 0.02, 1, 0.005, 'm%drs' % _i), (_m + 'rh', 'Height', 0.02, 1, 0.005, 'm%drs' % _i),
@@ -145,7 +148,7 @@ SLIDERS = MSLOT_SLIDERS + [
 ]
 TOGGLES = ['Mapon', 'Maptest', 'Sf1on', 'Sf2on', 'Sf3on', 'Nobeat', 'Trreplay', 'Textcrawl', 'T2crawl', 'T3crawl'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('on', 'vis', 'keyon', 'mrev', 'fit', 'cueon', 'mirror', 'flip')] + ['Textmrev', 'T2mrev', 'T3mrev'] + [ 'Autopilot', 'Autospin', 'Spinrev', 'Blackout', 'Showlabel', 'Texton', 'T2on', 'T3on', 'Monitor', 'Cammirror', 'Textpin', 'Statue', 'Clipbounce', 'Drawon', 'Ksflipx', 'Ksflipy', 'Projwin', 'Aplost', 'Automic']
 TEXTMENUS = ['Maptop', 'Sf1src', 'Sf2src', 'Sf3src', 'Sf1look', 'Sf2look', 'Sf3look', 'Sf1col', 'Sf2col', 'Sf3col'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('kind', 'file', 'mode', 'keycolor', 'keyhex', 'motion', 'maxis', 'name', 'nztype', 'nzcmode', 'nzc1', 'nzc2', 'nzc3', 'blend', 'rcol', 'rcol2', 'rfill', 'lay', 'caxis', 'pat', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'anim', 'adir', 'cues')] + ['Textmotion', 'Textmaxis', 'T2motion', 'T2maxis', 'T3motion', 'T3maxis', 'Textname', 'T2name', 'T3name', 'Modelname'] + ['Spinaxis', 'Layerorder', 'Links', 'Textstr', 'Textmode', 'Textlayout', 'Textanim', 'Textfont', 'Textcolor', 'Textdir', 'Textadir', 'Textspace'] + ['T%d%s' % (n, k) for n in (2, 3) for k in ('str', 'mode', 'layout', 'anim', 'font', 'color', 'dir', 'adir', 'space')] + ['Textalign', 'T2align', 'T3align', 'Textfill', 'T2fill', 'T3fill', 'Textblend', 'T2blend', 'T3blend'] + ['Camsrc', 'Clipstate', 'Camfit', 'Motion', 'Kstest', 'Projmon', 'Automode', 'Noreact', 'Modelblend', 'Drawblend', 'Transtyle']
-ALLOWED = set(s[0] for s in SLIDERS) | set(TOGGLES) | {'Model', 'Height', 'Pan', 'Orbit', 'Scene', 'Modelstyle'} | set(TEXTMENUS)
+ALLOWED = set(s[0] for s in SLIDERS) | set(TOGGLES) | {'Model', 'Height', 'Pan', 'Orbit', 'Scene', 'Modelstyle'} | set(TEXTMENUS) | set('M%dnzamoff' % i for i in range(1, 7))   # MOON NOW
 
 def _C(): return op('/project1/CONTROLS')
 def _E(): return op('/project1/fx_engine').module
@@ -1703,7 +1706,7 @@ def _ensurePars():
                 E_.BLI.update({'al': names['uAL1'], 'bl': names['uBL1']})
             if names.get('uCT2') == names.get('uCT1', -9) + 1: E_.BLI['ct'] = names['uCT1']
         NZ = [('nzscale', 3.0), ('nzspeed', 0.3), ('nzdetail', 5), ('nzwarp', 0.4), ('nzcontrast', 1.2), ('nzdir', 0.0), ('nzreact', 0.5),
-              ('nzbright', 1.0), ('nzsteps', 0), ('nzseed', 0), ('nzarough', 0.5), ('nzaglow', 1.0), ('nzafade', 1.0), ('nzarays', 1.0), ('nzastars', 0.6), ('nzasoft', 0.55), ('nzasway', 0.6), ('nzaswsp', 1.0), ('nzacloud', 0.0), ('nzacop', 0.75), ('nzacsz', 1.0), ('nzacsp', 0.5), ('nzasky', 1.0)]
+              ('nzbright', 1.0), ('nzsteps', 0), ('nzseed', 0), ('nzarough', 0.5), ('nzaglow', 1.0), ('nzafade', 1.0), ('nzarays', 1.0), ('nzastars', 0.6), ('nzasoft', 0.55), ('nzasway', 0.6), ('nzaswsp', 1.0), ('nzacloud', 0.0), ('nzacop', 0.75), ('nzacsz', 1.0), ('nzacsp', 0.5), ('nzasky', 4.0), ('nzapersp', 0.45), ('nzalean', 0.25), ('nzamoon', 1.0), ('nzamevery', 60.0), ('nzamstay', 15.0), ('nzamsize', 1.0), ('nzamoff', 0.0)]
         for i in range(1, 7):                          # NOISE source settings, per media layer
             m = C.par['M%dkind' % i]
             if m is not None and m.menuNames and 'noise' not in m.menuNames:
