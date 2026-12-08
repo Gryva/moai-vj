@@ -13,42 +13,46 @@ float ridge(vec2 p, int oc){ float v = 0.0, a = 0.5, n = 0.0; for (int i = 0; i 
 float cells(vec2 p, float t){ vec2 i = floor(p), f = fract(p); float d = 8.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = h2(i + g); o = 0.5 + 0.5 * sin(t + 6.2831 * o); d = min(d, length(g + o - f)); }
   return clamp(d, 0.0, 1.0); }
-// AURORA: curtains of light along wavy horizontal lines, vertical rays rising from a bright lower edge,
-// green at the edge -> violet / pink higher up (uC2 -> uC3) over a deep night sky (uC1) with stars.
-// scale = how wide the folds are, speed, detail = how many curtains (1-8), warp = how much they fold, contrast = ray sharpness,
-// direction = ray lean, music = pulses with the bass / kick, brightness.
+// AURORA, seen from below looking up: rays run toward a vanishing point above the picture, the curtains are arcs around it
+// with a bright green lower hem (uC2) that turns pink, then violet (uC3) higher up, over a near-black night sky (uC1) with stars.
+// scale = how wide the folds are, speed, detail = how many curtains (1-8), warp = how much they fold,
+// contrast = colour strength (how vivid the green / pink / violet are), direction = where the vanishing point sits (lean), music, brightness.
 vec3 aurora(vec2 uv, float asp, float t, int nl){
-  float lean = sin(radians(uN2.z)) * 0.7, sc = max(0.2, uN1.y) * 0.35, fold = 0.35 + uN2.x * 0.9, sharp = clamp(uN2.y, 0.3, 3.0);
-  float pulse = 1.0 + (uA.x * 0.6 + uA.w * 0.5) * uN2.w;
-  vec3 sky = mix(uC1.rgb * 0.35, uC1.rgb * 1.2, smoothstep(0.0, 1.0, uv.y));     // darker at the horizon
+  float lean = sin(radians(uN2.z)) * 0.9, sc = max(0.2, uN1.y), fold = 0.35 + uN2.x * 0.9, vivid = clamp(uN2.y, 0.2, 4.0);
+  float pulse = 1.0 + (uA.x * 0.7 + uA.w * 0.6) * uN2.w;
+  vec2 q = vec2((uv.x - 0.5) * asp, uv.y);
+  vec2 V = vec2(asp * 0.22 + lean * asp * 0.5, 1.7);                                // the vanishing point, above the top of the picture
+  vec2 dv = q - V; float r = length(dv), th = atan(dv.x, -dv.y);        // th: across the sky (along a curtain), r: down from the vanishing point
+  vec3 sky = mix(uC1.rgb * 0.12, uC1.rgb * 0.75, smoothstep(0.0, 1.0, uv.y));     // near black, a touch of night blue up high
   vec3 col = vec3(0.0);
   for (int k = 0; k < 8; k++) {
     if (k >= nl) break;
-    float fk = float(k), dep = 1.0 / (1.0 + fk * 0.55);                 // further curtains: thinner, dimmer, a bit bluer
-    float x = (uv.x - 0.5) * asp / sc + fk * 7.13;
-    float base = 0.22 + fk * 0.1 + fold * 0.16 * (fbm(vec2(x * 0.22 + t * 0.035 * (1.0 + fk * 0.3), fk * 3.7 + t * 0.02), 4) - 0.5) * 2.0
-               + 0.05 * sin(x * 0.5 + t * 0.11 + fk * 2.0);
-    float d = uv.y - base;                                               // > 0 above the bright edge
+    float fk = float(k), dep = 1.0 / (1.0 + fk * 0.45);
+    float x = th * 3.2 / sc + fk * 7.13;                                 // position along the curtain
+    float r0 = 1.42 - fk * 0.16 + fold * 0.13 * (fbm(vec2(x * 0.45 + t * 0.09 * (1.0 + fk * 0.35), fk * 3.7 + t * 0.05), 4) - 0.5) * 2.0
+             + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - th * 0.16;   // the hem, waving and folding, sweeping up to the right
+    float d = r0 - r;                                                     // > 0: above the hem, toward the vanishing point
     if (d < -0.16) continue;
-    float xs = x + d * lean * 3.0;                                       // rays lean
-    float ray = vn(vec2(xs * 9.0, d * 1.4 - t * 0.25 + fk * 5.0)) * 0.6 + vn(vec2(xs * 23.0, d * 2.5 - t * 0.4)) * 0.4;
-    ray = pow(ray, 1.6 + sharp * 1.4);
-    float pat = smoothstep(0.3, 0.72, fbm(vec2(x * 0.3 - t * 0.05, fk * 1.9 + t * 0.03), 4)); pat = mix(pat, pat * pat, 0.5);   // curtains come and go: dark gaps between the folds
-    float hgt = 0.18 + 0.22 * fbm(vec2(x * 0.5, fk + t * 0.04), 3);                                    // how tall the rays reach
-    float lower = smoothstep(-0.14, 0.01, d); lower *= lower;            // soft fade below the hem (no hard hill line)
-    float body = lower * exp(-max(d, 0.0) / hgt) * (0.14 + 2.4 * ray) * pat;
-    float edge = exp(-abs(d) * 55.0) * (0.4 + ray) * pat;            // the bright lower hem
-    float up = smoothstep(0.02, hgt * 1.1, d);
-    float haze = exp(-abs(d - 0.02) * 11.0) * pat;                    // soft glow around the hem
-    vec3 pink = mix(uC3.rgb, vec3(1.0, 0.3, 0.75), 0.6);           // green hem -> pink middle -> violet top
-    vec3 c = up < 0.5 ? mix(uC2.rgb, pink, smoothstep(0.15, 0.5, up) * 0.7) : mix(mix(uC2.rgb, pink, 0.7), uC3.rgb, (up - 0.5) * 2.0);
-    c = mix(c, vec3(0.1, 0.55, 0.9) * length(c) * 0.6, (1.0 - dep) * 0.4);
-    col += (c * body + mix(uC2.rgb, vec3(0.85, 1.0, 0.7), 0.3) * edge * 0.8 + uC2.rgb * haze * 0.35) * dep * pulse;
+    float xr = x * 1.0 + t * 0.35 * (fk + 1.0) * 0.4;                    // rays ripple along the curtain
+    float ray = vn(vec2(xr * 11.0, d * 1.2 - t * 0.6 + fk * 5.0)) * 0.6 + vn(vec2(xr * 29.0 - t * 0.8, d * 2.2 - t * 0.9)) * 0.4;
+    ray = pow(ray, 2.6);
+    float pat = smoothstep(0.3, 0.72, fbm(vec2(x * 0.32 - t * 0.12, fk * 1.9 + t * 0.07), 4)); pat = mix(pat, pat * pat, 0.5);
+    float hgt = 0.22 + 0.3 * fbm(vec2(x * 0.6, fk + t * 0.08), 3);       // how far the rays reach up
+    float lower = smoothstep(-0.2, 0.015, d); lower *= lower * lower;
+    float body = lower * exp(-max(d, 0.0) / hgt) * (0.1 + 2.6 * ray) * pat;
+    float edge = exp(-abs(d) * 50.0) * (0.4 + ray) * pat;
+    float haze = exp(-abs(d - 0.02) * 10.0) * pat;
+    float up = clamp(smoothstep(0.015, hgt * 0.85, d) + fk * 0.12, 0.0, 1.0);    // higher curtains are more violet
+    vec3 pink = mix(uC3.rgb, vec3(1.0, 0.15, 0.72), 0.65);
+    vec3 c = up < 0.45 ? mix(uC2.rgb, pink, smoothstep(0.08, 0.45, up)) : mix(pink, uC3.rgb, smoothstep(0.45, 0.9, up));
+    c = mix(c, vec3(0.05, 0.6, 0.85) * length(c) * 0.6, (1.0 - dep) * 0.35);
+    col += (c * body + mix(uC2.rgb, vec3(0.85, 1.0, 0.7), 0.25) * edge * 0.8 + uC2.rgb * haze * 0.3) * dep * pulse;
   }
-  vec2 sg = uv * vec2(asp, 1.0) * 140.0; vec2 si = floor(sg); float sr = h1(si);                     // stars, twinkling, dimmed behind the light
-  float st = step(0.985, sr) * smoothstep(0.5, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.6)) * (0.5 + 0.5 * sin(t * 3.0 + sr * 60.0));
-  vec3 o = sky + col + vec3(st) * 0.8 * smoothstep(0.08, 0.6, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
-  float l = max(max(o.r, o.g), o.b), tl = 1.0 - exp(-l * 2.1);           // soft highlights that keep the colour saturated
+  float lc = dot(col, vec3(0.299, 0.587, 0.114)); col = max(mix(vec3(lc), col, 0.55 + vivid * 0.45), 0.0);     // colour strength
+  vec2 sg = uv * vec2(asp, 1.0) * 140.0; vec2 si = floor(sg); float sr = h1(si);
+  float st = step(0.986, sr) * smoothstep(0.5, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.6)) * (0.5 + 0.5 * sin(t * 3.0 + sr * 60.0));
+  vec3 o = sky + col + vec3(st) * 0.75 * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
+  float l = max(max(o.r, o.g), o.b), tl = 1.0 - exp(-l * 2.1);
   return o * (tl / max(l, 1e-4));
 }
 vec3 rainbow(float t){ return 0.5 + 0.5 * cos(6.2831 * (t + vec3(0.0, 0.33, 0.67))); }
