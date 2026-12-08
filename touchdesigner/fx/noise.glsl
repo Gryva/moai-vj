@@ -3,6 +3,7 @@
 // uN2 = (warp, contrast, direction degrees, music)   uN3 = (colour mode 0 two 1 three 2 rainbow 3 mono, brightness, seed, steps 0 = smooth)
 // uC1 / uC2 / uC3 = the colours (dark -> mid -> light)   uT.x = time   uA = audio (low, mid, high, kick)
 uniform vec4 uT; uniform vec4 uA; uniform vec4 uN1; uniform vec4 uN2; uniform vec4 uN3; uniform vec4 uC1; uniform vec4 uC2; uniform vec4 uC3;
+uniform vec4 uN4; uniform vec4 uN5;   // aurora only: (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, -, -)
 layout(location = 0) out vec4 fragColor;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031 + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // stable hash: no blocky seams
 vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973) + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -19,39 +20,44 @@ float cells(vec2 p, float t){ vec2 i = floor(p), f = fract(p); float d = 8.0;
 // contrast = colour strength (how vivid the green / pink / violet are), direction = where the vanishing point sits (lean), music, brightness.
 vec3 aurora(vec2 uv, float asp, float t, int nl){
   float lean = sin(radians(uN2.z)) * 0.9, sc = max(0.2, uN1.y), fold = 0.35 + uN2.x * 0.9, vivid = clamp(uN2.y, 0.2, 4.0);
+  float rough = clamp(uN4.x, 0.0, 1.0), glow = max(uN4.y, 0.0), tall = clamp(uN4.z, 0.2, 2.5), thin = clamp(uN4.w, 0.3, 3.0);
+  float stars = clamp(uN5.x, 0.0, 1.0), soft = clamp(uN5.y, 0.0, 1.0);
   float pulse = 1.0 + (uA.x * 0.7 + uA.w * 0.6) * uN2.w;
   vec2 q = vec2((uv.x - 0.5) * asp, uv.y);
-  vec2 V = vec2(asp * 0.22 + lean * asp * 0.5, 1.7);                                // the vanishing point, above the top of the picture
-  vec2 dv = q - V; float r = length(dv), th = atan(dv.x, -dv.y);        // th: across the sky (along a curtain), r: down from the vanishing point
-  vec3 sky = mix(uC1.rgb * 0.12, uC1.rgb * 0.75, smoothstep(0.0, 1.0, uv.y));     // near black, a touch of night blue up high
+  vec2 V = vec2(asp * 0.22 + lean * asp * 0.5, 1.7);                     // vanishing point above the picture: we look up into the light
+  vec2 dv = q - V; float r = length(dv), th = atan(dv.x, -dv.y);
+  vec3 sky = mix(uC1.rgb * 0.12, uC1.rgb * 0.75, smoothstep(0.0, 1.0, uv.y));
   vec3 col = vec3(0.0);
   for (int k = 0; k < 8; k++) {
     if (k >= nl) break;
     float fk = float(k), dep = 1.0 / (1.0 + fk * 0.45);
-    float x = th * 3.2 / sc + fk * 7.13;                                 // position along the curtain
-    float r0 = 1.42 - fk * 0.16 + fold * 0.13 * (fbm(vec2(x * 0.45 + t * 0.09 * (1.0 + fk * 0.35), fk * 3.7 + t * 0.05), 4) - 0.5) * 2.0
-             + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - th * 0.16;   // the hem, waving and folding, sweeping up to the right
-    float d = r0 - r;                                                     // > 0: above the hem, toward the vanishing point
-    if (d < -0.16) continue;
-    float xr = x * 1.0 + t * 0.35 * (fk + 1.0) * 0.4;                    // rays ripple along the curtain
-    float ray = vn(vec2(xr * 11.0, d * 1.2 - t * 0.6 + fk * 5.0)) * 0.6 + vn(vec2(xr * 29.0 - t * 0.8, d * 2.2 - t * 0.9)) * 0.4;
-    ray = pow(ray, 2.6);
+    float x = th * 3.2 / sc + fk * 7.13;
+    float xr = x + t * 0.14 * (fk + 1.0);                                // rays drift along the curtain
+    float r0 = 1.42 - fk * 0.17 + fold * 0.13 * (fbm(vec2(x * 0.45 + t * 0.09 * (1.0 + fk * 0.35), fk * 3.7 + t * 0.05), 4) - 0.5) * 2.0
+             + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - th * 0.16;
+    r0 -= rough * (0.07 * (vn(vec2(xr * 7.0 * thin, fk * 9.0 + t * 0.2)) - 0.5) + 0.016 * (vn(vec2(xr * 23.0 * thin, fk * 4.0)) - 0.5));   // ragged bottom: every ray starts a bit higher or lower
+    float d = r0 - r;                                                     // 0 = where this ray starts (its brightest point), > 0 = higher up
+    float kb = mix(110.0, 14.0, soft);                                    // how quickly the light dies below the bottom
+    if (d * kb < -6.0) continue;
+    float ray = vn(vec2(xr * 11.0 * thin, d * 1.1 - t * 0.5 + fk * 5.0)) * 0.6 + vn(vec2(xr * 29.0 * thin - t * 0.7, d * 2.0 - t * 0.8)) * 0.4;
+    ray = pow(ray, 1.4 + thin * 1.2);
+    float clump = 0.35 + 1.3 * pow(vn(vec2(xr * 3.2, fk * 2.3 + t * 0.15)), 1.5);                        // bundles of brighter rays
+    float grain = 1.0 + rough * 0.35 * (vn(vec2(xr * 90.0, d * 25.0 - t)) - 0.5);                          // fine streaks along the rays
     float pat = smoothstep(0.3, 0.72, fbm(vec2(x * 0.32 - t * 0.12, fk * 1.9 + t * 0.07), 4)); pat = mix(pat, pat * pat, 0.5);
-    float hgt = 0.22 + 0.3 * fbm(vec2(x * 0.6, fk + t * 0.08), 3);       // how far the rays reach up
-    float lower = smoothstep(-0.2, 0.015, d); lower *= lower * lower;
-    float body = lower * exp(-max(d, 0.0) / hgt) * (0.1 + 2.6 * ray) * pat;
-    float edge = exp(-abs(d) * 50.0) * (0.4 + ray) * pat;
-    float haze = exp(-abs(d - 0.02) * 10.0) * pat;
-    float up = clamp(smoothstep(0.015, hgt * 0.85, d) + fk * 0.12, 0.0, 1.0);    // higher curtains are more violet
+    float H = (0.14 + 0.24 * fbm(vec2(x * 0.6, fk + t * 0.08), 3)) * tall;                                // how far up the light reaches
+    float prof = d >= 0.0 ? exp(-d / H) * (1.0 + glow * 1.4 * exp(-d / (H * 0.22))) : exp(d * kb) * (1.0 + glow * 1.4);   // brightest at the bottom, fading up
+    float I = prof * (0.12 + 2.4 * ray) * clump * grain * pat;
+    float up = clamp(smoothstep(0.0, H * 1.6, d) + fk * 0.12, 0.0, 1.0);
     vec3 pink = mix(uC3.rgb, vec3(1.0, 0.15, 0.72), 0.65);
-    vec3 c = up < 0.45 ? mix(uC2.rgb, pink, smoothstep(0.08, 0.45, up)) : mix(pink, uC3.rgb, smoothstep(0.45, 0.9, up));
+    vec3 c = up < 0.45 ? mix(uC2.rgb, pink, smoothstep(0.1, 0.45, up)) : mix(pink, uC3.rgb, smoothstep(0.45, 0.9, up));
+    c = mix(c, mix(uC2.rgb, vec3(0.9, 1.0, 0.75), 0.45), exp(-max(d, 0.0) / (H * 0.12)) * 0.35 * min(glow, 1.5));   // the very bottom burns a lighter lime
     c = mix(c, vec3(0.05, 0.6, 0.85) * length(c) * 0.6, (1.0 - dep) * 0.35);
-    col += (c * body + mix(uC2.rgb, vec3(0.85, 1.0, 0.7), 0.25) * edge * 0.8 + uC2.rgb * haze * 0.3) * dep * pulse;
+    col += c * I * dep * pulse;
   }
-  float lc = dot(col, vec3(0.299, 0.587, 0.114)); col = max(mix(vec3(lc), col, 0.55 + vivid * 0.45), 0.0);     // colour strength
+  float lc = dot(col, vec3(0.299, 0.587, 0.114)); col = max(mix(vec3(lc), col, 0.55 + vivid * 0.45), 0.0);
   vec2 sg = uv * vec2(asp, 1.0) * 140.0; vec2 si = floor(sg); float sr = h1(si);
-  float st = step(0.986, sr) * smoothstep(0.5, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.6)) * (0.5 + 0.5 * sin(t * 3.0 + sr * 60.0));
-  vec3 o = sky + col + vec3(st) * 0.75 * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
+  float st = step(1.0 - 0.02 * stars, sr) * smoothstep(0.5, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.6)) * (0.5 + 0.5 * sin(t * 3.0 + sr * 60.0));
+  vec3 o = sky + col + vec3(st) * 0.8 * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
   float l = max(max(o.r, o.g), o.b), tl = 1.0 - exp(-l * 2.1);
   return o * (tl / max(l, 1e-4));
 }

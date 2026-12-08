@@ -1199,7 +1199,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-08d';
+const BUILD = '2026-12-08e';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1443,12 +1443,13 @@ function mediaName(i){                    // "Video 2" = the 2nd video layer (or
   return ({image:'Image', video:'Video', draw:'Drawing', noise:'Noise', rect:'Rectangle'}[kind]) + ' ' + n;
 }
 const NZT = ['smooth', 'clouds', 'ridges', 'cells', 'marble', 'waves', 'static', 'plasma', 'aurora'];
-const NZPRE = {aurora: {nzc1: '#020617', nzc2: '#1fff5a', nzc3: '#a020ff', nzscale: 1, nzspeed: 1, nzdetail: 4, nzwarp: 0.6, nzcontrast: 1.6, nzdir: 12, nzbright: 1, nzreact: 0.5}};   // picking AURORA starts from the northern-lights look
+const NZPRE = {aurora: {nzc1: '#020617', nzc2: '#1fff5a', nzc3: '#a020ff', nzscale: 1, nzspeed: 1, nzdetail: 4, nzwarp: 0.6, nzcontrast: 1.6, nzdir: 12, nzbright: 1, nzreact: 0.5, nzarough: 0.55, nzaglow: 1, nzafade: 1, nzarays: 1, nzastars: 0.6, nzasoft: 0.55}};   // picking AURORA starts from the northern-lights look
 const NZCM = [['two', '2 COLOURS'], ['three', '3 COLOURS'], ['rainbow', 'RAINBOW'], ['mono', 'GREY']];
 function nzSlots(i){ const c = $('#cardM' + i); if (!c) return; c.querySelectorAll('.nzslot').forEach(sl => { if (sl.firstChild) return; const r = $('#s-M' + i + sl.dataset.nzs); const ctl = r && r.closest('.ctl'); if (ctl) sl.appendChild(ctl); }); }
 function nzUI(i, p){ const m = 'M' + i; nzSlots(i);
   $$(`#cardM${i} [data-nzset]`).forEach(b => { const v = +(p[m + b.dataset.k] ?? -99); b.classList.toggle('on', b.dataset.k === 'nzdetail' ? Math.abs(v - +b.dataset.v) <= 1.5 : Math.abs(v - +b.dataset.v) < 0.5); });
   $$(`[data-nzt="${i}"]`).forEach(b => b.classList.toggle('on', b.dataset.v === (p[m + 'nztype'] || 'clouds')));
+  $$(`#cardM${i} .nzaurt`).forEach(b => b.hidden = p[m + 'nztype'] !== 'aurora');      // the AURORA tab only for the aurora
   $$(`[data-nzcm="${i}"]`).forEach(b => b.classList.toggle('on', b.dataset.v === (p[m + 'nzcmode'] || 'three')));
   const cm = p[m + 'nzcmode'] || 'three', box = $('#cardM' + i + ' .nzcols');
   if (box) { box.hidden = cm === 'rainbow' || cm === 'mono';
@@ -1472,7 +1473,7 @@ function mediaCardsBuild(){               // 6 cards exist once; only added laye
           <p class="hint2">Width / Height keep round corners and outlines whole. Move, zoom and turn it in VIEW. Put it under a text layer to make the words easier to read.</p></div>
         <div class="nzbox" hidden>
           <div class="nzlive"><img data-nzimg="${i}" alt=""><span>● LIVE</span></div>
-          <div class="mtabs" data-gtabs="nz${i}">${[['pat','PATTERN'],['col','COLOUR'],['mot','MOTION']].map(([k, l]) => `<button data-gtab="${k}" data-gtabk="nz${i}">${l}</button>`).join('')}</div>
+          <div class="mtabs" data-gtabs="nz${i}">${[['pat','PATTERN'],['col','COLOUR'],['mot','MOTION'],['aur','AURORA']].map(([k, l]) => `<button data-gtab="${k}" data-gtabk="nz${i}"${k === 'aur' ? ' class="nzaurt"' : ''}>${l}</button>`).join('')}</div>
           <div class="gpane" data-gpane="nz${i}:pat"><div class="seg sm nzseg" style="flex-wrap:wrap">${NZT.map(t => `<button data-nzt="${i}" data-v="${t}">${t.toUpperCase()}</button>`).join('')}</div>
             <div class="nzslot" data-nzs="nzscale"></div>
             <div class="sub pinl"><span>Detail</span></div><div class="seg sm" data-nzseg="nzdetail">${[[2,'SOFT'],[5,'MEDIUM'],[8,'RICH']].map(([v, l]) => `<button data-nzset="${i}" data-k="nzdetail" data-v="${v}">${l}</button>`).join('')}</div>
@@ -1485,6 +1486,8 @@ function mediaCardsBuild(){               // 6 cards exist once; only added laye
           <div class="gpane" data-gpane="nz${i}:mot"><div class="nzslot" data-nzs="nzspeed"></div>
             <div class="sub pinl"><span>Direction</span></div><div class="nzdirs">${[['↖',315],['↑',270],['↗',225],['←',0],['',-1],['→',180],['↙',45],['↓',90],['↘',135]].map(([a, v]) => v < 0 ? '<i></i>' : `<button data-nzset="${i}" data-k="nzdir" data-v="${v}">${a}</button>`).join('')}</div>
             <div class="nzslot" data-nzs="nzwarp"></div><div class="nzslot" data-nzs="nzreact"></div></div>
+          <div class="gpane" data-gpane="nz${i}:aur">${['nzarough', 'nzaglow', 'nzafade', 'nzarays', 'nzasoft', 'nzastars'].map(k => `<div class="nzslot" data-nzs="${k}"></div>`).join('')}
+            <button class="btn" data-nzaurreset="${i}">↺ AURORA DEFAULTS</button></div>
           <div id="g-m${i}nz" class="hidsl"></div></div>
         <div class="mspdbox" data-mspdbox="${i}"><div class="mspd">${[['0','❚❚'],['0.25','¼×'],['0.5','½×'],['1','1×'],['2','2×'],['4','4×']].map(([v, l]) => `<button data-mspd="${i}" data-v="${v}">${l}</button>`).join('')}</div>
           <div id="g-m${i}play" class="mplaysl"></div></div>
@@ -3759,6 +3762,7 @@ document.addEventListener('click', e => {
   if (d.nzset) { const pn = 'M' + d.nzset + d.k, v = +d.v; S.pars[pn] = v; send({t:'set', p:pn, v}); nzUI(+d.nzset, S.pars); buzz(); return; }
   if (d.nzdice) { const pn = 'M' + d.nzdice + 'nzseed', v = 1 + Math.floor(Math.random() * 99); S.pars[pn] = v; send({t:'set', p:pn, v}); toast('🎲 New variation'); buzz(); return; }
   if (d.gtab) { const cur = gtOpen(d.gtabk), at = cur.indexOf(d.gtab); if (at >= 0) cur.splice(at, 1); else cur.push(d.gtab); store.set('gtabs', GT); gtabsUI(); buzz(); return; }
+  if (d.nzaurreset) { const i = d.nzaurreset, q = {}; Object.entries(NZPRE.aurora).forEach(([k, v]) => { if (!/^nzc\d/.test(k)) { q['M' + i + k] = v; S.pars['M' + i + k] = v; send({t:'set', p:'M' + i + k, v}); } }); applyPars(q); nzUI(+i, S.pars); buzz(); return; }
   if (d.nzt || d.nzcm) { const i = d.nzt || d.nzcm, pn = 'M' + i + (d.nzt ? 'nztype' : 'nzcmode'); S.pars[pn] = d.v; send({t:'set', p:pn, v:d.v});
     const pre = d.nzt && NZPRE[d.v]; if (pre) { const q = {}; Object.entries(pre).forEach(([k, v]) => { q['M' + i + k] = v; S.pars['M' + i + k] = v; send({t:'set', p:'M' + i + k, v}); }); applyPars(q); }
     nzUI(+i, S.pars); buzz(); return; }

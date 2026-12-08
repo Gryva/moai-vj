@@ -33,6 +33,9 @@ for _i in range(1, 7):
                       (_m + 'nzcontrast', 'Colour sharpness', 0.2, 4, 0.01, 'm%dnz' % _i), (_m + 'nzdir', 'Direction', 0, 360, 1, 'm%dnz' % _i),
                       (_m + 'nzreact', 'Reacts to music', 0, 2, 0.01, 'm%dnz' % _i), (_m + 'nzbright', 'Brightness', 0, 2, 0.01, 'm%dnz' % _i),
                       (_m + 'nzsteps', 'Flat bands (0 = smooth)', 0, 12, 1, 'm%dnz' % _i), (_m + 'nzseed', 'Variation', 0, 100, 1, 'm%dnz' % _i),
+                      (_m + 'nzarough', 'Roughness (ragged bottom)', 0, 1, 0.01, 'm%dnz' % _i), (_m + 'nzaglow', 'Bottom glow', 0, 2, 0.01, 'm%dnz' % _i),
+                      (_m + 'nzafade', 'Ray height (fade up)', 0.2, 2.5, 0.01, 'm%dnz' % _i), (_m + 'nzarays', 'Ray thinness', 0.3, 3, 0.01, 'm%dnz' % _i),
+                      (_m + 'nzastars', 'Stars', 0, 1, 0.01, 'm%dnz' % _i), (_m + 'nzasoft', 'Bottom softness', 0, 1, 0.01, 'm%dnz' % _i),
                       (_m + 'rang', 'Gradient angle', 0, 360, 1, 'm%drc' % _i), (_m + 'rstripes', 'Stripes', 2, 40, 1, 'm%drc' % _i),
                       (_m + 'rflow', 'Flow (moves the colours)', 0, 2, 0.01, 'm%drc' % _i), (_m + 'rbeat', 'Flash on the beat', 0, 1, 0.01, 'm%drc' % _i),
                       (_m + 'rw', 'Width', 0.02, 1, 0.005, 'm%drs' % _i), (_m + 'rh', 'Height', 0.02, 1, 0.005, 'm%drs' % _i),
@@ -1696,7 +1699,7 @@ def _ensurePars():
                 E_.BLI.update({'al': names['uAL1'], 'bl': names['uBL1']})
             if names.get('uCT2') == names.get('uCT1', -9) + 1: E_.BLI['ct'] = names['uCT1']
         NZ = [('nzscale', 3.0), ('nzspeed', 0.3), ('nzdetail', 5), ('nzwarp', 0.4), ('nzcontrast', 1.2), ('nzdir', 0.0), ('nzreact', 0.5),
-              ('nzbright', 1.0), ('nzsteps', 0), ('nzseed', 0)]
+              ('nzbright', 1.0), ('nzsteps', 0), ('nzseed', 0), ('nzarough', 0.5), ('nzaglow', 1.0), ('nzafade', 1.0), ('nzarays', 1.0), ('nzastars', 0.6), ('nzasoft', 0.55)]
         for i in range(1, 7):                          # NOISE source settings, per media layer
             m = C.par['M%dkind' % i]
             if m is not None and m.menuNames and 'noise' not in m.menuNames:
