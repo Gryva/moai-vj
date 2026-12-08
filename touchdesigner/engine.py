@@ -498,7 +498,7 @@ def pSet(g, k, p1):
     else:
         g.par.vec3valuex = p1
 
-NZTYPES = ['smooth', 'clouds', 'ridges', 'cells', 'marble', 'waves', 'static', 'plasma']; NZCM = ['two', 'three', 'rainbow', 'mono']
+NZTYPES = ['smooth', 'clouds', 'ridges', 'cells', 'marble', 'waves', 'static', 'plasma', 'aurora']; NZCM = ['two', 'three', 'rainbow', 'mono']
 def noiseUpdate(C, T):
     """NOISE layers: the generator only runs while its layer is on; settings + music straight into its shader."""
     o = op('/project1/AUDIO/OUT'); au = (o['low'].eval(), o['mid'].eval(), o['high'].eval(), o['kick'].eval())

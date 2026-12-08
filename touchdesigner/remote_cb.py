@@ -1705,10 +1705,12 @@ def _ensurePars():
             for n, dv in NZ:
                 if not hasattr(C.par, 'M%d%s' % (i, n)):
                     pp = pg.appendFloat('M%d%s' % (i, n), label='M%d noise %s' % (i, n[2:]))[0]; pp.default = dv; pp.val = dv
-            for n, names, dv in (('nztype', ['smooth', 'clouds', 'ridges', 'cells', 'marble', 'waves', 'static', 'plasma'], 'clouds'),
+            for n, names, dv in (('nztype', ['smooth', 'clouds', 'ridges', 'cells', 'marble', 'waves', 'static', 'plasma', 'aurora'], 'clouds'),
                                  ('nzcmode', ['two', 'three', 'rainbow', 'mono'], 'three')):
                 if not hasattr(C.par, 'M%d%s' % (i, n)):
                     pp = pg.appendMenu('M%d%s' % (i, n), label='M%d noise %s' % (i, n[2:]))[0]; pp.menuNames = names; pp.menuLabels = [x.title() for x in names]; pp.default = dv; pp.val = dv
+                pp = C.par['M%d%s' % (i, n)]
+                if list(pp.menuNames) != names: pp.menuNames = names; pp.menuLabels = [x.title() for x in names]      # new kinds (aurora) on older projects
             for n, dv in (('nzc1', '#05030a'), ('nzc2', '#7b2cff'), ('nzc3', '#22e6ff')):
                 if not hasattr(C.par, 'M%d%s' % (i, n)):
                     pp = pg.appendStr('M%d%s' % (i, n), label='M%d noise colour' % i)[0]; pp.default = dv; pp.val = dv
