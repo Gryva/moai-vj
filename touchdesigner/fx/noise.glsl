@@ -56,7 +56,7 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
   }
   float lc = dot(col, vec3(0.299, 0.587, 0.114)); col = max(mix(vec3(lc), col, 0.55 + vivid * 0.45), 0.0);
   vec2 sg = uv * vec2(asp, 1.0) * 140.0; vec2 si = floor(sg); float sr = h1(si);
-  float st = step(1.0 - 0.02 * stars, sr) * smoothstep(0.5, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.6)) * (0.5 + 0.5 * sin(t * 3.0 + sr * 60.0));
+  float st = step(1.0 - 0.02 * stars, sr) * smoothstep(0.5, 0.0, length(fract(sg) - 0.5 - (h2(si) - 0.5) * 0.6)) * (0.35 + 0.65 * fract(sr * 37.1));            // steady stars, each its own brightness (no blinking)
   vec3 o = sky + col + vec3(st) * 0.8 * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
   float l = max(max(o.r, o.g), o.b), tl = 1.0 - exp(-l * 2.1);
   return o * (tl / max(l, 1e-4));
