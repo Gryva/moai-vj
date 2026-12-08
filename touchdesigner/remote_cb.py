@@ -40,7 +40,7 @@ for _i in range(1, 7):
                       (_m + 'nzacloud', 'Clouds (0 = none)', 0, 1, 0.01, 'm%dnz' % _i), (_m + 'nzacop', 'Cloud opacity', 0, 1, 0.01, 'm%dnz' % _i),
                       (_m + 'nzacsz', 'Cloud size', 0.2, 4, 0.01, 'm%dnz' % _i), (_m + 'nzacsp', 'Cloud movement', 0, 3, 0.01, 'm%dnz' % _i),
                       (_m + 'nzasky', 'Sky rotation (1 = real Earth)', 0, 50, 0.1, 'm%dnz' % _i),
-                      (_m + 'nzapersp', 'Perspective (angle of the rays)', 0, 1, 0.01, 'm%dnz' % _i), (_m + 'nzalean', 'Light from (left ↔ right)', -1, 1, 0.01, 'm%dnz' % _i),
+                      (_m + 'nzapersp', 'Perspective (angle of the rays)', 0, 1, 0.01, 'm%dnz' % _i), (_m + 'nzalean', 'Light from (left ↔ right)', -1, 1, 0.01, 'm%dnz' % _i), (_m + 'nzacurve', 'Ray curve (bend as they rise)', -1.5, 1.5, 0.01, 'm%dnz' % _i),
                       (_m + 'nzamoon', 'Moon (0 = never)', 0, 1.5, 0.01, 'm%dnz' % _i), (_m + 'nzamevery', 'Moon comes every (minutes)', 5, 180, 1, 'm%dnz' % _i),
                       (_m + 'nzamstay', 'Moon stays (minutes)', 1, 60, 1, 'm%dnz' % _i), (_m + 'nzamsize', 'Moon size', 0.3, 3, 0.01, 'm%dnz' % _i),
                       (_m + 'rang', 'Gradient angle', 0, 360, 1, 'm%drc' % _i), (_m + 'rstripes', 'Stripes', 2, 40, 1, 'm%drc' % _i),
@@ -1706,7 +1706,7 @@ def _ensurePars():
                 E_.BLI.update({'al': names['uAL1'], 'bl': names['uBL1']})
             if names.get('uCT2') == names.get('uCT1', -9) + 1: E_.BLI['ct'] = names['uCT1']
         NZ = [('nzscale', 3.0), ('nzspeed', 0.3), ('nzdetail', 5), ('nzwarp', 0.4), ('nzcontrast', 1.2), ('nzdir', 0.0), ('nzreact', 0.5),
-              ('nzbright', 1.0), ('nzsteps', 0), ('nzseed', 0), ('nzarough', 0.5), ('nzaglow', 1.0), ('nzafade', 1.0), ('nzarays', 1.0), ('nzastars', 0.6), ('nzasoft', 0.55), ('nzasway', 0.6), ('nzaswsp', 1.0), ('nzacloud', 0.0), ('nzacop', 0.75), ('nzacsz', 1.0), ('nzacsp', 0.5), ('nzasky', 4.0), ('nzapersp', 0.45), ('nzalean', 0.25), ('nzamoon', 1.0), ('nzamevery', 60.0), ('nzamstay', 15.0), ('nzamsize', 1.0), ('nzamoff', 0.0)]
+              ('nzbright', 1.0), ('nzsteps', 0), ('nzseed', 0), ('nzarough', 0.5), ('nzaglow', 1.0), ('nzafade', 1.0), ('nzarays', 1.0), ('nzastars', 0.6), ('nzasoft', 0.55), ('nzasway', 0.6), ('nzaswsp', 1.0), ('nzacloud', 0.0), ('nzacop', 0.75), ('nzacsz', 1.0), ('nzacsp', 0.5), ('nzasky', 4.0), ('nzapersp', 0.88), ('nzalean', 0.95), ('nzamoon', 1.0), ('nzamevery', 60.0), ('nzamstay', 15.0), ('nzamsize', 1.0), ('nzamoff', 0.0), ('nzacurve', 0.7)]
         for i in range(1, 7):                          # NOISE source settings, per media layer
             m = C.par['M%dkind' % i]
             if m is not None and m.menuNames and 'noise' not in m.menuNames:

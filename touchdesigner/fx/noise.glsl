@@ -3,7 +3,7 @@
 // uN2 = (warp, contrast, direction degrees, music)   uN3 = (colour mode 0 two 1 three 2 rainbow 3 mono, brightness, seed, steps 0 = smooth)
 // uC1 / uC2 / uC3 = the colours (dark -> mid -> light)   uT.x = time   uA = audio (low, mid, high, kick)
 uniform vec4 uT; uniform vec4 uA; uniform vec4 uN1; uniform vec4 uN2; uniform vec4 uN3; uniform vec4 uC1; uniform vec4 uC2; uniform vec4 uC3;
-uniform vec4 uN4; uniform vec4 uN5; uniform vec4 uN6; uniform vec4 uN7; uniform vec4 uN8;   // aurora only: uN6 = clouds (amount, opacity, size, movement), uN7 = (sky rotation, moon brightness, moon every min, moon stays min), uN8 = (moon size, moon start, perspective, light from); (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, sway amount, sway speed)
+uniform vec4 uN4; uniform vec4 uN5; uniform vec4 uN6; uniform vec4 uN7; uniform vec4 uN8; uniform vec4 uN9;   // aurora only: uN9.x = ray curve; uN6 = clouds (amount, opacity, size, movement), uN7 = (sky rotation, moon brightness, moon every min, moon stays min), uN8 = (moon size, moon start, perspective, light from); (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, sway amount, sway speed)
 layout(location = 0) out vec4 fragColor;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031 + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // stable hash: no blocky seams
 vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973) + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -24,7 +24,7 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
   float stars = clamp(uN5.x, 0.0, 1.0), soft = clamp(uN5.y, 0.0, 1.0), sway = clamp(uN5.z, 0.0, 2.0), ts = t * uN5.w;
   float pulse = 1.0 + (uA.x * 0.7 + uA.w * 0.6) * uN2.w;
   vec2 q = vec2((uv.x - 0.5) * asp, uv.y);
-  float persp = clamp(uN8.z, 0.0, 1.0), Vy = mix(7.0, 1.9, persp);         // perspective: far vanishing point = rays nearly parallel, near = strongly converging
+  float persp = clamp(uN8.z, 0.0, 1.0), Vy = mix(7.0, 1.9, persp), curve = uN9.x;         // perspective: far vanishing point = rays nearly parallel, near = strongly converging
   vec2 V = vec2(clamp(uN8.w, -1.0, 1.0) * asp * 0.6, Vy);               // vanishing point above the picture: we look up into the light
   float wx = (vn(vec2(ts * 0.045, 3.1)) * 0.7 + vn(vec2(ts * 0.11, 8.7)) * 0.3) * 2.0 - 1.0;          // a slow wander across the whole sky...
   float wy = vn(vec2(ts * 0.06, 5.3)) * 2.0 - 1.0;
@@ -36,7 +36,9 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
   for (int k = 0; k < 8; k++) {
     if (k >= nl) break;
     float fk = float(k), dep = 1.0 / (1.0 + fk * 0.45);
-    float sx = th * Vy, x = sx * 1.9 / sc + fk * 7.13;                    // position along the curtain
+    float d0 = max((Vy - (0.1 + fk * 0.15)) - r, 0.0);                    // roughly how far up this curtain we are
+    float thb = th - curve * 0.6 * pow(d0, 1.4) / Vy;   // rays bend as they rise (ray curve)
+    float sx = thb * Vy, x = sx * 1.9 / sc + fk * 7.13;                   // position along the curtain
     float xr = x + t * 0.14 * (fk + 1.0);                                // rays drift along the curtain
     float r0 = Vy - (0.1 + fk * 0.15) + fold * 0.13 * (fbm(vec2(x * 0.45 + t * 0.09 * (1.0 + fk * 0.35), fk * 3.7 + t * 0.05), 4) - 0.5) * 2.0
              + 0.035 * sin(x * 1.3 + t * 0.6 + fk * 2.0) - sx * tilt;
