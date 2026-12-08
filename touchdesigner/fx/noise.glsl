@@ -3,7 +3,7 @@
 // uN2 = (warp, contrast, direction degrees, music)   uN3 = (colour mode 0 two 1 three 2 rainbow 3 mono, brightness, seed, steps 0 = smooth)
 // uC1 / uC2 / uC3 = the colours (dark -> mid -> light)   uT.x = time   uA = audio (low, mid, high, kick)
 uniform vec4 uT; uniform vec4 uA; uniform vec4 uN1; uniform vec4 uN2; uniform vec4 uN3; uniform vec4 uC1; uniform vec4 uC2; uniform vec4 uC3;
-uniform vec4 uN4; uniform vec4 uN5;   // aurora only: (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, sway amount, sway speed)
+uniform vec4 uN4; uniform vec4 uN5; uniform vec4 uN6; uniform vec4 uN7;   // aurora only: uN6 = clouds (amount, opacity, size, movement), uN7.x = sky rotation; (roughness, bottom glow, ray height, ray thinness), (stars, bottom softness, sway amount, sway speed)
 layout(location = 0) out vec4 fragColor;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031 + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }   // stable hash: no blocky seams
 vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973) + uN3.z * 0.0173); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -60,9 +60,13 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
   }
   float lc = dot(col, vec3(0.299, 0.587, 0.114)); col = max(mix(vec3(lc), col, 0.55 + vivid * 0.45), 0.0);
   float st = 0.0;                                                        // stars: two layers, every star its own size and brightness, steady
+  vec2 pole = vec2(-asp * 0.35, 1.45), sq = q - pole;                    // the sky turns around a point up left, at the real speed of the Earth (15 degrees an hour)
+  float ra = t * 0.0000727 * max(uN7.x, 0.0), cr = cos(ra), sr0 = sin(ra);
+  sq = vec2(cr * sq.x - sr0 * sq.y, sr0 * sq.x + cr * sq.y) + pole;
+  vec2 suv = vec2(sq.x / asp + 0.5, sq.y);
   for (int L = 0; L < 2; L++) {
     float dens = L == 0 ? 90.0 : 210.0, keep = (L == 0 ? 0.03 : 0.06) * stars;
-    vec2 sg = uv * vec2(asp, 1.0) * dens + float(L) * 17.3; vec2 si = floor(sg); float sr = h1(si + float(L) * 41.0);
+    vec2 sg = suv * vec2(asp, 1.0) * dens + float(L) * 17.3; vec2 si = floor(sg); float sr = h1(si + float(L) * 41.0);
     if (sr > 1.0 - keep) {
       float k = (sr - (1.0 - keep)) / max(keep, 1e-4);                   // 0..1 within the stars that exist
       float sz = mix(0.08, L == 0 ? 0.36 : 0.16, pow(fract(sr * 91.7), 2.0)), br = mix(0.3, 1.4, pow(fract(sr * 53.3), 2.5)) * (L == 0 ? 1.0 : 0.55);
@@ -71,6 +75,17 @@ vec3 aurora(vec2 uv, float asp, float t, int nl){
     }
   }
   vec3 o = sky + col + vec3(0.9, 0.95, 1.0) * st * smoothstep(0.05, 0.5, uv.y) * (1.0 - clamp(length(col) * 1.5, 0.0, 1.0));
+  float camt = clamp(uN6.x, 0.0, 1.0);
+  if (camt > 0.001) {                                                    // night clouds: drift across, hide the stars and the light, glow a little at their edges
+    float csz = max(uN6.z, 0.1), tc = t * uN6.w;
+    vec2 pc = q * 1.8 / csz + vec2(tc * 0.05, tc * 0.006);
+    float cn = fbm(pc + (vec2(fbm(pc * 0.6 - tc * 0.02, 3), fbm(pc * 0.6 + 4.7 + tc * 0.015, 3)) - 0.5) * 1.6, 5);
+    float th0 = 0.72 - camt * 0.5, cov = smoothstep(th0, th0 + 0.22, cn) * clamp(uN6.y, 0.0, 1.0);
+    float thick = smoothstep(th0, th0 + 0.35, cn);
+    vec3 lit = col * mix(0.75, 0.25, thick) + uC2.rgb * 0.05 * (0.4 + uv.y);   // lit by the aurora (thin edges glow most) and faint sky light
+    vec3 cc = uC1.rgb * 1.3 + vec3(0.03, 0.034, 0.048) * (1.0 - thick * 0.5) + lit;
+    o = mix(o, cc, cov);
+  }
   float l = max(max(o.r, o.g), o.b), tl = 1.0 - exp(-l * 2.1);
   return o * (tl / max(l, 1e-4));
 }
