@@ -306,7 +306,7 @@ body.arranging .pad.full{touch-action:none}
 .cstrip .cpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .cab{display:flex;gap:6px;margin-bottom:2px}.cab button{flex:1;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--r1);border:1px solid var(--line);font:600 11px var(--mono);color:var(--mute)}
 .cab button i{width:18px;height:18px;border-radius:50%;border:1px solid #fff4}.cab button.on{border-color:var(--ink);color:var(--ink)}
-.pads.grouped{display:block}.pgroup{margin-bottom:10px}
+.pads.grouped{display:block}.pgmv{display:inline-grid;place-items:center;width:30px;height:30px;margin:-6px 2px;border-radius:8px;background:var(--lime);color:#000;font-size:12px}.shrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shrow button:disabled{opacity:.35}.pgroup{margin-bottom:10px}
 .pgh{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;border-radius:var(--r2);border:1px solid var(--line);background:var(--panel);text-align:left}
 .pgh b{font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase}.pgh i{font:700 10px var(--mono);font-style:normal;color:var(--mute)}
 .pgh em{font:700 10px var(--mono);font-style:normal;color:#0b0a0f;background:var(--lime);padding:2px 6px;border-radius:var(--r2)}
@@ -1199,7 +1199,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-08i';
+const BUILD = '2026-12-09a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1289,6 +1289,7 @@ function onMsg(m){
   else if (m.t === 'bank') { S.bank = m.bank; renderPads(); renderQueue(); }
   else if (m.t === 'song') songMsgIn(m);
   else if (m.t === 'drawimg') drawImgIn(m);
+  else if (m.t === 'gord') { if (S) { S.gord = m.v || []; renderPads(); } }
   else if (m.t === 'arch') { ARCH = m.v || []; if (S) S.archn = ARCH.length; if (m.did === 'restore' && m.slot) { store.set('pgsel', '*'); store.set('pgopen', ['*']); toast('Back on the board as preset ' + m.slot); } renderPads(); }
   else if (m.t === 'clips') {
     if (pendingClip && m.v.length) { const known = new Set(Object.keys(LOCALCLIP)), nw = m.v.map(c => c.id).filter(id => !known.has(id)).sort().pop();
@@ -2641,12 +2642,14 @@ function renderPads(){
   let sel = GRPADD ? '*' : store.get('pgsel', onair ?? all[0]); if (sel !== '*' && sel !== '#arch' && !all.includes(sel)) sel = onair ?? all[0];
   let open = GRPADD ? ['*'] : (store.get('pgopen', null) || [sel]).filter(g => g === '*' || g === '#arch' || all.includes(g)); if (!open.length) open = [sel];   // groups can be open together
   if (open.length === 1) sel = open[0]; PGOPEN = open.slice();
-  const chips = `<div class="pgchips">${all.map(g => `<button class="pgc ${open.includes(g) ? 'on' : ''}" data-gtog="${esc(g)}"><b>${esc(g || 'No group')}</b><i>${cnt(g)}</i>${g === onair ? '<u title="on air"></u>' : ''}</button>`).join('')}<button class="pgc ${open.includes('*') ? 'on' : ''}" data-gtog="*"><b>All</b><i>${S.bank.filter(Boolean).length}</i></button>${archChip}<button class="pgc arrc ${ARR ? 'on' : ''}" data-arr="1"><b>${ARR ? '✓ DONE' : '⇅ ARRANGE'}</b></button></div>`;
+  const gl = all.filter(g => g), mv = (g, d) => `<span class="pgmv" data-grpmv="${esc(g)}" data-d="${d}">${d < 0 ? '◀' : '▶'}</span>`;
+  const chips = `<div class="pgchips">${all.map(g => `<button class="pgc ${open.includes(g) ? 'on' : ''}${ARR && g ? ' arrg' : ''}" data-gtog="${esc(g)}">${ARR && g && gl.indexOf(g) > 0 ? mv(g, -1) : ''}<b>${esc(g || 'No group')}</b><i>${cnt(g)}</i>${g === onair ? '<u title="on air"></u>' : ''}${ARR && g && gl.indexOf(g) < gl.length - 1 ? mv(g, 1) : ''}</button>`).join('')}<button class="pgc ${open.includes('*') ? 'on' : ''}" data-gtog="*"><b>All</b><i>${S.bank.filter(Boolean).length}</i></button>${archChip}<button class="pgc arrc ${ARR ? 'on' : ''}" data-arr="1"><b>${ARR ? '✓ DONE' : '⇅ ARRANGE'}</b></button></div>`;
   const many = open.length > 1, grid = g => `<div class="pads">${padSort(S.bank.map((p, i) => p && (g === '*' || (p.group || '') === g) ? [p, i + 1] : null).filter(Boolean)).map(([p, sl]) => pad(p, sl)).join('')}</div>`;
   $('#pads').innerHTML = (adds ? `<div class="padacts">${adds}</div>` : '') + chips + (sel === '#arch' && !many ? archView()
     : many ? all.filter(g => open.includes(g)).map(g => `<div class="pgsec"><h5>${esc(g || 'No group')}<i>${cnt(g)}</i></h5>${grid(g)}</div>`).join('') : grid(sel));
   header(); renderQuick();
 }
+document.addEventListener('click', e => { const m = e.target.closest('[data-grpmv]'); if (!m) return; e.stopPropagation(); e.preventDefault(); grpMove(m.dataset.grpmv, +m.dataset.d); }, true);   // ◀ ▶ on a group tab (ARRANGE)
 let PGOPEN = null;                          // the preset groups open on screen right now
 const GSHUT = store.get('gshut', {});      // folded preset groups (this phone only)
 /* ---------------- PERFORM: the LIVE tab rearranged for playing (big buttons, now-playing bar, transitions at hand) ---------------- */
@@ -2839,8 +2842,14 @@ function quickSync(){                     // follow changes made elsewhere (othe
   $$('#qk [data-qa]').forEach(e => { const it = L[+e.dataset.qa]; e.classList.toggle('live', visOf(it.a)); $('[data-qb="' + e.dataset.qa + '"]').classList.toggle('live', visOf(it.b)); });
   $$('#qk [data-qtog]').forEach(b => { const on = !!qVal(L[+b.dataset.qtog]); if (!b.classList.contains('qbig') && !b.classList.contains('qfxt')) b.textContent = on ? 'ON' : 'OFF'; b.classList.toggle('on', on); });
 }
-function presetGroups(){                 // group names in the order their first preset appears
-  const out = []; (S.bank || []).forEach(p => { if (p && p.group && !out.includes(p.group)) out.push(p.group); }); return out;
+function presetGroups(){                 // group names: in the order you arranged them, new ones after (in the order their first preset appears)
+  const out = []; (S.bank || []).forEach(p => { if (p && p.group && !out.includes(p.group)) out.push(p.group); });
+  const go = S.gord || [], ix = g => { const k = go.indexOf(g); return k < 0 ? 1e3 + out.indexOf(g) : k; };
+  return out.sort((a, b) => ix(a) - ix(b));
+}
+function grpMove(g, dir){                // move a group tab left (-1) / right (+1)
+  const gs = presetGroups(), k = gs.indexOf(g), j = k + dir; if (k < 0 || j < 0 || j >= gs.length) return;
+  [gs[k], gs[j]] = [gs[j], gs[k]]; S.gord = gs; send({t:'grpord', order:gs}); renderPads(); buzz();
 }
 function sheetGroup(slot){                // hold a preset -> Move to group…
   const p = S.bank[slot - 1]; if (!p) return; const gs = presetGroups();
@@ -2853,7 +2862,9 @@ function sheetGroup(slot){                // hold a preset -> Move to group…
 function sheetGroupHdr(g){                // hold a group header -> rename / ungroup
   $('#shT').textContent = 'Group · ' + g; $('#shP').textContent = 'Renaming moves all its presets along. Ungrouping keeps the presets.';
   $('#shI').style.display = ''; $('#shI').value = g; $('#shI').placeholder = 'Group name';
-  $('#shA').innerHTML = `<button class="pri" data-sh="grpadd">＋ Add presets to this group</button><button data-sh="grpren">Rename group</button><button class="dan" data-sh="grpdel">Ungroup its presets</button><button data-sh="cancel">Cancel</button>`;
+  const gs = presetGroups(), k = gs.indexOf(g), n = S.bank.filter(p => p && p.group === g).length;
+  $('#shA').innerHTML = `<button class="pri" data-sh="grpadd">＋ Add presets to this group</button><div class="shrow"><button data-sh="grpmv" data-d="-1" ${k <= 0 ? 'disabled' : ''}>◀ Move left</button><button data-sh="grpmv" data-d="1" ${k < 0 || k >= gs.length - 1 ? 'disabled' : ''}>Move right ▶</button></div>`
+    + `<button data-sh="grpren">Rename group</button><button data-sh="grpdel">Ungroup its presets (keep them)</button><button class="dan" data-sh="grpkill">🗑 Delete group and its ${n} preset${n === 1 ? '' : 's'}</button><button data-sh="cancel">Cancel</button>`;
   $('#sheet').dataset.grp = g; $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
 }
 function renderAudioIn(){ const a = S && S.audioin, el = $('#ainseg'); if (!el) return;
@@ -3580,6 +3591,8 @@ $('#shA').addEventListener('click', e => { const b = e.target.closest('[data-sh]
   else if (b.dataset.sh === 'grpren') { const g = $('#sheet').dataset.grp; if (name && name !== g) { const nn = Math.random().toString(36).slice(2, 9); send({t:'bankgroupren', old:g, name, n:nn}); toast('Group renamed'); if (GSHUT[g]) { GSHUT[name] = 1; delete GSHUT[g]; store.set('gshut', GSHUT); } } }
   else if (b.dataset.sh === 'histgo') { send({t:'hist', do:'undo', n:+b.dataset.n}); toast('Went back ' + b.dataset.n + (b.dataset.n === '1' ? ' step' : ' steps')); }
   else if (b.dataset.sh === 'grpadd') grpAddMode($('#sheet').dataset.grp);
+  else if (b.dataset.sh === 'grpmv') { grpMove($('#sheet').dataset.grp, +b.dataset.d); sheetGroupHdr($('#sheet').dataset.grp); return; }      // sheet stays open: tap again to move further
+  else if (b.dataset.sh === 'grpkill') { const g = $('#sheet').dataset.grp; if (!confirm('Delete the group “' + g + '”? Its presets go to the Archive, where you can bring them back.')) return; send({t:'grpdel', g}); store.set('pgsel', '*'); store.set('pgopen', ['*']); }
   else if (b.dataset.sh === 'grpdel') { send({t:'bankgroupren', old:$('#sheet').dataset.grp, name:'', n:'x'}); toast('Presets ungrouped'); }
   else if (b.dataset.sh === 'undo') { if (confirm('Undo the last preset change?')) { send({t:'store', do:'undo'}); toast('Undoing…'); } }
   else if (b.dataset.sh === 'rs') { if (confirm('Bring back all presets, the set list and FX presets from ' + b.dataset.w + '?\n(What you have now is kept as a restore point.)')) { send({t:'store', do:'restore', f:b.dataset.f}); toast('Restoring…'); } }

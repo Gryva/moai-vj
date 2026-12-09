@@ -1373,7 +1373,7 @@ def state():
     return {'t': 'state', 'prep': prepMsg()['jobs'], 'rec': recMsg(), 'pars': _pars(), 'presets': _presets(), 'presetmov': _presetsMoving(), 'presetdata': _presetData(), 'layers': _layers(), 'looks': _E().lookNames(),
             'queue': {'v': _E().qMsg()['v'], 'pos': _E().qMsg()['pos']}, 'lcols': {k: v for k, v in _E().LCOL.items()},
             'fxbeat': sorted(_E().BEATFX), 'tfx': _E().tLive(), 'tcol': {t: dict(v) for t, v in _E().TCOL.items()},
-            'bank': _E().bankList(), 'archn': len(_E().archList()), 'b': _E().S.get('bank', 0), 'mons': _E().projMonitors(), 'quick': _E().quickAll(), 'tlib': tlibGet(), 'store': _E().storeInfo(), 'local': localLink(),
+            'bank': _E().bankList(), 'archn': len(_E().archList()), 'gord': _E().groupOrder(), 'b': _E().S.get('bank', 0), 'mons': _E().projMonitors(), 'quick': _E().quickAll(), 'tlib': tlibGet(), 'store': _E().storeInfo(), 'local': localLink(),
             'models': [dict({'name': n, 'label': l, 'anim': n.startswith('anim_')}, **({'loop': _E().animLoop(_E().animInfo(n))} if n.startswith('anim_') else {}))
                        for n, l in zip(C.par.Model.menuNames, C.par.Model.menuLabels)],
             'audioin': audioInputs(),
@@ -1957,6 +1957,13 @@ def handle(msg, reply):
                 _all({'t': 'bank', 'bank': E.bankList()}); _all(E.qMsg()); _publish(state(), active_only=True); _all(mediaMsg())
                 if n_: _all({'t': 'thumb', 's': n_, 'img': E.thumbB64(n_)})
             _all({'t': 'arch', 'v': E.archList(True), 'did': a_, 'slot': n_})
+        elif t == 'grpord':                                        # the order of the group tabs
+            _all({'t': 'gord', 'v': E.groupOrderSet([str(x) for x in (msg.get('order') or [])][:60])})
+        elif t == 'grpdel':                                        # delete a whole group: its presets go to the archive
+            n_ = E.bankDeleteGroup(str(msg.get('g', '')))
+            _all({'t': 'bank', 'bank': E.bankList()}); _all(E.qMsg()); _publish(state(), active_only=True)
+            _all({'t': 'arch', 'v': E.archList(True), 'did': 'grpdel', 'slot': 0}); _all({'t': 'gord', 'v': E.groupOrder()})
+            reply({'t': 'toast', 'v': 'Group deleted · %d preset%s moved to the Archive' % (n_, '' if n_ == 1 else 's')})
         elif t == 'bankgroupren':                                  # rename a group / take presets out of it
             ok = E.bankRenameGroup(msg.get('old', ''), msg.get('name', ''))
             reply({'t': 'saved', 'n': msg.get('n'), 'ok': bool(ok), 'v': {}})

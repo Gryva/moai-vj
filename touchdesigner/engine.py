@@ -2240,6 +2240,30 @@ def bankSetText(slot, n, v):
     t[slot, 1] = json.dumps(d)
     return storeSave('text %d' % slot)
 
+GROUP_FILE = STORE_DIR + '/groups.json'                        # the order of the preset group tabs
+def groupOrder():
+    try: return [str(g) for g in json.load(open(GROUP_FILE, encoding='utf-8')) if g]
+    except Exception: return []
+def groupOrderSet(lst):
+    lst = [_groupName(g) for g in lst if _groupName(g)]; out = []
+    for g in lst:
+        if g not in out: out.append(g)
+    try:
+        with open(GROUP_FILE, 'w', encoding='utf-8') as f: json.dump(out, f)
+    except Exception: return []
+    return out
+def bankDeleteGroup(g):
+    """Delete a whole group: its presets go to the archive (nothing is lost, they can be brought back)."""
+    t = _bankTable(); g = _groupName(g); n = 0
+    if not g: return 0
+    for i in range(1, BANK_SLOTS + 1):
+        if not t[i, 1].val: continue
+        try: m = json.loads(t[i, 1].val).get('_meta') or {}
+        except Exception: continue
+        if m.get('group', '') == g and bankArchive(i): n += 1
+    groupOrderSet([x for x in groupOrder() if x != g])
+    return n
+
 def bankRenameGroup(old, new):
     """Rename a group (new = '' takes every preset out of it)."""
     t = _bankTable(); old = _groupName(old); new = _groupName(new); n = 0
@@ -2250,6 +2274,8 @@ def bankRenameGroup(old, new):
         if new: m['group'] = new
         else: m.pop('group', None)
         d['_meta'] = m; t[i, 1] = json.dumps(d); n += 1
+    go = groupOrder()
+    if old in go: groupOrderSet([(new if x == old else x) for x in go if (new or x != old)])      # the tab keeps its place
     return storeSave('group rename') if n else True
 
 # ------------------------------------------------------------------ quick controls (LIVE): pinned sliders / switches / effect settings
