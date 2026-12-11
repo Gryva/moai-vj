@@ -2982,6 +2982,10 @@ def camfeedUpdate(C, dt, T):
                 except Exception as e: ERRS['play'] = str(e)[:120]
             if S['frame'] % 30 == i and mp(C, i, 'kind').eval() != 'draw':     # the file a layer names is always the file it plays
                 want = R.mediaFull(mp(C, i, 'file').eval()); have = mf.par.file.eval()
+                bn = bool(mp(C, i, 'bounce').eval()) if hasattr(C.par, 'M%dbounce' % i) and mp(C, i, 'kind').eval() == 'video' else False
+                bf = R.bounceFile(i) if bn else None                  # BOUNCE: the forward + backward copy once it is ready
+                if bf: want = bf
+                if bool(mf.par.trim.eval()) != (not bf): mf.par.trim = not bf      # the copy is already just the trimmed part
                 if os.path.normcase(os.path.normpath(have or '.')) != os.path.normcase(os.path.normpath(want or '.')):
                     mf.par.file = want; SLOTLOG.append((time.strftime('%H:%M:%S'), i, 'resync', str(have)[-40:] + ' -> ' + str(want)[-40:])); del SLOTLOG[:-30]
     if g.bypass: g.bypass = False

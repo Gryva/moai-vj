@@ -1200,7 +1200,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-11a';
+const BUILD = '2026-12-11b';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1513,7 +1513,8 @@ function mediaCardsBuild(){               // 6 cards exist once; only added laye
         <details class="box mbox mgrp mplay tabp"><summary>TIME<span id="sum-m${i}play"></span></summary>
           <div class="mtl" data-mtl="${i}"><div class="mtlin"><b class="mtsel"></b><i class="mtph"></i></div><i class="preph h0" data-mth="in"></i><i class="preph h1" data-mth="out"></i></div>
           <div class="mtt"><span data-mtt="in"></span><span data-mtt="len"></span><span data-mtt="out"></span></div>
-          <div class="btns" style="grid-template-columns:1fr;margin-top:6px"><button class="btn" data-mplayreset="${i}">NORMAL SPEED · FULL LENGTH</button></div></details>
+          <div class="btns" style="grid-template-columns:1fr 1fr;margin-top:6px"><button class="btn" id="t-M${i}bounce" data-tog="M${i}bounce">⇄ BOUNCE</button><button class="btn" data-mplayreset="${i}">NORMAL SPEED · FULL LENGTH</button></div>
+          <p class="hint2">BOUNCE plays forward, then backward, then forward… (the part between START and END). The first time, the computer makes a smooth copy in the background (a few seconds for short clips); it keeps playing normally until that is ready.</p></details>
         <div class="dhost" id="dhost${i}"></div><button class="btn dpick" data-dpick="${i}">✎ DRAW ON THIS LAYER</button>
         <details class="box mbox mkey tabp" style="margin-top:8px"><summary>LOOK · remove background<span id="sum-m${i}key"></span></summary>
           <div class="btns" style="grid-template-columns:1fr;margin:0 0 7px"><button class="btn" id="t-${m}keyon" data-tog="${m}keyon">REMOVE SCREEN</button></div>
@@ -3719,7 +3720,7 @@ document.addEventListener('click', e => {
   if (d.preplocal) { send({t:'prep', do:'local', mid:d.preplocal}); $('#prepPick').innerHTML = ''; PREPWANT = true; toast('Opening the video…'); buzz(); return; }
   if (d.qvid) { const sl = +d.qvslot; if (S.pars['M' + sl + 'file'] !== d.qvid) { send({t:'media', do:'play', slot:sl, id:d.qvid}); S.pars['M' + sl + 'file'] = d.qvid; QSIG = ''; renderQuick(); } buzz(); return; }
   if (d.mfold !== undefined && d.mslot) { binOf(+d.mslot).f = d.mfold; renderMedia(); buzz(); return; }
-  if (d.mtab) { const i = +d.mtabi, cur = mtOpen(i), at = cur.indexOf(d.mtab); const was = at >= 0; cur.length = 0; if (!was) cur.push(d.mtab);   // one part open at a time: tapping another closes the first mTabsUI(i); buzz();                                                        // the tab opens at once
+  if (d.mtab) { const i = +d.mtabi, cur = mtOpen(i), at = cur.indexOf(d.mtab); const was = at >= 0; cur.length = 0; if (!was) cur.push(d.mtab); mTabsUI(i); buzz();   // one part open at a time: tapping another closes the first;                                                        // the tab opens at once
     setTimeout(() => { store.set('mtab', MTAB); if (cur.includes('frame') && d.mtab === 'frame') { MFR[i + 'ask'] = ''; mCropUI(i); } if (cur.includes('cues') && d.mtab === 'cues') cueUI(i); }, 0); return; }
   if (d.mfr) { MFR[+d.mfr + 'ask'] = S.pars['M' + d.mfr + 'file']; mFrameAsk(+d.mfr); toast('Grabbing the frame playing now…'); buzz(); return; }
   if (d.pfstep) { pfStep(+d.pfstep); buzz(12); return; }

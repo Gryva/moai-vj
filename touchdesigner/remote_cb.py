@@ -146,7 +146,7 @@ SLIDERS = MSLOT_SLIDERS + [
     ('Opcamera', 'Brightness', 0, 1.5, 0.01, 'opcamera'),
     ('Alphadraw', 'Opacity', 0, 1, 0.01, 'opdraw'), ('Opdraw', 'Brightness', 0, 2, 0.01, 'opdraw'), ('Contrastdraw', 'Contrast', 0, 2, 0.01, 'opdraw'),
 ]
-TOGGLES = ['Mapon', 'Maptest', 'Sf1on', 'Sf2on', 'Sf3on', 'Nobeat', 'Trreplay', 'Textcrawl', 'T2crawl', 'T3crawl'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('on', 'vis', 'keyon', 'mrev', 'fit', 'cueon', 'mirror', 'flip')] + ['Textmrev', 'T2mrev', 'T3mrev'] + [ 'Autopilot', 'Autospin', 'Spinrev', 'Blackout', 'Showlabel', 'Texton', 'T2on', 'T3on', 'Monitor', 'Cammirror', 'Textpin', 'Statue', 'Clipbounce', 'Drawon', 'Ksflipx', 'Ksflipy', 'Projwin', 'Aplost', 'Automic']
+TOGGLES = ['Mapon', 'Maptest', 'Sf1on', 'Sf2on', 'Sf3on', 'Nobeat', 'Trreplay', 'Textcrawl', 'T2crawl', 'T3crawl'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('on', 'vis', 'keyon', 'mrev', 'fit', 'cueon', 'mirror', 'flip', 'bounce')] + ['Textmrev', 'T2mrev', 'T3mrev'] + [ 'Autopilot', 'Autospin', 'Spinrev', 'Blackout', 'Showlabel', 'Texton', 'T2on', 'T3on', 'Monitor', 'Cammirror', 'Textpin', 'Statue', 'Clipbounce', 'Drawon', 'Ksflipx', 'Ksflipy', 'Projwin', 'Aplost', 'Automic']
 TEXTMENUS = ['Maptop', 'Sf1src', 'Sf2src', 'Sf3src', 'Sf1look', 'Sf2look', 'Sf3look', 'Sf1col', 'Sf2col', 'Sf3col'] + ['M%d%s' % (i, n) for i in range(1, 7) for n in ('kind', 'file', 'mode', 'keycolor', 'keyhex', 'motion', 'maxis', 'name', 'nztype', 'nzcmode', 'nzc1', 'nzc2', 'nzc3', 'blend', 'rcol', 'rcol2', 'rfill', 'lay', 'caxis', 'pat', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'anim', 'adir', 'cues')] + ['Textmotion', 'Textmaxis', 'T2motion', 'T2maxis', 'T3motion', 'T3maxis', 'Textname', 'T2name', 'T3name', 'Modelname'] + ['Spinaxis', 'Layerorder', 'Links', 'Textstr', 'Textmode', 'Textlayout', 'Textanim', 'Textfont', 'Textcolor', 'Textdir', 'Textadir', 'Textspace'] + ['T%d%s' % (n, k) for n in (2, 3) for k in ('str', 'mode', 'layout', 'anim', 'font', 'color', 'dir', 'adir', 'space')] + ['Textalign', 'T2align', 'T3align', 'Textfill', 'T2fill', 'T3fill', 'Textblend', 'T2blend', 'T3blend'] + ['Camsrc', 'Clipstate', 'Camfit', 'Motion', 'Kstest', 'Projmon', 'Automode', 'Noreact', 'Modelblend', 'Drawblend', 'Transtyle']
 ALLOWED = set(s[0] for s in SLIDERS) | set(TOGGLES) | {'Model', 'Height', 'Pan', 'Orbit', 'Scene', 'Modelstyle'} | set(TEXTMENUS) | set('M%dnzamoff' % i for i in range(1, 7))   # MOON NOW
 
@@ -553,8 +553,81 @@ def stripTick():
         except Exception: pass
         STRIPQ['err'] = ''
 
+# --- BOUNCE: a video plays forward, then backward, then forward ... (a ready-made copy: forward + reversed, so it plays smoothly at any speed)
+BOUNCEDIR = os.path.join(project.folder, 'td', '_bounce')
+BOUNCEQ = {'busy': None, 'fail': {}, 'msg': []}
+
+def _mediaRaw(rel):
+    rel = str(rel or '')
+    if rel.startswith('videos/'):
+        lib = os.path.join(VIDEODIR, rel[7:])
+        return lib if os.path.exists(lib) or not os.path.exists(os.path.join(MEDIADIR, rel)) else os.path.join(MEDIADIR, rel)
+    return os.path.join(MEDIADIR, rel)
+
+def bounceFile(i):
+    """The bounce copy for media layer i (its trimmed part), or None while it is being made (it gets queued)."""
+    import hashlib
+    C = _C(); rel = str(C.par['M%dfile' % i].eval()); raw = _mediaRaw(rel)
+    if not rel or not os.path.exists(raw) or os.path.splitext(raw)[1].lower() not in VID_EXT: return None
+    a = round(float(C.par['M%dtrimin' % i].eval()), 3); b = round(float(C.par['M%dtrimout' % i].eval()), 3)
+    src = playFile(raw)
+    key = hashlib.md5(('%s|%s|%s|%s' % (os.path.normcase(raw), os.path.getmtime(raw), a, b)).encode('utf-8')).hexdigest()[:16]
+    out = os.path.join(BOUNCEDIR, key + '.mp4')
+    if os.path.exists(out): return out
+    if key in BOUNCEQ['fail'] or BOUNCEQ['busy']: return None
+    _bounceWork(i, src, a, b, out, key); return None
+
+def _bounceWork(i, src, a, b, out, key):
+    import subprocess, threading, re, math
+    def run():
+        tmp = []; os.makedirs(BOUNCEDIR, exist_ok=True)
+        try:
+            r = subprocess.run([FFMPEG, '-hide_banner', '-i', src], capture_output=True, text=True, timeout=30, creationflags=0x08000000)
+            m = re.search(r'Duration: (\d+):(\d+):([\d.]+)', r.stderr); f = re.search(r'([\d.]+) fps', r.stderr)
+            if not m: raise RuntimeError('cannot read the video')
+            dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)); fps = float(f.group(1)) if f else 30.0
+            s0 = max(0.0, min(a, b) * dur); e0 = max(s0 + 0.2, max(a, b) * dur); L = e0 - s0
+            if L > 600: raise RuntimeError('bounce works on up to 10 minutes - trim the video shorter in TIME')
+            vf = "scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2" + (',fps=30' if fps > 31 else '')
+            enc = ['-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-g', '15', '-bf', '0', '-pix_fmt', 'yuv420p', '-video_track_timescale', '30000', '-threads', '2']
+            fl = 0x08000000 | 0x00004000                                # no window, below-normal priority
+            fwd = out + '.f.mp4'; tmp.append(fwd)
+            p = subprocess.run([FFMPEG, '-y', '-hide_banner', '-loglevel', 'error', '-ss', '%.3f' % s0, '-t', '%.3f' % L, '-i', src, '-vf', vf] + enc + [fwd], capture_output=True, text=True, creationflags=fl)
+            if p.returncode: raise RuntimeError(p.stderr[-150:])
+            n = int(math.ceil(L / 10.0)); parts = []
+            for k in range(n):                                          # reversed in 10 s pieces: little memory even for long clips
+                cs = s0 + k * 10.0; cl = min(10.0, e0 - cs)
+                if cl < 0.05: continue
+                rk = out + '.r%d.mp4' % k; tmp.append(rk)
+                p = subprocess.run([FFMPEG, '-y', '-hide_banner', '-loglevel', 'error', '-ss', '%.3f' % cs, '-t', '%.3f' % cl, '-i', src, '-vf', vf + ',reverse'] + enc + [rk], capture_output=True, text=True, creationflags=fl)
+                if p.returncode: raise RuntimeError(p.stderr[-150:])
+                parts.append(rk)
+            lst = out + '.txt'; tmp.append(lst)
+            with open(lst, 'w', encoding='utf-8') as fh:
+                for x in [fwd] + parts[::-1]: fh.write("file '%s'\n" % x.replace('\\', '/').replace("'", "'\\''"))
+            part = out + '.part.mp4'; tmp.append(part)
+            p = subprocess.run([FFMPEG, '-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', '-movflags', '+faststart', part], capture_output=True, text=True, creationflags=fl)
+            if p.returncode or not os.path.exists(part): raise RuntimeError(p.stderr[-150:])
+            os.replace(part, out); BOUNCEQ['msg'].append('Bounce ready on layer %d' % i)
+        except Exception as e:
+            BOUNCEQ['fail'][key] = str(e)[:150]; BOUNCEQ['msg'].append('Bounce failed: ' + str(e)[:90])
+        finally:
+            for x in tmp:
+                try:
+                    if os.path.exists(x): os.remove(x)
+                except Exception: pass
+            BOUNCEQ['busy'] = None
+    BOUNCEQ['busy'] = key; BOUNCEQ['msg'].append('Making the bounce copy for layer %d…' % i)
+    threading.Thread(target=run, daemon=True).start()
+
+def bounceTick():
+    while BOUNCEQ['msg']:
+        m = BOUNCEQ['msg'].pop(0)
+        try: _all({'t': 'toast', 'v': m})
+        except Exception: pass
+
 def playTick():
-    stripTick()
+    stripTick(); bounceTick()
     """Called every few seconds: start the next light copy if nothing is converting or recording."""
     import time as _t
     if PLAYQ['busy'] or REC.get('t0') or _t.time() - PLAYQ['last'] < 5: return
@@ -1820,6 +1893,7 @@ def _ensurePars():
             if not hasattr(C.par, 'M%dlay' % i): pp = m.page.appendStr('M%dlay' % i, label='M%d layout' % i)[0]; pp.default = 'single'; pp.val = 'single'
             for n_, dv in (('cspin', 0.0), ('cstag', 0.5), ('csz', 1.0), ('lzoom', 1.0), ('gcols', 0.0), ('gbrick', 0.0), ('lscx', 0.0), ('lscy', 0.0)):
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendFloat('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
+            if not hasattr(C.par, 'M%dbounce' % i): pp = pg.appendToggle('M%dbounce' % i, label='M%d bounce (forward, then backward)' % i)[0]; pp.default = False; pp.val = False
             for n_, dv in (('aspd', 1.0), ('aamt', 0.5), ('atile', 3.0), ('agap', 0.0)):         # text-style animation for this layer
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendFloat('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
             for n_, dv in (('caxis', 'y'), ('pat', 'order'), ('file2', ''), ('file3', ''), ('file4', ''), ('file5', ''), ('file6', ''), ('file7', ''), ('file8', ''), ('anim', 'static'), ('adir', 'left')):
