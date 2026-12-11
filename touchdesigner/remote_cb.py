@@ -102,7 +102,7 @@ SLIDERS = MSLOT_SLIDERS + [
     ('Beatpulse', 'Beat pulse (bigger on the beat)', 0, 0.6, 0.01, 'mobj'), ('Pulsedecay', 'Pulse falls back in (s)', 0.05, 1.5, 0.01, 'mobj'),
     ('Modelscale', 'Size', 0.2, 3, 0.01, 'mobj'), ('Modelturn', 'Turn', -180, 180, 1, 'mobj'), ('Modeltilt', 'Tilt', -90, 90, 1, 'mobj'),
     ('T3amount', 'Amount', 0, 1, 0.01, 'text3'), ('T3size', 'Size', 0.3, 2.5, 0.01, 'text3'), ('T3glow', 'Glow', 0, 1.5, 0.01, 'text3'), ('T3speed', 'Speed', 0, 3, 0.01, 'text3'), ('T3react', 'Beat reaction', 0, 2, 0.01, 'text3'),
-    ('Allspeed', 'OVERALL SPEED (videos, motion, 3D, noise)', 0, 3, 0.01, 'motion'),
+    ('Allspeed', 'Speed', 0, 3, 0.01, 'master'),                # the whole visual: videos, 3D, animations, moving effects, noise
     ('Motion3d', '3D speed (all 3D movement)', 0, 2, 0.01, 'motion'),
 ] + [('Sf%d%s' % (_n, _k), _l, _a, _b, _s, ('sfmap%d' if _k in ('bright', 'soft', 'hue', 'px', 'py', 'zoom', 'rot', 'asp') else 'sfc%d') % _n) for _n in (1, 2, 3) for _k, _l, _a, _b, _s in
      [('px', 'Picture left / right', -1, 1, 0.005), ('py', 'Picture down / up', -1, 1, 0.005), ('zoom', 'Picture size', 0.25, 3, 0.01), ('asp', 'Picture shape: tall ↔ wide', 0.3, 3, 0.01), ('rot', 'Picture turn', -180, 180, 1), ('hue', 'Colour shift', 0, 1, 0.01), ('bright', 'Brightness', 0, 1.5, 0.01), ('soft', 'Soft edges', 0, 1, 0.01)] + [(c + xy, c + xy, -0.5, 1.5, 0.001) for c in 'abcd' for xy in 'xy']] + [

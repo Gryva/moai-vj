@@ -1932,7 +1932,7 @@ def histGo(redo=False):
 def histList():
     return {'u': [[x['at'], x['l']] for x in HIST['undo'][-15:]], 'r': len(HIST['redo'])}
 
-EXTRAPARS = ['Motion3d', 'Flip', 'Modelyaw', 'Cammirror', 'Clipspeed', 'Clipbounce', 'Alphamodel', 'Alphadraw', 'Modelblend', 'Drawblend', 'Contrastmodel', 'Contrastdraw', 'Allalpha', 'Allcontrast']
+EXTRAPARS = ['Flip', 'Modelyaw', 'Cammirror', 'Clipspeed', 'Clipbounce', 'Alphamodel', 'Alphadraw', 'Modelblend', 'Drawblend', 'Contrastmodel', 'Contrastdraw', 'Allalpha', 'Allcontrast']
 
 # ------------------------------------------------------------------ source (what the effects work on) in presets
 MPARS = ['on', 'vis', 'kind', 'file', 'mode', 'cropl', 'cropr', 'cropt', 'cropb', 'keyon', 'keycolor', 'keyhex', 'keytol', 'keysoft', 'keyspill',
