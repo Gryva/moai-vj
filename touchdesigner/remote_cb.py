@@ -56,7 +56,7 @@ for _i in range(1, 7):
                       (_m + 'gcols', 'Columns (0 = fit the screen)', 0, 40, 1, 'm%dclone' % _i), (_m + 'gbrick', 'Brick offset (every other row)', 0, 1, 0.01, 'm%dclone' % _i),
                       (_m + 'lscx', 'Slide left ← → right', -2, 2, 0.01, 'm%dslide' % _i), (_m + 'lscy', 'Slide down ↓ ↑ up', -2, 2, 0.01, 'm%dslide' % _i),
                       (_m + 'cspin', 'Spin each one (°/s)', -720, 720, 1, 'm%dcspin' % _i), (_m + 'cstag', 'Out of step', 0, 1, 0.01, 'm%dcspin' % _i),
-                      (_m + 'aspd', 'Speed', 0, 3, 0.01, 'm%danim' % _i), (_m + 'aamt', 'How much', 0, 1, 0.01, 'm%danim' % _i), (_m + 'atile', 'Copies across', 1, 10, 1, 'm%danim' % _i)]
+                      (_m + 'aspd', 'Speed', 0, 3, 0.01, 'm%danim' % _i), (_m + 'aamt', 'How much', 0, 1, 0.01, 'm%danim' % _i), (_m + 'atile', 'Copies across', 1, 10, 1, 'm%danim' % _i), (_m + 'agap', 'Gap between repeats', 0, 2, 0.01, 'm%danim' % _i)]
 SLIDERS = MSLOT_SLIDERS + [
     ('Fadetime', 'Blackout fade', 0, 3, 0.05, 'master'),
     ('Autofade', 'Autopilot transition', 0, 600, 0.1, 'apfade'),     # set by the phone's transition buttons
@@ -501,7 +501,57 @@ def _playWork(full, out):
             PLAYQ['busy'] = None
     PLAYQ['busy'] = full; threading.Thread(target=run, daemon=True).start()
 
+# --- strips: several pictures joined into one long picture (A B C), which then scrolls round endlessly: A B C A B C ...
+STRIPQ = {'busy': False, 'done': [], 'err': ''}
+STRIPDIR = os.path.join(MEDIADIR, 'strips')
+
+def stripMake(slot, rels, axis='h', gap=0.0):
+    """Join pictures side by side (axis h) or one above the other (v) with ffmpeg, in the background; playTick puts the result on the layer."""
+    import subprocess, threading, time as _t
+    files = []
+    for r in rels:
+        for rel, full, kind in _mediaFiles():
+            if rel == r: files.append(full); break
+    if len(files) < 2 or STRIPQ['busy']: return False
+    os.makedirs(STRIPDIR, exist_ok=True)
+    name = 'strip_%s.png' % _t.strftime('%Y%m%d_%H%M%S'); out = os.path.join(STRIPDIR, name)
+    H = 720 if axis == 'h' else 1280; g = int(max(0.0, min(2.0, float(gap))) * H)
+    sc = ('scale=-2:%d' % H) if axis == 'h' else ('scale=%d:-2' % H)
+    pad = (',pad=iw+%d:ih:0:0:color=black@0' % g) if axis == 'h' else (',pad=iw:ih+%d:0:0:color=black@0' % g)
+    fc = ';'.join('[%d:v]format=rgba,%s,setsar=1%s[i%d]' % (k, sc, pad if g else '', k) for k in range(len(files)))
+    fc += ';' + ''.join('[i%d]' % k for k in range(len(files))) + ('hstack' if axis == 'h' else 'vstack') + '=inputs=%d[o]' % len(files)
+    cmd = [FFMPEG, '-y', '-hide_banner', '-loglevel', 'error']
+    for f in files: cmd += ['-i', f]
+    cmd += ['-filter_complex', fc, '-map', '[o]', '-frames:v', '1', out]
+    def run():
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=120, creationflags=0x08000000)
+            if p.returncode == 0 and os.path.exists(out): STRIPQ['done'].append((int(slot), 'strips/' + name, axis))
+            else: STRIPQ['err'] = (p.stderr or 'failed')[-200:]
+        except Exception as e: STRIPQ['err'] = str(e)[:200]
+        STRIPQ['busy'] = False
+    STRIPQ['busy'] = True; threading.Thread(target=run, daemon=True).start()
+    return True
+
+def stripTick():
+    """Put a finished strip on its layer, set to scroll round endlessly (main thread)."""
+    while STRIPQ['done']:
+        slot, rel, axis = STRIPQ['done'].pop(0); C = _C()
+        if mediaPlay(rel, slot=slot):
+            C.par['M%dmode' % slot] = 'flat' if C.par['M%dmode' % slot].eval() == 'object' else C.par['M%dmode' % slot].eval()
+            C.par['M%danim' % slot] = 'scroll'
+            if axis == 'h' and C.par['M%dadir' % slot].eval() not in ('left', 'right'): C.par['M%dadir' % slot] = 'left'
+            if axis == 'v' and C.par['M%dadir' % slot].eval() not in ('up', 'down'): C.par['M%dadir' % slot] = 'up'
+            C.par['M%dfit' % slot] = False
+        try: _all(mediaMsg()); _all({'t': 'toast', 'v': 'Strip ready: it scrolls on layer %d' % slot}); _publish(state(), active_only=True)
+        except Exception: pass
+    if STRIPQ['err']:
+        try: _all({'t': 'toast', 'v': 'Strip failed: ' + STRIPQ['err'][-80:]})
+        except Exception: pass
+        STRIPQ['err'] = ''
+
 def playTick():
+    stripTick()
     """Called every few seconds: start the next light copy if nothing is converting or recording."""
     import time as _t
     if PLAYQ['busy'] or REC.get('t0') or _t.time() - PLAYQ['last'] < 5: return
@@ -1767,7 +1817,7 @@ def _ensurePars():
             if not hasattr(C.par, 'M%dlay' % i): pp = m.page.appendStr('M%dlay' % i, label='M%d layout' % i)[0]; pp.default = 'single'; pp.val = 'single'
             for n_, dv in (('cspin', 0.0), ('cstag', 0.5), ('csz', 1.0), ('lzoom', 1.0), ('gcols', 0.0), ('gbrick', 0.0), ('lscx', 0.0), ('lscy', 0.0)):
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendFloat('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
-            for n_, dv in (('aspd', 1.0), ('aamt', 0.5), ('atile', 3.0)):         # text-style animation for this layer
+            for n_, dv in (('aspd', 1.0), ('aamt', 0.5), ('atile', 3.0), ('agap', 0.0)):         # text-style animation for this layer
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendFloat('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
             for n_, dv in (('caxis', 'y'), ('pat', 'order'), ('file2', ''), ('file3', ''), ('file4', ''), ('file5', ''), ('file6', ''), ('file7', ''), ('file8', ''), ('anim', 'static'), ('adir', 'left')):
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendStr('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
@@ -1957,6 +2007,9 @@ def handle(msg, reply):
                 _all({'t': 'bank', 'bank': E.bankList()}); _all(E.qMsg()); _publish(state(), active_only=True); _all(mediaMsg())
                 if n_: _all({'t': 'thumb', 's': n_, 'img': E.thumbB64(n_)})
             _all({'t': 'arch', 'v': E.archList(True), 'did': a_, 'slot': n_})
+        elif t == 'strip':                                         # join pictures into one scrolling strip (A B C A B C ...)
+            ok = stripMake(int(msg.get('i', 0)), [str(x) for x in (msg.get('files') or [])][:12], 'v' if msg.get('axis') == 'v' else 'h', float(msg.get('gap', 0) or 0))
+            reply({'t': 'toast', 'v': 'Making the strip…' if ok else ('Already making one, wait a moment' if STRIPQ['busy'] else 'Pick at least 2 pictures')})
         elif t == 'grpord':                                        # the order of the group tabs
             _all({'t': 'gord', 'v': E.groupOrderSet([str(x) for x in (msg.get('order') or [])][:60])})
         elif t == 'grpdel':                                        # delete a whole group: its presets go to the archive

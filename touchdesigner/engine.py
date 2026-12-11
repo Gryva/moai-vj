@@ -1226,7 +1226,8 @@ def fxBeat(tgt, k, on):
 MANIMS = ('static', 'pulse', 'breathe', 'wave', 'scroll', 'tile', 'bounce', 'shake', 'sway', 'spin')
 MA = {j: [1.0, 0.0, 0.0, 0.0, 0.0] for j in range(1, 7)}            # zoom factor, x, y, turn (deg), wrap (0/1)
 MAOFF = {j: [0.0, 0.0, None] for j in range(1, 7)}
-ADIRV = {'left': (-1.0, 0.0), 'right': (1.0, 0.0), 'up': (0.0, 1.0), 'down': (0.0, -1.0)}
+ADIRV = {'left': (-1.0, 0.0), 'right': (1.0, 0.0), 'up': (0.0, 1.0), 'down': (0.0, -1.0),
+         'upleft': (-0.7071, 0.7071), 'upright': (0.7071, 0.7071), 'downleft': (-0.7071, -0.7071), 'downright': (0.7071, -0.7071)}
 def mediaAnim(T):
     C = op('/project1/CONTROLS'); pz = float(S.get('pulse', 0.0)); kk = float(S.get('kick', 0.0))
     for j in range(1, 7):
@@ -1243,7 +1244,8 @@ def mediaAnim(T):
         elif an == 'wave':
             s_ = math.sin(T * sp * 2.2) * am * 0.25; x, y = (0.0, s_) if dy == 0 else (s_, 0.0)
         elif an in ('scroll', 'tile'):
-            w = 1.0; o[0] = (o[0] + dx * sp * 0.5 * dt) % 1000.0; o[1] = (o[1] + dy * sp * 0.5 * dt) % 1000.0; x, y = o[0], o[1]
+            w = 1.0 + (max(0.0, float(C.par['M%dagap' % j].eval())) if hasattr(C.par, 'M%dagap' % j) else 0.0)   # 1 = wrap, more = an empty gap between the repeats
+            o[0] = (o[0] + dx * sp * 0.5 * dt) % 1000.0; o[1] = (o[1] + dy * sp * 0.5 * dt) % 1000.0; x, y = o[0], o[1]
             if an == 'tile': z = 1.0 / max(1.0, float(C.par['M%datile' % j].eval()))
         elif an == 'bounce':
             b_ = abs(math.sin(T * sp * 2.6)) * am * 0.4; x, y = (dx * b_, dy * b_) if (dx or dy) else (0.0, b_)

@@ -496,6 +496,7 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .mpos button.on{background:var(--ink);color:var(--bg);border-color:transparent}.mano{margin-bottom:6px}
 .go3d{width:100%;padding:12px;border-radius:var(--r1);border:1px solid var(--ink);background:var(--raise);color:var(--ink);font:800 12px var(--sans);letter-spacing:.08em;display:flex;flex-direction:column;align-items:center;gap:3px}
 .go3d small{font:600 10px var(--sans);color:var(--mute);letter-spacing:.06em}.mclone.is3d .go3d{display:none}.mclone:not(.is3d) .m3d{display:none}
+.adir8{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.adir8 button{height:40px;border-radius:10px;border:1px solid var(--line);background:#0006;color:var(--ink);font-size:18px}.adir8 button.on{background:var(--lime);color:#000}.stripbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 10px}.stripbox>summary{cursor:pointer;padding:12px 2px;font:700 11px var(--sans);letter-spacing:.08em}.stripbox[open]{padding-bottom:12px}.stripbox .seg{margin:8px 0}.stripsel{display:flex;gap:6px;flex-wrap:wrap;min-height:10px}.stripsel b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--lime);color:#000;font:700 12px var(--mono);padding:0 6px}.strippick .mixc{position:relative}.strippick .mixc em{position:absolute;top:2px;left:2px;background:var(--lime);color:#000;border-radius:6px;font:700 11px var(--mono);padding:1px 5px;font-style:normal}
 .mixbox[hidden]{display:none}.warn3d{color:var(--hot);margin:2px 0 8px}.mixrow,.mixpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.mixpick[hidden]{display:none}
 .mixc{position:relative;width:56px;height:56px;border-radius:var(--r1);border:1px solid var(--line);background:#0006;display:grid;place-items:center;overflow:hidden;padding:0;color:var(--ink)}
 .mixc img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.mixc em{position:absolute;left:3px;top:2px;font:800 10px var(--sans);font-style:normal;text-shadow:0 0 3px #000}
@@ -1199,7 +1200,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-09a';
+const BUILD = '2026-12-11a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1527,8 +1528,15 @@ function mediaCardsBuild(){               // 6 cards exist once; only added laye
           <p class="hint2">While the video plays, each cue switches its effect on at START and off at END. Times are in the video (min:sec).</p></details>
         <div class="manim" id="box-m${i}an"><h4>Position</h4><div class="mpos">${MPOS.map(([x, y, l]) => `<button data-mpos="${i}|${x}|${y}" title="${l}">${l}</button>`).join('')}</div>
           <h4>Animation</h4><div class="opts mano">${MANIMS.map(([v, l]) => `<button data-tp="M${i}anim" data-tv="${v}">${l}</button>`).join('')}</div>
-          <div class="ksrow" data-madir="${i}"><span>Moves</span><div class="opts">${[['left','← LEFT'],['right','RIGHT →'],['up','↑ UP'],['down','DOWN ↓']].map(([v, l]) => `<button data-tp="M${i}adir" data-tv="${v}">${l}</button>`).join('')}</div></div>
-          <div id="g-m${i}anim"></div></div>
+          <div class="ksrow" data-madir="${i}"><span>Moves</span><div class="adir8">${[['upleft','↖'],['up','↑'],['upright','↗'],['left','←'],['',''],['right','→'],['downleft','↙'],['down','↓'],['downright','↘']].map(([v, l]) => v ? `<button data-tp="M${i}adir" data-tv="${v}">${l}</button>` : '<i></i>').join('')}</div></div>
+          <div id="g-m${i}anim"></div>
+          <details class="stripbox" data-stripbox="${i}"><summary>▦ STRIP: several pictures in a row (A B A B …)</summary>
+            <p class="hint2">Tap pictures in the order you want them. They get joined into one long picture that scrolls round endlessly on this layer.</p>
+            <div class="stripsel" data-stripsel="${i}"></div>
+            <div class="seg sm" data-stripax="${i}"><button data-stripaxv="h" class="on">→ SIDE BY SIDE</button><button data-stripaxv="v">↓ STACKED</button></div>
+            <div class="seg sm" data-stripgp="${i}"><button data-stripgpv="0" class="on">NO GAP</button><button data-stripgpv="0.1">SMALL GAP</button><button data-stripgpv="0.35">BIG GAP</button></div>
+            <div class="mixpick strippick" data-strippick="${i}"></div>
+            <button class="btn" data-stripgo="${i}">▶ MAKE THE STRIP</button></details></div>
         <div class="mmot" id="box-m${i}obj"><h4>Object motion</h4>
           <div class="ksrow"><span>Moves</span><div class="opts" id="o-M${i}motion"></div></div>
           <div class="ksrow" data-mspin="M${i}"><span>Axis</span><div class="opts" id="o-M${i}maxis"></div><button class="btn mrev" id="t-M${i}mrev" data-tog="M${i}mrev">⟲ REV</button></div>
@@ -2842,6 +2850,25 @@ function quickSync(){                     // follow changes made elsewhere (othe
   $$('#qk [data-qa]').forEach(e => { const it = L[+e.dataset.qa]; e.classList.toggle('live', visOf(it.a)); $('[data-qb="' + e.dataset.qa + '"]').classList.toggle('live', visOf(it.b)); });
   $$('#qk [data-qtog]').forEach(b => { const on = !!qVal(L[+b.dataset.qtog]); if (!b.classList.contains('qbig') && !b.classList.contains('qfxt')) b.textContent = on ? 'ON' : 'OFF'; b.classList.toggle('on', on); });
 }
+const STRIP = {};                          // per layer: {f: [picked pictures in order], ax: 'h'|'v', gp: 0}
+function stripUI(i){
+  const st = STRIP[i] || (STRIP[i] = {f: [], ax: 'h', gp: 0}), pk = $(`[data-strippick="${i}"]`); if (!pk) return;
+  const imgs = (S.media || []).filter(x => /\.(jpe?g|png|webp|bmp|tiff?)$/i.test(x.id) && !/^strips\//.test(x.id));
+  pk.innerHTML = imgs.map(x => { const k = st.f.indexOf(x.id); return `<button class="mixc${k >= 0 ? ' on' : ''}" data-stripf="${i}|${esc(x.id)}" title="${esc(x.id)}">${x.thumb ? `<img src="data:image/jpeg;base64,${x.thumb}" alt="">` : esc(x.id.slice(-10))}${k >= 0 ? `<em>${'ABCDEFGHIJKL'[k]}</em>` : ''}</button>`; }).join('') || '<p class="hint2">No pictures in the media folder yet.</p>';
+  $(`[data-stripsel="${i}"]`).innerHTML = st.f.length ? st.f.map((f, k) => `<b>${'ABCDEFGHIJKL'[k]}</b>`).join('') + `<b style="background:#0006;color:var(--ink)">↻</b>` : '';
+  $$(`[data-stripax="${i}"] button`).forEach(b => b.classList.toggle('on', b.dataset.stripaxv === st.ax));
+  $$(`[data-stripgp="${i}"] button`).forEach(b => b.classList.toggle('on', +b.dataset.stripgpv === st.gp));
+  const go = $(`[data-stripgo="${i}"]`); go.disabled = st.f.length < 2; go.textContent = st.f.length < 2 ? 'Pick at least 2 pictures' : '▶ MAKE THE STRIP (' + st.f.map((f, k) => 'ABCDEFGHIJKL'[k]).join(' ') + ' …)';
+}
+document.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.stripbox; if (d && e.target.open) stripUI(+d); }, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stripf],[data-stripaxv],[data-stripgpv],[data-stripgo]'); if (!b) return; e.stopPropagation(); e.preventDefault();
+  if (b.dataset.stripf) { const j = b.dataset.stripf.indexOf('|'), i = +b.dataset.stripf.slice(0, j), f = b.dataset.stripf.slice(j + 1), st = STRIP[i]; const k = st.f.indexOf(f); if (k >= 0) st.f.splice(k, 1); else if (st.f.length < 12) st.f.push(f); stripUI(i); buzz(); return; }
+  const box = b.closest('[data-stripbox]'), i = +box.dataset.stripbox, st = STRIP[i];
+  if (b.dataset.stripaxv) st.ax = b.dataset.stripaxv; else if (b.dataset.stripgpv !== undefined) st.gp = +b.dataset.stripgpv;
+  else if (b.dataset.stripgo && st.f.length >= 2) { send({t:'strip', i, files:st.f, axis:st.ax, gap:st.gp}); toast('Making the strip…'); }
+  stripUI(i); buzz();
+}, true);
 function presetGroups(){                 // group names: in the order you arranged them, new ones after (in the order their first preset appears)
   const out = []; (S.bank || []).forEach(p => { if (p && p.group && !out.includes(p.group)) out.push(p.group); });
   const go = S.gord || [], ix = g => { const k = go.indexOf(g); return k < 0 ? 1e3 + out.indexOf(g) : k; };
