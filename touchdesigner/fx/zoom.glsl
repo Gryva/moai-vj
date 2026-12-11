@@ -22,11 +22,12 @@ vec3 rgb2hsv(vec3 c){ vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0); vec4 p = mix(
 float ASP(){ vec2 r = RES(); return r.x / r.y; }
 #define OUT(c) fragColor = TDOutputSwizzle(outc(vUV.st, (c)))
 
-// ZOOM  in or out from the middle. uP.x = zoom (0.25 = far out ... 1 = none ... 4 = 4x in); uP.y = outside the picture when zoomed out: 0 empty, 1 mirrored, 2 repeated
+// ZOOM  in or out, from the middle or from any point you move it to (uZ). uP.x = zoom (0.25 = far out ... 1 = none ... 4 = 4x in); uP.y = outside the picture when zoomed out: 0 empty, 1 mirrored, 2 repeated
 // uP.z = beat push (0..1). Older presets stored 0..1 (read as 1 + value) or 1..4: the engine turns both into a zoom.
+uniform vec4 uZ;   // xy = where the zoom looks (0 = the middle, -0.5 .. 0.5 across / up)
 void main(){
   float k = max(0.05, uP.x) * (1.0 + uAudio.w * uP.z * 0.25);
-  vec2 p = (vUV.st - 0.5) / k + 0.5;
+  vec2 p = (vUV.st - 0.5) / k + 0.5 + uZ.xy;
   int m = int(uP.y + 0.5);
   if (m == 1) p = 1.0 - abs(mod(p, 2.0) - 1.0);                    // mirrored tiles: no seams
   else if (m == 2) p = fract(p);

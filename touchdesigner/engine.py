@@ -482,6 +482,10 @@ def pSet(g, k, p1):
         else:
             q = int(round(q)); z = (q % 1000) / 999.0
             g.par.vec3valuex = 0.25 * (16.0 ** z); g.par.vec3valuey = (q // 1000) % 10; g.par.vec3valuez = ((q // 100000) % 100) / 99.0
+            px = (q // 10000000) % 100; py = (q // 1000000000) % 100            # where it looks: 1..99, 50 (or 0 = older presets) = the middle
+            ox = 0.0 if px in (0, 50) else (px - 50) / 49.0 * 0.5; oy = 0.0 if py in (0, 50) else (py - 50) / 49.0 * 0.5   # slider right / up = look further right / up
+            setVec(g, 'uZ', [ox, oy, 0.0, 0.0]); return
+        setVec(g, 'uZ', [0.0, 0.0, 0.0, 0.0])
         return
     if k in GFX:                                                       # 1e8 + a*1e6 + b*1e4 + c*100 + d (each 0-99) -> uP.x .. uP.w; older presets: one value = a
         q = float(p1)
