@@ -463,9 +463,11 @@ def pSet(g, k, p1):
             q = int(round(q)); g.par.vec3valuex = (q % 100) / 99.0; g.par.vec3valuey = (q // 10000) % 10
             s_ = ((q // 100) % 100) / 99.0; g.par.vec3valuez = s_ * s_ * 4.0
         return
-    if k == 'scroll':                                                  # copies*1e7 + direction (0-359 deg)*1e4 + speed*100 + beat push (each 0-99)
+    if k == 'scroll':                                                  # blend*1e8 + copies*1e7 + direction (0-359 deg)*1e4 + speed*100 + beat push (each 0-99)
         q = int(round(float(p1))); g.par.vec3valuex = 1 + (q // 10000000) % 10; g.par.vec3valuey = math.radians((q // 10000) % 1000)
         s_ = ((q // 100) % 100) / 99.0; g.par.vec3valuez = s_ * s_ * 1.5; g.par.vec3valuew = (q % 100) / 99.0
+        bl = ((q // 100000000) % 10) * 0.05; an = float(g.par.vec3valuey)      # blend the edges: digit 0-9 = 0 .. 0.45 of a copy
+        setVec(g, 'uB', [bl if abs(math.cos(an)) > 0.01 else 0.0, bl if abs(math.sin(an)) > 0.01 else 0.0, 0.0, 0.0])   # only along the way it moves
         return
     if k == 'beat':                                                    # mode*1e4 + amount*100 + fall-back (each 0-99)
         q = int(round(float(p1))); g.par.vec3valuex = (q // 10000) % 10; g.par.vec3valuey = ((q // 100) % 100) / 99.0

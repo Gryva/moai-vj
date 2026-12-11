@@ -1200,7 +1200,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-11d';
+const BUILD = '2026-12-11e';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2993,7 +2993,7 @@ const PK = {
   speed:  [['st', 1e7, 10], ['ang', 1e4, 1000], ['sp', 100, 100], ['bb', 1, 100]],
   hue:    [['f', 1e5, 10], ['mode', 1e4, 10], ['sp', 100, 100], ['deg', 1, 100]],
   swirl:  [['f', 1e5, 10], ['mode', 1e4, 10], ['sp', 100, 100], ['amt', 1, 100]],
-  scroll: [['n', 1e7, 10], ['ang', 1e4, 1000], ['sp', 100, 100], ['bb', 1, 100]],
+  scroll: [['bl', 1e8, 10], ['n', 1e7, 10], ['ang', 1e4, 1000], ['sp', 100, 100], ['bb', 1, 100]],
   mask:   [['inv', 1e11, 10], ['shp', 1e10, 10], ['x', 1e8, 100], ['y', 1e6, 100], ['w', 1e4, 100], ['h', 100, 100], ['sf', 1, 100]],
   rotate: [['fill', 1000, 10], ['dir', 100, 10], ['sp', 1, 100]],
   dvd:    [['cc', 1e6, 10], ['an', 1e4, 100], ['sp', 100, 100], ['sz', 1, 100]],
@@ -3345,7 +3345,8 @@ function pkUI(l){ const k = l.k, c = pkDec(k, l.p1); let h = `<div data-pkk="${k
   if (k === 'scroll') h += segUI('Going', 'data-pkf="ang" data-v', ['←','↖','↑','↗','→','↘','↓','↙'], c.ang, [180,135,90,45,0,315,270,225])
     + `<div class="sub"><span>Direction (°)</span><input type="range" data-pk="ang" min="0" max="359" step="1" value="${c.ang}" style="--acc:${GC[l.g]}"></div>`
     + pkS(l, 'sp', 'Speed', c.sp) + segUI('Copies across', 'data-pkf="n" data-v', ['1','2','3','4','5','6','8','10'], c.n, [0,1,2,3,4,5,7,9])
-    + pkS(l, 'bb', 'Push on the beat', c.bb) + '<p class="hint2">Whatever leaves one edge comes back on the other. Copies across repeats the picture as a seamless wall that moves together.</p>';
+    + pkS(l, 'bb', 'Push on the beat', c.bb) + segUI('Blend the edges (no seam)', 'data-pkf="bl" data-v', ['HARD','SOFT','SOFTER','WIDE','WIDEST'], c.bl, [0,2,4,6,9])
+    + '<p class="hint2">Whatever leaves one edge comes back on the other. Blend the edges cross-fades the end of each copy into the next, so you never see a seam.</p>';
   if (k === 'beat') h += segUI('On every beat', 'data-pkf="md" data-v', ['GROW','SHRINK','FLASH','BLINK','SHAKE','SPIN'], c.md) + pkS(l, 'amt', 'How much', c.amt) + pkS(l, 'dec', 'Falls back (short → long)', c.dec);
   if (k === 'zoom') h += `<div class="sub"><span data-qfx="${l.k}" data-qf="pk:z" title="Hold to pin to Quick">Zoom · out ← 1× → in</span><input type="range" data-pk="z" min="0" max="999" step="1" value="${c.z}" style="--acc:${GC[l.g]}"></div>`
     + segUI('Outside the picture (zoomed out)', 'data-pkf="m" data-v', ['EMPTY','MIRRORED','REPEATED'], c.m) + pkS(l, 'bb', 'Push on the beat', c.bb)

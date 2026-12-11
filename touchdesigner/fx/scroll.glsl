@@ -26,10 +26,19 @@ float ASP(){ vec2 r = RES(); return r.x / r.y; }
 // uP.x = copies across (1 = one picture filling the frame, up to 10 x 10 tiles), uP.y = direction (radians), uP.z = speed, uP.w = beat push
 // uO.xy = how far it has travelled (added up by the engine, so speed changes never jump)
 uniform vec4 uO;
+uniform vec4 uB;   // xy = blend the edges across / up-down (0 = hard seam): copies overlap and cross-fade
 void main(){
   vec2 uv = vUV.st; float n = max(1.0, floor(uP.x + 0.5));
-  vec2 q = fract((uv - uO.xy) * n);
-  vec4 t = texture(sTD2DInputs[0], q);
+  vec2 c = (uv - uO.xy) * n; vec4 t;
+  if (uB.x > 0.001 || uB.y > 0.001) {
+    vec2 e = clamp(uB.xy, 0.0, 0.45), P = 1.0 - e, u = mod(c, P), a = u, w = vec2(1.0);
+    if (e.x > 0.001) { a.x = u.x + P.x; w.x = smoothstep(0.0, e.x, u.x); }
+    if (e.y > 0.001) { a.y = u.y + P.y; w.y = smoothstep(0.0, e.y, u.y); }
+    if (e.x <= 0.001) { u.x = fract(c.x); a.x = u.x; }
+    if (e.y <= 0.001) { u.y = fract(c.y); a.y = u.y; }
+    t = mix(mix(texture(sTD2DInputs[0], vec2(a.x, a.y)), texture(sTD2DInputs[0], vec2(u.x, a.y)), w.x),
+            mix(texture(sTD2DInputs[0], vec2(a.x, u.y)), texture(sTD2DInputs[0], vec2(u.x, u.y)), w.x), w.y);
+  } else t = texture(sTD2DInputs[0], fract(c));
   vec4 o = mix(texture(sTD2DInputs[0], uv), t, uMix);
   fragColor = TDOutputSwizzle(o);
 }
