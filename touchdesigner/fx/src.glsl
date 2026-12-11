@@ -16,6 +16,7 @@ uniform vec4 uMF1; uniform vec4 uMF2; uniform vec4 uMF3; uniform vec4 uMF4; unif
 uniform vec4 uAL1; uniform vec4 uAL2;                   // opacity: media 1-4 | media 5, 6, 3D models, drawing
 uniform vec4 uBL1; uniform vec4 uBL2;                   // blend mode, same order: 0 normal 1 add 2 screen 3 multiply 4 overlay 5 difference 6 lighten 7 darken
 uniform vec4 uCT1; uniform vec4 uCT2;                   // contrast, same order (1 = as it is)
+uniform vec4 uMB1; uniform vec4 uMB2; uniform vec4 uMC1; uniform vec4 uMC2;   // media layers 1-6: blend edges of the repeats (width, 0 = hard seam) across (B) / up-down (C)
 uniform vec4 uMW1; uniform vec4 uMW2;                   // media layers 1-6: 0 = no wrap, 1 = wrap round (SCROLL / TILE repeats the picture), 1+g = repeats with a gap g (in picture sizes)
 uniform vec4 uTL; uniform vec4 uTD;                     // text 1-3: blend mode, and mask mode (0 over, 1 mask, 2 cut-out, 3 invert) when drawn inside the stack
 uniform vec4 uTX; uniform vec4 uTS;                     // text layers 1-3 drawn inside the stack (behind something, or in 3D): on, effect chain
@@ -47,6 +48,7 @@ vec4 tin(int i, vec2 p){
   if (i == 5) return texture(sTD2DInputs[5], p); if (i == 6) return texture(sTD2DInputs[6], p);
   if (i == 7) return texture(sTD2DInputs[7], p); return texture(sTD2DInputs[8], p);
 }
+vec2 gBL = vec2(0.0);                                   // blend width for the layer being drawn (x, y)
 vec4 fitTexW(int i, vec2 uv, bool mir, bool whole, bool wrap, float gap);
 vec4 fitTex(int i, vec2 uv, bool mir, bool whole){ return fitTexW(i, uv, mir, whole, false, 0.0); }
 vec4 fitTexW(int i, vec2 uv, bool mir, bool whole, bool wrap, float gap){       // .rgb colour, .a = alpha (keyed alpha x inside the picture); wrap = repeat it
@@ -58,6 +60,14 @@ vec4 fitTexW(int i, vec2 uv, bool mir, bool whole, bool wrap, float gap){       
   else     { if (a1 > a0) q.x *= a0 / a1; else q.y *= a1 / a0; }
   if (mir) q.x = -q.x;
   vec2 p = q + 0.5;
+  if (wrap && gap < 0.001 && (gBL.x > 0.001 || gBL.y > 0.001)) {     // BLEND EDGES: copies overlap by the blend width and cross-fade, no seam
+    vec2 P = 1.0 - gBL, u = mod(p, P), w = vec2(1.0);
+    vec2 a = u, b = u;
+    if (gBL.x > 0.001) { a.x = u.x + P.x; w.x = smoothstep(0.0, gBL.x, u.x); }
+    if (gBL.y > 0.001) { a.y = u.y + P.y; w.y = smoothstep(0.0, gBL.y, u.y); }
+    vec4 t = mix(mix(tin(i, vec2(a.x, a.y)), tin(i, vec2(b.x, a.y)), w.x), mix(tin(i, vec2(a.x, b.y)), tin(i, vec2(b.x, b.y)), w.x), w.y);
+    return vec4(t.rgb, i == 1 ? 1.0 : t.a);
+  }
   if (wrap) p = mod(p, 1.0 + gap);
   float inside = wrap ? step(p.x, 1.0) * step(p.y, 1.0) : step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0)
                * step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
@@ -75,7 +85,7 @@ vec4 layerPM(int id, vec2 uv){                 // one layer on its own, premulti
                  float wv = pick4(uMW1, uMW2, j); bool wr = wv > 0.5; float gp = max(wv - 1.0, 0.0); vec2 fp = frame(uv, mframe(j));
                  if (pick4(uMM1, uMM2, j) > 0.5) { if (wr) fp = mod(fp, 1.0 + gp);           // 3D object: its render moves as a picture (framing = the animation only)
                    float ins = wr ? step(fp.x, 1.0) * step(fp.y, 1.0) : step(0.0, fp.x) * step(fp.x, 1.0) * step(0.0, fp.y) * step(fp.y, 1.0); return tin(3 + j, fp) * k * ins; }
-                 vec4 c = fitTexW(3 + j, fp, false, mframe(j).x < 0.0, wr, gp); float a = c.a * k; return vec4(c.rgb * a, a); }
+                 gBL = wr ? vec2(pick4(uMB1, uMB2, j), pick4(uMC1, uMC2, j)) : vec2(0.0); vec4 c = fitTexW(3 + j, fp, false, mframe(j).x < 0.0, wr, gp); gBL = vec2(0.0); float a = c.a * k; return vec4(c.rgb * a, a); }
   if (id >= 21 && id <= 23) { int j = id - 21; float k = j == 0 ? uTX.x : j == 1 ? uTX.y : uTX.z; if (k < 0.5) return vec4(0.0);
                  return j == 0 ? texture(sTD2DInputs[13], uv) : j == 1 ? texture(sTD2DInputs[14], uv) : texture(sTD2DInputs[15], uv); }
   return vec4(0.0);

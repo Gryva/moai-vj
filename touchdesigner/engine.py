@@ -404,7 +404,8 @@ VSLOT = {}
 def setVec(g, name, vals):
     """Write a named vec4 uniform on a GLSL TOP, taking a free slot the first time."""
     k = (g.path, name); i = VSLOT.get(k)
-    if i is None or g.par['vec%dname' % i].eval() != name:
+    pn = g.par['vec%dname' % i] if i is not None else None
+    if pn is None or pn.eval() != name:
         i = next((int(p.name[3:-4]) for p in g.pars('vec*name') if p.eval() == name), None)
         if i is None:
             i = next((int(p.name[3:-4]) for p in g.pars('vec*name') if not p.eval()), None)
@@ -1232,6 +1233,7 @@ def fxBeat(tgt, k, on):
 MANIMS = ('static', 'pulse', 'breathe', 'wave', 'scroll', 'tile', 'bounce', 'shake', 'sway', 'spin')
 MA = {j: [1.0, 0.0, 0.0, 0.0, 0.0] for j in range(1, 7)}            # zoom factor, x, y, turn (deg), wrap (0/1)
 MAOFF = {j: [0.0, 0.0, None] for j in range(1, 7)}
+MBL = {j: [0.0, 0.0] for j in range(1, 7)}                        # blend edges of the repeats (x, y)
 ADIRV = {'left': (-1.0, 0.0), 'right': (1.0, 0.0), 'up': (0.0, 1.0), 'down': (0.0, -1.0),
          'upleft': (-0.7071, 0.7071), 'upright': (0.7071, 0.7071), 'downleft': (-0.7071, -0.7071), 'downright': (0.7071, -0.7071)}
 def mediaAnim(T):
@@ -1239,6 +1241,7 @@ def mediaAnim(T):
     for j in range(1, 7):
         if not hasattr(C.par, 'M%danim' % j): continue
         an = str(C.par['M%danim' % j].eval()); m = MA[j]
+        MBL[j] = [0.0, 0.0]
         if an == 'static' or not C.par['M%don' % j].eval():
             m[:] = [1.0, 0.0, 0.0, 0.0, 0.0]; MAOFF[j][2] = None; continue
         sp = float(C.par['M%daspd' % j].eval()) * gspeed(); am = float(C.par['M%daamt' % j].eval())
@@ -1253,6 +1256,8 @@ def mediaAnim(T):
             w = 1.0 + (max(0.0, float(C.par['M%dagap' % j].eval())) if hasattr(C.par, 'M%dagap' % j) else 0.0)   # 1 = wrap, more = an empty gap between the repeats
             o[0] = (o[0] + dx * sp * 0.5 * dt) % 1000.0; o[1] = (o[1] + dy * sp * 0.5 * dt) % 1000.0; x, y = o[0], o[1]
             if an == 'tile': z = 1.0 / max(1.0, float(C.par['M%datile' % j].eval()))
+            e_ = min(0.45, max(0.0, float(C.par['M%dablend' % j].eval()))) if hasattr(C.par, 'M%dablend' % j) else 0.0
+            if e_ > 0.001 and w <= 1.0001: MBL[j] = [e_ if dx else 0.0, e_ if dy else 0.0]      # only along the way it moves
         elif an == 'bounce':
             b_ = abs(math.sin(T * sp * 2.6)) * am * 0.4; x, y = (dx * b_, dy * b_) if (dx or dy) else (0.0, b_)
         elif an == 'shake':
@@ -1268,7 +1273,8 @@ def _mfPush():
     """Layer framing + animation into the picture shaders, written only when a value changes (no per-frame expressions)."""
     vals = {j: [mf(j, a) for a in range(4)] for j in range(1, 7)}
     w = [MA[j][4] for j in range(1, 7)] + [0.0, 0.0]
-    sig = (tuple(tuple(round(x, 5) for x in v) for v in vals.values()), tuple(w))
+    bx = [MBL[j][0] for j in range(1, 7)] + [0.0, 0.0]; by = [MBL[j][1] for j in range(1, 7)] + [0.0, 0.0]
+    sig = (tuple(tuple(round(x, 5) for x in v) for v in vals.values()), tuple(w), tuple(bx), tuple(by))
     if MFLAST.get('sig') == sig: return
     MFLAST['sig'] = sig
     for path in MFOPS:
@@ -1276,6 +1282,7 @@ def _mfPush():
         if g is None: continue
         for j in range(1, 7): setVec(g, 'uMF%d' % j, vals[j])
         setVec(g, 'uMW1', w[0:4]); setVec(g, 'uMW2', w[4:8])
+        setVec(g, 'uMB1', bx[0:4]); setVec(g, 'uMB2', bx[4:8]); setVec(g, 'uMC1', by[0:4]); setVec(g, 'uMC2', by[4:8])
 
 def mf(j, a):
     """The framing uniform of media layer j (fx_src uMF): your VIEW framing (flat only) with the animation on top."""

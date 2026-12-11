@@ -1200,7 +1200,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-11c';
+const BUILD = '2026-12-11d';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1592,7 +1592,7 @@ function manimUI(i, p){                      // text-style animation on any pict
   b.querySelectorAll(`[data-tp="${m}anim"]`).forEach(x => x.classList.toggle('on', x.dataset.tv === an));
   b.querySelectorAll(`[data-tp="${m}adir"]`).forEach(x => x.classList.toggle('on', x.dataset.tv === (p[m + 'adir'] || 'left')));
   b.querySelector('[data-madir]').hidden = !['scroll','tile','wave','bounce'].includes(an);
-  const vis = {aspd: !['static','pulse','shake'].includes(an), aamt: ['pulse','breathe','wave','bounce','shake','sway'].includes(an), atile: an === 'tile'};
+  const vis = {aspd: !['static','pulse','shake'].includes(an), aamt: ['pulse','breathe','wave','bounce','shake','sway'].includes(an), atile: an === 'tile', agap: ['scroll','tile'].includes(an), ablend: ['scroll','tile'].includes(an)};
   for (const k in vis) { const s_ = $('#s-' + m + k); if (s_ && s_.closest('.ctl')) s_.closest('.ctl').hidden = !vis[k]; }
   const ob = p[m + 'mode'] === 'object', fx = (+p[m + (ob ? 'objx' : 'fx')] || 0) / (ob ? 3.5 : 1), fy = (+p[m + (ob ? 'objy' : 'fy')] || 0) / (ob ? 2.0 : 1);
   b.querySelectorAll('[data-mpos]').forEach(x => { const q = x.dataset.mpos.split('|'); x.classList.toggle('on', Math.abs(+q[1] - fx) < 0.02 && Math.abs(+q[2] - fy) < 0.02); });

@@ -56,7 +56,7 @@ for _i in range(1, 7):
                       (_m + 'gcols', 'Columns (0 = fit the screen)', 0, 40, 1, 'm%dclone' % _i), (_m + 'gbrick', 'Brick offset (every other row)', 0, 1, 0.01, 'm%dclone' % _i),
                       (_m + 'lscx', 'Slide left ← → right', -2, 2, 0.01, 'm%dslide' % _i), (_m + 'lscy', 'Slide down ↓ ↑ up', -2, 2, 0.01, 'm%dslide' % _i),
                       (_m + 'cspin', 'Spin each one (°/s)', -720, 720, 1, 'm%dcspin' % _i), (_m + 'cstag', 'Out of step', 0, 1, 0.01, 'm%dcspin' % _i),
-                      (_m + 'aspd', 'Speed', 0, 3, 0.01, 'm%danim' % _i), (_m + 'aamt', 'How much', 0, 1, 0.01, 'm%danim' % _i), (_m + 'atile', 'Copies across', 1, 10, 1, 'm%danim' % _i), (_m + 'agap', 'Gap between repeats', 0, 2, 0.01, 'm%danim' % _i)]
+                      (_m + 'aspd', 'Speed', 0, 3, 0.01, 'm%danim' % _i), (_m + 'aamt', 'How much', 0, 1, 0.01, 'm%danim' % _i), (_m + 'atile', 'Copies across', 1, 10, 1, 'm%danim' % _i), (_m + 'agap', 'Gap between repeats', 0, 2, 0.01, 'm%danim' % _i), (_m + 'ablend', 'Blend the edges (no seam)', 0, 0.45, 0.01, 'm%danim' % _i)]
 SLIDERS = MSLOT_SLIDERS + [
     ('Fadetime', 'Blackout fade', 0, 3, 0.05, 'master'),
     ('Autofade', 'Autopilot transition', 0, 600, 0.1, 'apfade'),     # set by the phone's transition buttons
@@ -1896,7 +1896,7 @@ def _ensurePars():
             for n_, dv in (('cspin', 0.0), ('cstag', 0.5), ('csz', 1.0), ('lzoom', 1.0), ('gcols', 0.0), ('gbrick', 0.0), ('lscx', 0.0), ('lscy', 0.0)):
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendFloat('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
             if not hasattr(C.par, 'M%dbounce' % i): pp = pg.appendToggle('M%dbounce' % i, label='M%d bounce (forward, then backward)' % i)[0]; pp.default = False; pp.val = False
-            for n_, dv in (('aspd', 1.0), ('aamt', 0.5), ('atile', 3.0), ('agap', 0.0)):         # text-style animation for this layer
+            for n_, dv in (('aspd', 1.0), ('aamt', 0.5), ('atile', 3.0), ('agap', 0.0), ('ablend', 0.0)):         # text-style animation for this layer
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendFloat('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
             for n_, dv in (('caxis', 'y'), ('pat', 'order'), ('file2', ''), ('file3', ''), ('file4', ''), ('file5', ''), ('file6', ''), ('file7', ''), ('file8', ''), ('anim', 'static'), ('adir', 'left')):
                 if not hasattr(C.par, 'M%d%s' % (i, n_)): pp = m.page.appendStr('M%d%s' % (i, n_), label='M%d %s' % (i, n_))[0]; pp.default = dv; pp.val = dv
