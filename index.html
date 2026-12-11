@@ -497,6 +497,7 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .go3d{width:100%;padding:12px;border-radius:var(--r1);border:1px solid var(--ink);background:var(--raise);color:var(--ink);font:800 12px var(--sans);letter-spacing:.08em;display:flex;flex-direction:column;align-items:center;gap:3px}
 .go3d small{font:600 10px var(--sans);color:var(--mute);letter-spacing:.06em}.mclone.is3d .go3d{display:none}.mclone:not(.is3d) .m3d{display:none}
 .adir8{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.adir8 button{height:40px;border-radius:10px;border:1px solid var(--line);background:#0006;color:var(--ink);font-size:18px}.adir8 button.on{background:var(--lime);color:#000}.stripbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 10px}.stripbox>summary{cursor:pointer;padding:12px 2px;font:700 11px var(--sans);letter-spacing:.08em}.stripbox[open]{padding-bottom:12px}.stripbox .seg{margin:8px 0}.stripsel{display:flex;gap:6px;flex-wrap:wrap;min-height:10px}.stripsel b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--lime);color:#000;font:700 12px var(--mono);padding:0 6px}.strippick .mixc{position:relative}.strippick .mixc em{position:absolute;top:2px;left:2px;background:var(--lime);color:#000;border-radius:6px;font:700 11px var(--mono);padding:1px 5px;font-style:normal}
+[data-mtab].bnc::after{content:' ⇄';color:var(--lime)}[data-mtab].bnc.on::after{color:#000}
 .mixbox[hidden]{display:none}.warn3d{color:var(--hot);margin:2px 0 8px}.mixrow,.mixpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.mixpick[hidden]{display:none}
 .mixc{position:relative;width:56px;height:56px;border-radius:var(--r1);border:1px solid var(--line);background:#0006;display:grid;place-items:center;overflow:hidden;padding:0;color:var(--ink)}
 .mixc img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.mixc em{position:absolute;left:3px;top:2px;font:800 10px var(--sans);font-style:normal;text-shadow:0 0 3px #000}
@@ -1200,7 +1201,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-11e';
+const BUILD = '2026-12-12a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1629,6 +1630,8 @@ function mediaCardsUI(p){
     $('#mname' + i).textContent = mediaName(i);
     const v = $('#t-' + m + 'vis'); v.textContent = p[m + 'vis'] ? 'ON' : 'OFF'; v.classList.toggle('on', !!p[m + 'vis']);
     ['mirror', 'flip'].forEach(n => { const b = $('#t-' + m + n); if (b) b.classList.toggle('on', !!p[m + n]); });
+    { const b = $('#t-' + m + 'bounce'); if (b) { const on = !!p[m + 'bounce']; b.classList.toggle('on', on); b.textContent = on ? '⇄ BOUNCING · ON' : '⇄ BOUNCE · OFF'; }
+      const tb = c.querySelector('[data-mtab="time"]'); if (tb) tb.classList.toggle('bnc', !!p[m + 'bounce']); }
     const k = $('#t-' + m + 'keyon'); k.textContent = p[m + 'keyon'] ? '✓ SCREEN REMOVED' : 'REMOVE SCREEN'; k.classList.toggle('on', !!p[m + 'keyon']);
     $('#sum-m' + i + 'key').textContent = p[m + 'keyon'] ? 'on' : '';
     { const cr = ['l','r','t','b'].some(n => +p[m + 'crop' + n] > 0.001), z = +(p[m + 'fzoom'] ?? 1);
@@ -3890,7 +3893,7 @@ document.addEventListener('click', e => {
   else if (d.scene) { send({t:'scene', v:d.scene}); buzz(); }
   else if (d.model) { send({t:'model', v:d.model}); buzz(); }
   else if (d.mstyle) { send({t:'set', p:'Modelstyle', v:d.mstyle}); S.pars.Modelstyle = d.mstyle; applyPars({}); buzz(); }
-  else if (d.tog) { if (FXHOLD && performance.now() - FXHOLD < 700) return; const v = !S.pars[d.tog]; send({t:'set', p:d.tog, v}); S.pars[d.tog] = v; applyPars({}); if (d.tog === 'Drawon' && v) setTimeout(drawSend, 150); buzz(); }
+  else if (d.tog) { if (FXHOLD && performance.now() - FXHOLD < 700) return; const v = !S.pars[d.tog]; send({t:'set', p:d.tog, v}); S.pars[d.tog] = v; if (/^M\d/.test(d.tog)) mediaCardsUI(S.pars); applyPars({}); if (d.tog === 'Drawon' && v) setTimeout(drawSend, 150); buzz(); }
   else if (d.act === 'clear') { S.layers.forEach(l => l.on = false); send({t:'clear', tgt:FXT_SEL}); applyLayers(); fxTargets(); buzz(); }
   else if (d.act === 'center') { send({t:'center'}); buzz(); }
   else if (d.mlib) { const i = +d.mlib; MLIB[i] = !( !$('#mlist' + i).hidden ); mediaCardsUI(S.pars); buzz(); }

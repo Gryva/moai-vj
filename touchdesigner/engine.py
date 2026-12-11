@@ -1946,7 +1946,9 @@ EXTRAPARS = ['Flip', 'Modelyaw', 'Cammirror', 'Clipspeed', 'Clipbounce', 'Alpham
 # ------------------------------------------------------------------ source (what the effects work on) in presets
 MPARS = ['on', 'vis', 'kind', 'file', 'mode', 'cropl', 'cropr', 'cropt', 'cropb', 'keyon', 'keycolor', 'keyhex', 'keytol', 'keysoft', 'keyspill',
          'keyshrink', 'objx', 'objy', 'objscale', 'objz', 'objturn', 'objtilt', 'motion', 'maxis', 'mspeed', 'mamt', 'mrev', 'name', 'fzoom', 'fx', 'fy', 'frot', 'op', 'speed', 'trimin', 'trimout', 'fit',
-         'nztype', 'nzscale', 'nzspeed', 'nzdetail', 'nzwarp', 'nzcontrast', 'nzdir', 'nzreact', 'nzbright', 'nzsteps', 'nzseed', 'nzcmode', 'nzc1', 'nzc2', 'nzc3', 'alpha', 'blend', 'contrast', 'rcol', 'rcol2', 'rfill', 'rang', 'rstripes', 'rflow', 'rbeat', 'rw', 'rh', 'rround', 'rline', 'rsoft', 'thick', 'edge', 'lay', 'cnt', 'lsp', 'lspin', 'lwave', 'lturn', 'cspin', 'caxis', 'cstag', 'pat', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'csz', 'lzoom', 'gcols', 'gbrick', 'lscx', 'lscy', 'anim', 'adir', 'aspd', 'aamt', 'atile', 'cues', 'cueon', 'mirror', 'flip']
+         'nztype', 'nzscale', 'nzspeed', 'nzdetail', 'nzwarp', 'nzcontrast', 'nzdir', 'nzreact', 'nzbright', 'nzsteps', 'nzseed', 'nzcmode', 'nzc1', 'nzc2', 'nzc3', 'alpha', 'blend', 'contrast', 'rcol', 'rcol2', 'rfill', 'rang', 'rstripes', 'rflow', 'rbeat', 'rw', 'rh', 'rround', 'rline', 'rsoft', 'thick', 'edge', 'lay', 'cnt', 'lsp', 'lspin', 'lwave', 'lturn', 'cspin', 'caxis', 'cstag', 'pat', 'file2', 'file3', 'file4', 'file5', 'file6', 'file7', 'file8', 'csz', 'lzoom', 'gcols', 'gbrick', 'lscx', 'lscy', 'anim', 'adir', 'aspd', 'aamt', 'atile', 'cues', 'cueon', 'mirror', 'flip',
+         'bounce', 'agap', 'ablend', 'nzarough', 'nzaglow', 'nzafade', 'nzarays', 'nzastars', 'nzasoft', 'nzasway', 'nzaswsp', 'nzacloud', 'nzacop', 'nzacsz', 'nzacsp',
+         'nzasky', 'nzapersp', 'nzalean', 'nzacurve', 'nzamoon', 'nzamevery', 'nzamstay', 'nzamsize']      # each preset keeps its own bounce / scroll blend / aurora
 
 def _mval(par):
     v = par.eval()
