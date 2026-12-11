@@ -102,6 +102,7 @@ SLIDERS = MSLOT_SLIDERS + [
     ('Beatpulse', 'Beat pulse (bigger on the beat)', 0, 0.6, 0.01, 'mobj'), ('Pulsedecay', 'Pulse falls back in (s)', 0.05, 1.5, 0.01, 'mobj'),
     ('Modelscale', 'Size', 0.2, 3, 0.01, 'mobj'), ('Modelturn', 'Turn', -180, 180, 1, 'mobj'), ('Modeltilt', 'Tilt', -90, 90, 1, 'mobj'),
     ('T3amount', 'Amount', 0, 1, 0.01, 'text3'), ('T3size', 'Size', 0.3, 2.5, 0.01, 'text3'), ('T3glow', 'Glow', 0, 1.5, 0.01, 'text3'), ('T3speed', 'Speed', 0, 3, 0.01, 'text3'), ('T3react', 'Beat reaction', 0, 2, 0.01, 'text3'),
+    ('Allspeed', 'OVERALL SPEED (videos, motion, 3D, noise)', 0, 3, 0.01, 'motion'),
     ('Motion3d', '3D speed (all 3D movement)', 0, 2, 0.01, 'motion'),
 ] + [('Sf%d%s' % (_n, _k), _l, _a, _b, _s, ('sfmap%d' if _k in ('bright', 'soft', 'hue', 'px', 'py', 'zoom', 'rot', 'asp') else 'sfc%d') % _n) for _n in (1, 2, 3) for _k, _l, _a, _b, _s in
      [('px', 'Picture left / right', -1, 1, 0.005), ('py', 'Picture down / up', -1, 1, 0.005), ('zoom', 'Picture size', 0.25, 3, 0.01), ('asp', 'Picture shape: tall ↔ wide', 0.3, 3, 0.01), ('rot', 'Picture turn', -180, 180, 1), ('hue', 'Colour shift', 0, 1, 0.01), ('bright', 'Brightness', 0, 1.5, 0.01), ('soft', 'Soft edges', 0, 1, 0.01)] + [(c + xy, c + xy, -0.5, 1.5, 0.001) for c in 'abcd' for xy in 'xy']] + [
@@ -1809,6 +1810,7 @@ def _ensurePars():
         for n_, dv in (('Beatpulse', 0.0), ('Pulsedecay', 0.35)):
             if not hasattr(C.par, n_): pp = C.par.Opmodel.page.appendFloat(n_, label=n_)[0]; pp.default = dv; pp.val = dv
         if not hasattr(C.par, 'Fxfade'): pp = pg.appendFloat('Fxfade', label='Effect fade (s)')[0]; pp.default = 0.0; pp.val = 0.0
+        if not hasattr(C.par, 'Allspeed'): pp = pg.appendFloat('Allspeed', label='Overall speed')[0]; pp.default = 1.0; pp.val = 1.0; pp.normMin = 0.0; pp.normMax = 3.0
         if not hasattr(C.par, 'Motion3d'): pp = pg.appendFloat('Motion3d', label='3D speed')[0]; pp.default = 1.0; pp.val = 1.0; pp.normMin = 0.0; pp.normMax = 2.0
         for n, dv in [('M%dalpha' % i, 1.0) for i in range(1, 7)] + [('Alphamodel', 1.0), ('Alphadraw', 1.0)] + [('M%dcontrast' % i, 1.0) for i in range(1, 7)] + [('Contrastmodel', 1.0), ('Contrastdraw', 1.0)]:
             if not hasattr(C.par, n): pp = pg.appendFloat(n, label=n)[0]; pp.default = dv; pp.val = dv

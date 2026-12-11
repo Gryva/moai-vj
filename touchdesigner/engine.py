@@ -503,6 +503,7 @@ def pSet(g, k, p1):
         g.par.vec3valuex = p1
 
 NZTYPES = ['smooth', 'clouds', 'ridges', 'cells', 'marble', 'waves', 'static', 'plasma', 'aurora']; NZCM = ['two', 'three', 'rainbow', 'mono']
+NZCLK = {}
 def noiseUpdate(C, T):
     """NOISE layers: the generator only runs while its layer is on; settings + music straight into its shader."""
     o = op('/project1/AUDIO/OUT'); au = (o['low'].eval(), o['mid'].eval(), o['high'].eval(), o['kick'].eval())
@@ -514,10 +515,11 @@ def noiseUpdate(C, T):
         f = lambda n: float(mp(C, i, n).eval())
         aa = (0.0, 0.0, 0.0, 0.0) if 'm%d' % i in noReact(C) else au
         pp = g.par
-        pp.vec0valuex = T % TWRAP
+        ck = NZCLK.setdefault(i, [(T % TWRAP) * f('nzspeed'), T]); ck[0] = (ck[0] + max(0.0, min(0.1, T - ck[1])) * f('nzspeed') * gspeed()) % TWRAP; ck[1] = T
+        pp.vec0valuex = ck[0]                                          # its own clock: speed changes never jump (time x speed is added up here)
         pp.vec1valuex, pp.vec1valuey, pp.vec1valuez, pp.vec1valuew = aa
         ty = mp(C, i, 'nztype').eval()
-        pp.vec2valuex, pp.vec2valuey, pp.vec2valuez, pp.vec2valuew = (NZTYPES.index(ty) if ty in NZTYPES else 1), f('nzscale'), f('nzspeed'), f('nzdetail')
+        pp.vec2valuex, pp.vec2valuey, pp.vec2valuez, pp.vec2valuew = (NZTYPES.index(ty) if ty in NZTYPES else 1), f('nzscale'), 1.0, f('nzdetail')
         pp.vec3valuex, pp.vec3valuey, pp.vec3valuez, pp.vec3valuew = f('nzwarp'), f('nzcontrast'), f('nzdir'), f('nzreact')
         cm = mp(C, i, 'nzcmode').eval()
         pp.vec4valuex, pp.vec4valuey, pp.vec4valuez, pp.vec4valuew = (NZCM.index(cm) if cm in NZCM else 1), f('nzbright'), f('nzseed'), f('nzsteps')
@@ -526,7 +528,7 @@ def noiseUpdate(C, T):
             setVec(g, 'uN4', [ga('nzarough', 0.5), ga('nzaglow', 1.0), ga('nzafade', 1.0), ga('nzarays', 1.0)])
             setVec(g, 'uN5', [ga('nzastars', 0.6), ga('nzasoft', 0.4), ga('nzasway', 0.6), ga('nzaswsp', 1.0)])
             setVec(g, 'uN6', [ga('nzacloud', 0.0), ga('nzacop', 0.75), ga('nzacsz', 1.0), ga('nzacsp', 0.5)])
-            if ga('nzamoff', 0.0) < 0: C.par['M%dnzamoff' % i] = round(((T % TWRAP) * f('nzspeed')) - ga('nzamstay', 15.0) * 6.0, 2)   # MOON NOW: start the cycle so it is rising now
+            if ga('nzamoff', 0.0) < 0: C.par['M%dnzamoff' % i] = round(NZCLK[i][0] - ga('nzamstay', 15.0) * 6.0, 2)   # MOON NOW: start the cycle so it is rising now
             setVec(g, 'uN7', [ga('nzasky', 4.0), ga('nzamoon', 1.0), ga('nzamevery', 60.0), ga('nzamstay', 15.0)])
             setVec(g, 'uN8', [ga('nzamsize', 1.0), ga('nzamoff', 0.0), ga('nzapersp', 0.88), ga('nzalean', 0.95)])
             setVec(g, 'uN9', [ga('nzacurve', 0.7), 0.0, 0.0, 0.0])
@@ -1239,7 +1241,7 @@ def mediaAnim(T):
         an = str(C.par['M%danim' % j].eval()); m = MA[j]
         if an == 'static' or not C.par['M%don' % j].eval():
             m[:] = [1.0, 0.0, 0.0, 0.0, 0.0]; MAOFF[j][2] = None; continue
-        sp = float(C.par['M%daspd' % j].eval()); am = float(C.par['M%daamt' % j].eval())
+        sp = float(C.par['M%daspd' % j].eval()) * gspeed(); am = float(C.par['M%daamt' % j].eval())
         dx, dy = ADIRV.get(str(C.par['M%dadir' % j].eval()), (-1.0, 0.0))
         z, x, y, r, w = 1.0, 0.0, 0.0, 0.0, 0.0
         o = MAOFF[j]; dt = 0.0 if o[2] is None else max(0.0, min(0.1, T - o[2])); o[2] = T
@@ -1288,15 +1290,20 @@ def mf(j, a):
 SWIRLA = {}
 def _swirlTick(p, who, T):
     """SWIRL forever: the turn is added up frame by frame (one way only), so speed changes never jump."""
-    d = SWIRLA.setdefault(who, [0.0, T]); dt = max(0.0, min(0.1, T - d[1])); d[1] = T
+    d = SWIRLA.setdefault(who, [0.0, T]); dt = max(0.0, min(0.1, T - d[1])) * gspeed(); d[1] = T
     md = int(round(float(p.vec3valuey)))
     if md > 0: d[0] = (d[0] + (1.0 if md == 1 else -1.0) * float(p.vec3valuez) * dt) % (2.0 * math.pi)
     p.vec3valuew = d[0]
 
+def gspeed():
+    """OVERALL SPEED (Quick): one slider for videos, layer animations, moving effects, 3D and noise together."""
+    try: return max(0.0, float(op('/project1/CONTROLS').par.Allspeed.eval()))
+    except Exception: return 1.0
+
 ROTA = {}
 def _rotTick(p, who, T):
     """ROTATE: the angle is added up frame by frame, so changing the speed or the direction keeps turning from where it is (no snap back)."""
-    d = ROTA.setdefault(who, [0.0, T]); dt = max(0.0, min(0.1, T - d[1])); d[1] = T
+    d = ROTA.setdefault(who, [0.0, T]); dt = max(0.0, min(0.1, T - d[1])) * gspeed(); d[1] = T
     q = int(round(float(p.vec3valuex))); r0 = q % 1000; dr = (r0 // 100) % 10; sp = (r0 % 100) / 99.0
     d[0] = (d[0] + sp * math.pi * (1.0 if dr else -1.0) * dt) % (2.0 * math.pi)
     if p.vec6name.eval() != 'uR': p.vec6name = 'uR'
@@ -1305,7 +1312,7 @@ def _rotTick(p, who, T):
 SCROLLOFF = {}
 def _scrollTick(p, who, T, env):
     """SCROLL: the offset is added up frame by frame, so changing the speed or the direction never makes the picture jump."""
-    d = SCROLLOFF.setdefault(who, [0.0, 0.0, T]); dt = max(0.0, min(0.1, T - d[2])); d[2] = T
+    d = SCROLLOFF.setdefault(who, [0.0, 0.0, T]); dt = max(0.0, min(0.1, T - d[2])) * gspeed(); d[2] = T
     sp = float(p.vec3valuez) * (1.0 + float(p.vec3valuew) * 4.0 * env)        # beat: a push forward on every kick
     a = float(p.vec3valuey); d[0] = (d[0] + math.cos(a) * sp * dt) % 1.0; d[1] = (d[1] + math.sin(a) * sp * dt) % 1.0
     if p.vec6name.eval() != 'uO': p.vec6name = 'uO'
@@ -3428,6 +3435,7 @@ def onFrameStart(frame):
     _safe('audio', audioUpdate, C, dt, T)
     react = C.par.Reactivity.eval()
     m3 = max(0.0, float(C.par.Motion3d.eval())) if hasattr(C.par, 'Motion3d') else 1.0     # 3D SPEED: slows / speeds every 3D movement together
+    m3 *= gspeed()                                                   # ...and the overall speed
     still = float(C.par.Motionamt.eval()) < 0.001 or str(C.par.Motion.eval()) == 'still'   # STILL: models AND the 3D camera stand completely still (no spin, sway, shake, beat, drift)
     S['still3d'] = still
     if still: m3 = 0.0
