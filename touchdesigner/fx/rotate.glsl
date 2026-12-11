@@ -26,10 +26,11 @@ vec4 texA(vec2 uv){ return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0
 float d2(float v, float d){ return floor(v / d + 0.001); }
 // ROTATE  the layer turns around its middle. uP.x = fill * 1000 + direction * 100 + speed
 //   (fill: 0 corners stay empty / 1 the picture continues mirrored into them / 2 zooms in just enough to cover the screen; direction 0 clockwise / 1 anticlockwise; speed 0-99)
+uniform vec4 uR;
 void main(){
   vec2 uv = vUV.st; float asp = ASP();
   float fill = d2(uP.x, 1000.0), r0 = uP.x - fill * 1000.0, dir = d2(r0, 100.0), sp = r0 - dir * 100.0;
-  float ang = uTime * (sp / 99.0) * 3.14159 * (dir > 0.5 ? 1.0 : -1.0);   // up to half a turn a second
+  float ang = uR.x;                                                      // added up by the engine: a new speed keeps turning from where it is (up to half a turn a second)
   vec2 q = (uv - 0.5) * vec2(asp, 1.0);
   if (fill > 1.5) { float c = abs(cos(ang)), s = abs(sin(ang));            // smallest zoom where the turned picture still covers every corner
     q /= max((asp * c + s) / asp, asp * s + c); }

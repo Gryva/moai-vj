@@ -1293,6 +1293,15 @@ def _swirlTick(p, who, T):
     if md > 0: d[0] = (d[0] + (1.0 if md == 1 else -1.0) * float(p.vec3valuez) * dt) % (2.0 * math.pi)
     p.vec3valuew = d[0]
 
+ROTA = {}
+def _rotTick(p, who, T):
+    """ROTATE: the angle is added up frame by frame, so changing the speed or the direction keeps turning from where it is (no snap back)."""
+    d = ROTA.setdefault(who, [0.0, T]); dt = max(0.0, min(0.1, T - d[1])); d[1] = T
+    q = int(round(float(p.vec3valuex))); r0 = q % 1000; dr = (r0 // 100) % 10; sp = (r0 % 100) / 99.0
+    d[0] = (d[0] + sp * math.pi * (1.0 if dr else -1.0) * dt) % (2.0 * math.pi)
+    if p.vec6name.eval() != 'uR': p.vec6name = 'uR'
+    p.vec6valuex = d[0]
+
 SCROLLOFF = {}
 def _scrollTick(p, who, T, env):
     """SCROLL: the offset is added up frame by frame, so changing the speed or the direction never makes the picture jump."""
@@ -1316,6 +1325,7 @@ def pushUniforms(T):
         if k == 'beat': p.vec3valuew = T - A['lastkick']                  # time since the last beat
         if k == 'scroll': _scrollTick(p, 'all', T, env)
         if k == 'swirl': _swirlTick(p, 'all', T)
+        if k == 'rotate': _rotTick(p, 'all', T)
         if k in COLFX: _colPush(k, p, T)
 
 # ------------------------------------------------------------------ effect colours (own colour / solid / linear / radial gradient)
@@ -1543,6 +1553,7 @@ def tUniforms(T):
             if k == 'beat': p.vec3valuew = (T - A['lastkick']) if t not in NR else 99.0
             if k == 'scroll': _scrollTick(p, t, T, beatEnv() if t not in NR else 0.0)
             if k == 'swirl': _swirlTick(p, t, T)
+            if k == 'rotate': _rotTick(p, t, T)
             if k in COLFX:
                 c = TCOL[t].get(k)
                 if not c or c['m'] == 0:
