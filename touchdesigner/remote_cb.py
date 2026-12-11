@@ -448,7 +448,10 @@ def mediaFull(rel):
     """'videos/x.mp4' -> the file in the clip library, anything else -> Visuals/media/... (a light play copy when there is one)"""
     rel = str(rel or '')
     if not rel: return ''
-    return playFile(os.path.join(VIDEODIR, rel[7:]) if rel.startswith('videos/') else os.path.join(MEDIADIR, rel))
+    if rel.startswith('videos/'):                                   # the clip library (Visuals/videos) - or a folder called 'videos' inside Visuals/media
+        lib = os.path.join(VIDEODIR, rel[7:])
+        return playFile(lib if os.path.exists(lib) or not os.path.exists(os.path.join(MEDIADIR, rel)) else os.path.join(MEDIADIR, rel))
+    return playFile(os.path.join(MEDIADIR, rel))
 
 # --- light play copies -----------------------------------------------------------------------------------------------
 # Heavy videos (bigger than 1280 - the most this TouchDesigner licence shows anyway - or faster than 30 fps) get a copy
