@@ -1941,7 +1941,7 @@ def histGo(redo=False):
 def histList():
     return {'u': [[x['at'], x['l']] for x in HIST['undo'][-15:]], 'r': len(HIST['redo'])}
 
-EXTRAPARS = ['Flip', 'Modelyaw', 'Cammirror', 'Clipspeed', 'Clipbounce', 'Alphamodel', 'Alphadraw', 'Modelblend', 'Drawblend', 'Contrastmodel', 'Contrastdraw', 'Allalpha', 'Allcontrast']
+EXTRAPARS = ['Allspeed', 'Flip', 'Modelyaw', 'Cammirror', 'Clipspeed', 'Clipbounce', 'Alphamodel', 'Alphadraw', 'Modelblend', 'Drawblend', 'Contrastmodel', 'Contrastdraw', 'Allalpha', 'Allcontrast']
 
 # ------------------------------------------------------------------ source (what the effects work on) in presets
 MPARS = ['on', 'vis', 'kind', 'file', 'mode', 'cropl', 'cropr', 'cropt', 'cropb', 'keyon', 'keycolor', 'keyhex', 'keytol', 'keysoft', 'keyspill',
@@ -2358,6 +2358,9 @@ def _qclean(it):
     elif k == 'swap':
         a, b = str(it.get('a', '')), str(it.get('b', ''))
         if visPar(a) and visPar(b) and a != b: return {'k': 'swap', 'a': a, 'b': b}
+    elif k == 'mov':                                               # a layer's whole MOVEMENT block (animation, direction, speed, gap, blend)
+        t = str(it.get('t', ''))
+        if t in ('m1', 'm2', 'm3', 'm4', 'm5', 'm6'): return {'k': 'mov', 't': t}
     elif k == 'vids':                                              # a layer's video switcher: tap a clip to play it on that layer
         t = str(it.get('t', ''))
         if t in ('m1', 'm2', 'm3', 'm4', 'm5', 'm6'):

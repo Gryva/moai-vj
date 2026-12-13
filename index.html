@@ -498,6 +498,7 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .go3d small{font:600 10px var(--sans);color:var(--mute);letter-spacing:.06em}.mclone.is3d .go3d{display:none}.mclone:not(.is3d) .m3d{display:none}
 .adir8{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.adir8 button{height:40px;border-radius:10px;border:1px solid var(--line);background:#0006;color:var(--ink);font-size:18px}.adir8 button.on{background:var(--lime);color:#000}.stripbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 10px}.stripbox>summary{cursor:pointer;padding:12px 2px;font:700 11px var(--sans);letter-spacing:.08em}.stripbox[open]{padding-bottom:12px}.stripbox .seg{margin:8px 0}.stripsel{display:flex;gap:6px;flex-wrap:wrap;min-height:10px}.stripsel b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--lime);color:#000;font:700 12px var(--mono);padding:0 6px}.strippick .mixc{position:relative}.strippick .mixc em{position:absolute;top:2px;left:2px;background:var(--lime);color:#000;border-radius:6px;font:700 11px var(--mono);padding:1px 5px;font-style:normal}
 [data-mtab].bnc::after{content:' ⇄';color:var(--lime)}[data-mtab].bnc.on::after{color:#000}
+.qmov .mano{margin:6px 0}.qmovrow{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.qmovsl .sub{margin:2px 0}.qpinmov{margin-top:10px;width:100%}
 .mixbox[hidden]{display:none}.warn3d{color:var(--hot);margin:2px 0 8px}.mixrow,.mixpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.mixpick[hidden]{display:none}
 .mixc{position:relative;width:56px;height:56px;border-radius:var(--r1);border:1px solid var(--line);background:#0006;display:grid;place-items:center;overflow:hidden;padding:0;color:var(--ink)}
 .mixc img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.mixc em{position:absolute;left:3px;top:2px;font:800 10px var(--sans);font-style:normal;text-shadow:0 0 3px #000}
@@ -1201,7 +1202,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-12a';
+const BUILD = '2026-12-13a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -1532,6 +1533,7 @@ function mediaCardsBuild(){               // 6 cards exist once; only added laye
           <h4>Animation</h4><div class="opts mano">${MANIMS.map(([v, l]) => `<button data-tp="M${i}anim" data-tv="${v}">${l}</button>`).join('')}</div>
           <div class="ksrow" data-madir="${i}"><span>Moves</span><div class="adir8">${[['upleft','↖'],['up','↑'],['upright','↗'],['left','←'],['',''],['right','→'],['downleft','↙'],['down','↓'],['downright','↘']].map(([v, l]) => v ? `<button data-tp="M${i}adir" data-tv="${v}">${l}</button>` : '<i></i>').join('')}</div></div>
           <div id="g-m${i}anim"></div>
+          <button class="btn qpinmov" data-movpin="${i}">📌 PIN MOVEMENT TO QUICK</button>
           <details class="stripbox" data-stripbox="${i}"><summary>▦ STRIP: several pictures in a row (A B A B …)</summary>
             <p class="hint2">Tap pictures in the order you want them. They get joined into one long picture that scrolls round endlessly on this layer.</p>
             <div class="stripsel" data-stripsel="${i}"></div>
@@ -2701,6 +2703,7 @@ function qLayer(p){                       // which layer a control belongs to (s
 }
 function qLabel(it){
   if (it.k === 'vids') return [tgtName(it.t), 'Videos'];
+  if (it.k === 'mov') return [tgtName(it.t), 'Movement'];
   if (it.k === 'swap') return ['Swap', tgtName(it.a) + ' ⇄ ' + tgtName(it.b)];
   if (it.k === 'fxc') { const l = S.layers.find(x => x.k === it.e) || {label:it.e}; return [it.t === 'all' ? 'All layers' : tgtName(it.t), l.label + ' colour', 'Colour']; }
   if (it.k === 'hue') return hueName(it);
@@ -2716,7 +2719,7 @@ function qLabel(it){
 function qAlive(it){                     // a control for a layer this preset doesn't have is left out
   const slotOn = i => !!S.pars['M' + i + 'on'];
   if (it.k === 'swap') return [it.a, it.b].every(k => !/^m\d$/.test(k) || slotOn(+k.slice(1)));
-  if (it.k === 'fx' || it.k === 'vids' || it.k === 'fxp' || it.k === 'fxc') return !/^m\d$/.test(it.t) || slotOn(+it.t.slice(1));
+  if (it.k === 'fx' || it.k === 'vids' || it.k === 'mov' || it.k === 'fxp' || it.k === 'fxc') return !/^m\d$/.test(it.t) || slotOn(+it.t.slice(1));
   if (it.k === 'hue') { const m = /^(rc|rb|key|nz):(\d)/.exec(it.e || ''); if (m) return slotOn(+m[2]); return !/^m\d$/.test(it.t || '') || slotOn(+it.t.slice(1)); }
   const m = /^M(\d)/.exec(it.p || ''); return !m || slotOn(+m[1]);
 }
@@ -2806,6 +2809,11 @@ function renderQuick(){
   $('#qk').innerHTML = TX.map(n => `<div class="ctl qtxt"><div class="top"><span><i class="qly">${esc(qtName(n))}</i> Words</span></div>
       <div class="qtrow"><input type="text" maxlength="120" data-qtxt="${n}" autocomplete="off"><button data-qtsend="${n}">SHOW</button></div><div class="recent qrec" data-qrec="${n}"></div></div>`).join('') + L.map((it, i) => { const [ly, nm0, ff] = qLabel(it), nm = nm0 + (it.k === 'fx' && ff ? ' · ' + ff.toLowerCase() : ''), lab = `<div class="top" data-qk="${i}"><span><i class="qly">${esc(ly)}</i> ${esc(nm)}</span><output id="o-qk_${i}"></output><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`;
     if (it.k === 'swap') return `<div class="ctl qrow"><div class="top" data-qk="${i}"><span><i class="qly">${esc(ly)}</i> <b class="qa" data-qa="${i}">${esc(lName(it.a))}</b> ⇄ <b class="qb" data-qb="${i}">${esc(lName(it.b))}</b></span><button class="tg qtog qsw" data-qswap="${i}">⇄</button><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div></div>`;
+    if (it.k === 'mov') { const m = 'M' + it.t.slice(1), sl_ = (k, l, mn, mx, st) => `<div class="sub"><span>${l}</span><input type="range" data-tpr="${m}${k}" min="${mn}" max="${mx}" step="${st}" value="${+(S.pars[m + k] ?? 0)}"></div>`;
+      return `<div class="ctl qmov"><div class="top"><span><i class="qly">${esc(ly)}</i> Movement</span><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>
+        <div class="opts mano">${MANIMS.map(([v, l]) => `<button data-tp="${m}anim" data-tv="${v}" class="${S.pars[m + 'anim'] === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="qmovrow"><div class="adir8">${[['upleft','↖'],['up','↑'],['upright','↗'],['left','←'],['',''],['right','→'],['downleft','↙'],['down','↓'],['downright','↘']].map(([v, l]) => v ? `<button data-tp="${m}adir" data-tv="${v}" class="${S.pars[m + 'adir'] === v ? 'on' : ''}">${l}</button>` : '<i></i>').join('')}</div>
+        <div class="qmovsl">${sl_('aspd', 'Speed', 0, 4, 0.01)}${sl_('agap', 'Gap', 0, 2, 0.01)}${sl_('ablend', 'Blend edges', 0, 0.45, 0.01)}</div></div></div>`; }
     if (it.k === 'vids') { const sl = +it.t.slice(1), cur = S.pars['M' + sl + 'file'];
       return `<div class="ctl qvids"><div class="top"><span><i class="qly">${esc(ly)}</i> Videos</span><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div><div class="qvrow">${(it.ids || []).map(id => { const x = (S.media || []).find(m => m.id === id) || {};
         return `<button class="qv ${id === cur ? 'on' : ''}" data-qvslot="${sl}" data-qvid="${esc(id)}">${x.thumb ? `<img src="data:image/jpeg;base64,${x.thumb}" alt="">` : ''}<b>${esc(id.split('/').pop().replace(/\.[^.]+$/, ''))}</b></button>`; }).join('')}</div></div>`; }
@@ -2847,6 +2855,7 @@ document.addEventListener('focusin', e => { if (!e.target.matches || !e.target.m
   [250, 600].forEach(t => setTimeout(() => { if (document.activeElement === el) el.closest('.ctl').scrollIntoView({block:'start', behavior:'smooth'}); }, t)); });
 function quickSync(){                     // follow changes made elsewhere (other phones, presets, autopilot)
   const L = qList();
+  $$('#qk [data-tpr]').forEach(el => { if (document.activeElement === el || el._drag) return; const v = +(S.pars[el.dataset.tpr] ?? 0); if (Math.abs(+el.value - v) > 1e-6) el.value = v; });
   $$('#qk [data-qtxt]').forEach(el => { if (document.activeElement === el) return; const n = +el.dataset.qtxt, v = S.pars[QTP(n) + 'str'] || ''; if (el.value !== v) el.value = v;
     el.style.textTransform = CAPS[String(n)] ? 'uppercase' : ''; });
   $$('#qk input[data-qki]').forEach(el => { const i = +el.dataset.qki; if ((touching['qk_' + i] || 0) > performance.now()) return;
@@ -3820,6 +3829,8 @@ document.addEventListener('click', e => {
   if (d.nzdice) { const pn = 'M' + d.nzdice + 'nzseed', v = 1 + Math.floor(Math.random() * 99); S.pars[pn] = v; send({t:'set', p:pn, v}); toast('🎲 New variation'); buzz(); return; }
   if (d.gtab) { const cur = gtOpen(d.gtabk); cur.splice(0, cur.length, d.gtab); store.set('gtabs', GT); gtabsUI(); buzz(); return; }   // one tab open at a time
   if (d.nzmoonnow) { const pn = 'M' + d.nzmoonnow + 'nzamoff'; send({t:'set', p:pn, v:-1}); toast('☾ The moon is rising now'); buzz(); return; }
+  if (d.movpin) { const it = {k:'mov', t:'m' + d.movpin}, inQ = qList().some(x => x.k === 'mov' && x.t === it.t);
+    send({t:'quick', do:inQ ? 'drop' : 'add', scope:S.b ? 'preset' : 'all', slot:S.b, item:it}); toast(inQ ? 'Movement removed from Quick' : 'Movement pinned to Quick' + (S.b ? ' (this preset)' : '')); buzz(); return; }
   if (d.nzaurreset) { const i = d.nzaurreset, q = {}; Object.entries(NZPRE.aurora).forEach(([k, v]) => { if (!/^nzc\d/.test(k)) { q['M' + i + k] = v; S.pars['M' + i + k] = v; send({t:'set', p:'M' + i + k, v}); } }); applyPars(q); nzUI(+i, S.pars); buzz(); return; }
   if (d.nzt || d.nzcm) { const i = d.nzt || d.nzcm, pn = 'M' + i + (d.nzt ? 'nztype' : 'nzcmode'); S.pars[pn] = d.v; send({t:'set', p:pn, v:d.v});
     const pre = d.nzt && NZPRE[d.v]; if (pre) { const q = {}; Object.entries(pre).forEach(([k, v]) => { q['M' + i + k] = v; S.pars['M' + i + k] = v; send({t:'set', p:'M' + i + k, v}); }); applyPars(q); }
