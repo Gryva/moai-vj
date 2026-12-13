@@ -1502,8 +1502,15 @@ def tColSet(tgt, k, c):
 def tData():
     return {t: {k: [int(v[0]), round(v[1], 4), round(v[2], 4)] for k, v in FXT[t].items() if v[0]} for t in FXTGTS}
 
-def tLive():
-    return {t: [[k, int(v[0]), round(v[1], 3), round(v[2], 3)] for k, v in sorted(FXT[t].items())] for t in FXTGTS if FXT[t]}
+def tLive():                                                     # a running fade reports where it is going: the button changes at once
+    def on_(t, k, v):
+        f = TFADES.get((t, k))
+        return int(bool(f['end'][0])) if f and f.get('end') else int(v[0])
+    return {t: [[k, on_(t, k, v), round(v[1], 3), round(v[2], 3)] for k, v in sorted(FXT[t].items())] for t in FXTGTS if FXT[t]}
+
+def fadeOn(key, on):
+    f = S['fades'].get(key)
+    return (f['a1'] > 0.0001) if f else on
 
 def _layerShown(C, t):
     if t == 'model': return bool(C.par.Statue.eval())

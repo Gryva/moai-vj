@@ -1281,14 +1281,14 @@ def _presetsMoving():
 def _layers():
     out = []
     for r in _E().layers():
-        out.append({'k': r['key'], 'label': r['label'], 'g': r['group'], 'on': r['on'] in ('1', 'True', 'true'),
+        out.append({'k': r['key'], 'label': r['label'], 'g': r['group'], 'on': _E().fadeOn(r['key'], r['on'] in ('1', 'True', 'true')),
                     'amt': float(r['amt']), 'p1': float(r['p1']), 'p1label': r['p1label'],
                     'p1min': float(r['p1min']), 'p1max': float(r['p1max']), 'p1step': float(r['p1step']),
                     'col': r['key'] in _E().COLFX})
     return out
 
 def _layersLive():
-    return [[r['key'], int(r['on'] in ('1', 'True', 'true')), round(float(r['amt']), 3), round(float(r['p1']), 3)] for r in _E().layers()]
+    return [[r['key'], int(_E().fadeOn(r['key'], r['on'] in ('1', 'True', 'true'))), round(float(r['amt']), 3), round(float(r['p1']), 3)] for r in _E().layers()]
 
 def _audioDev():
     a = op('/project1/AUDIO')

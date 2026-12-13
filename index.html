@@ -512,9 +512,9 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .qmb.open{border-color:var(--lime);color:var(--lime)}.qmu{flex:0 0 56px;font-size:22px;color:var(--ink)}
 .qtp{margin:-2px 0 12px;padding:12px;border-radius:16px;background:#14131b;border:1px solid var(--lime)}
 .qtpn{display:flex;gap:6px;margin-bottom:8px}.qtpn button{min-width:44px;height:34px;border-radius:9px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:700 12px var(--mono)}.qtpn button.on{background:var(--ink);color:#000}.qtpn button.live{box-shadow:inset 0 -3px 0 var(--lime)}
-.qtprow{display:flex;flex-wrap:wrap;gap:8px}.qtprow input{flex:1 1 220px}.qtps,.qtph{flex:1 0 84px;min-height:52px}.qtprow input{min-height:52px;font:600 18px var(--sans);padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0b0a10;color:var(--ink)}
-.qtps,.qtph{border-radius:12px;font:800 14px var(--sans);letter-spacing:.06em;border:1px solid var(--line)}.qtps{background:var(--lime);color:#000;border-color:var(--lime)}.qtph{background:#0b0a10;color:var(--ink)}
-.qtpw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.qtpw button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#0b0a10;color:var(--ink);font:600 14px var(--sans)}.qtpw button.on{background:var(--ink);color:#000}
+.qtprow{display:flex;gap:6px}.qtprow input{flex:1 1 auto;min-width:0}.qtps,.qtph{flex:0 0 74px;min-height:44px}.qtprow input{min-height:44px;font:600 16px var(--sans);padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0b0a10;color:var(--ink)}
+.qtps,.qtph{border-radius:12px;font:800 14px var(--sans);letter-spacing:.06em;border:1px solid var(--line)}.qtps,.qtph{background:#0b0a10;color:var(--ink);font-size:12px !important}.qtps.on{background:var(--lime);color:#000;border-color:var(--lime);box-shadow:0 0 14px #c7ff3d55}.qtph.dim{color:#5d5a68}.qtpmv{display:flex;gap:6px;margin-top:8px}.qtpmv button{flex:0 0 44px;height:40px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:700 17px var(--sans)}.qtpmv button.on{background:var(--ink);color:#000;border-color:var(--ink)}.qtpmv .qtpxb{flex:0 0 auto;margin-left:auto;padding:0 12px;font-size:13px}.qtpmv .qtpxb.on{background:#ffffff1a;color:var(--ink);border-color:#ffffff40}.qtpx[hidden]{display:none}.qtpx{margin-top:8px}
+.qtpw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qtpw:empty{display:none}.qtpw button{min-height:36px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#0b0a10;color:var(--ink);font:600 14px var(--sans)}.qtpw button.on{background:var(--ink);color:#000}
 .qtpm{margin-top:10px}.qtpm>summary{cursor:pointer;list-style:none;padding:8px 2px;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#8a8796}.qtpm>summary::-webkit-details-marker{display:none}.qtpm>summary::before{content:'▸ '}.qtpm[open]>summary::before{content:'▾ '}
 .qtpf{display:flex;flex-wrap:wrap;gap:6px}.qtpf button{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;color:var(--ink);font-size:17px}.qtpf button.on{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
 .qtpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:center;margin-top:8px}.qtppad{position:relative;height:72px;border-radius:10px;background:#0b0a10;border:1px solid var(--line);touch-action:none}.qtppad i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--lime)}
@@ -542,14 +542,14 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 #qk .qfxw .qfxt.on img{filter:none}#qk .qfxt.on b,#qk .qbig.on b{color:#fff}
 #qk .qfxw .qfxt.on::after,#qk .qbigrow .qbig.on::after{border-color:var(--c,var(--lime));background:var(--c,var(--lime));box-shadow:0 0 10px var(--c,var(--lime))}
 #qk .qbigrow .qbig{background:radial-gradient(circle at 30% 25%,#26222f,#0d0c12)}#qk .qbigrow .qbig.on{--c:var(--lime);background:radial-gradient(circle at 30% 25%,#3c4a10,#141a06)}
-#qk .qfxt .ck,#qk .qfly,#qk .qbig .qly{display:none !important}
+#qk>[hidden]{display:none !important}#qk .qfxt .ck,#qk .qfly,#qk .qbig .qly{display:none !important}
 #qk .qfxw .qfxt b,#qk .qbigrow .qbig b{top:auto !important;transform:none !important;text-align:left !important;font:800 14px/1.12 var(--sans) !important;text-shadow:0 1px 5px #000 !important}
-#qk .qfxt.on b{color:#fff !important;text-shadow:0 1px 5px #000 !important}
+#qk .qfxt.on b,#qk .qbig.on b{color:#fff !important;font-size:15px !important;text-shadow:0 1px 3px #000,0 0 1px #000 !important}#qk .qfxt:not(.on) b,#qk .qbig:not(.on) b{color:#6f6c7b !important}
 #qk .qfxw .qfxt::after,#qk .qbigrow .qbig::after{left:auto !important;bottom:auto !important;opacity:1 !important}
 #qk .qfxw .qfxt img{opacity:1 !important;filter:grayscale(1) brightness(.42) contrast(1.05)}#qk .qfxw .qfxt.on img{filter:none}
 #qk .qfxw .qfxt::before{background:linear-gradient(180deg,#0000 30%,#000c) !important}#qk .qfxw .qfxt:not(.on)::after,#qk .qbigrow .qbig:not(.on)::after{background:transparent !important;box-shadow:none !important}
 #qk .qfxt:has(.qsw) b{font-size:12.5px !important;-webkit-line-clamp:2}
-#qk .qffd{top:8px;left:8px;z-index:2;padding:2px 6px;border-radius:7px;background:#000b;color:#cfcbd8;font:700 10px var(--mono);font-style:normal;letter-spacing:.02em}
+#qk .qffd{top:8px !important;left:8px !important;right:auto !important;bottom:auto !important;width:auto !important;height:auto !important;z-index:2;padding:2px 6px;border-radius:7px;background:#000b;color:#cfcbd8;font:700 10px var(--mono);font-style:normal;letter-spacing:.02em}
 #qk .qffd::before{content:'◷ ';opacity:.7}
 #qk .qfxt .qsw{left:8px;right:8px;bottom:8px;height:26px;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 #qk .qfxt:has(.qsw) b{bottom:40px}
@@ -869,11 +869,11 @@ header .r1 .fps{font:500 12px var(--mono)}
         <button class="qmb" id="qmbeat" data-qbeat="1"><i></i>Beat</button><button class="qmb" id="qmtext" data-qtpo="1"><i></i>Text</button><button class="qmb qmu" data-qundo="1" aria-label="Undo">↶</button>
       </div>
       <div class="qtp" id="qtp" hidden>
-        <div class="qtpn" id="qtpn"></div>
-        <div class="qtprow"><input type="text" id="qtpin" maxlength="120" autocomplete="off" placeholder="Words to show"><button class="qtps" data-qtpshow="1">SHOW</button><button class="qtph" data-qtphide="1">HIDE</button></div>
+        <div class="qtprow"><input type="text" id="qtpin" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Words · Enter shows them"><button class="qtps" data-qtpshow="1">SHOW</button><button class="qtph" data-qtphide="1">HIDE</button></div>
         <div class="qtpw" id="qtpw"></div>
-        <details class="qtpm"><summary>Font · size · position</summary><div class="qtpf" id="qtpf"></div>
-          <div class="qtpgrid"><div class="sub"><span>Size</span><input type="range" id="qtpsz" min="0.3" max="2.5" step="0.01"></div><div class="qtppad" id="qtppad"><i></i></div></div></details>
+        <div class="qtpmv" id="qtpmv"></div>
+        <div class="qtpx" id="qtpx" hidden><div class="qtpf" id="qtpf"></div>
+          <div class="qtpgrid"><div class="sub"><span>Size</span><input type="range" id="qtpsz" min="0.3" max="2.5" step="0.01"></div><div class="qtppad" id="qtppad"><i></i></div></div></div>
       </div>
       <i class="qwh" id="qwh" title="Drag to make Quick narrower or wider"></i><div class="qlbar" id="qlbar" hidden><span id="qlhint">Tap buttons to chain them together</span><button data-qlnew="1">＋ NEW CHAIN</button><button class="pri" data-qlink="1">✓ DONE</button></div><div class="cb" id="qk"></div></div>
 
@@ -1276,7 +1276,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-13c';
+const BUILD = '2026-12-13d';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2863,9 +2863,10 @@ function qLinkTap(it){                                   // CHAIN mode: add to t
 function qFxNow(it){ if (it.t === 'all') { const l = S.layers.find(x => x.k === it.e); return l && {on:!!l.on, p1:+l.p1}; }
   const row = ((S.tfx || {})[it.t] || []).find(x => x[0] === it.e); return row && {on:!!row[1], p1:+row[3]}; }
 function qPress(it, v){                                  // one quick toggle to a state (used for every member of a chain)
-  const fdq = QFADE[qid(it)];
+  const fdq = QFADE[qid(it)]; QPEND[qid(it)] = {v: !!v, until: performance.now() + ((+fdq || 0) + 1.5) * 1000};
   if (it.k === 'fxp' && it.v2 != null) { const p = v ? +it.v2 : +it.v;                 // switch: true = side B, false = side A; the effect stays on
-    if (fdq > 0.01) send({t:'layer', tgt:it.t, k:it.e, p1:p, on:true, fade:fdq, dip:1}); else { send({t:'layer', tgt:it.t, k:it.e, p1:p}); send({t:'layer', tgt:it.t, k:it.e, on:true}); }
+    if (!(qFxNow(it) || {}).on) { send({t:'layer', tgt:it.t, k:it.e, p1:p}); return; }                         // the effect is off: only remember the side, never switch it on
+    if (fdq > 0.01) send({t:'layer', tgt:it.t, k:it.e, p1:p, on:true, fade:fdq, dip:1}); else send({t:'layer', tgt:it.t, k:it.e, p1:p});
     if (it.t === 'all' || it.t === FXT_SEL) { const l = S.layers.find(x => x.k === it.e); if (l) { l.p1 = p; l.on = true; } } return; }
   if (it.k === 'fxp') { if (v) send({t:'layer', tgt:it.t, k:it.e, p1:+it.v}); send(Object.assign({t:'layer', tgt:it.t, k:it.e, on:v}, fdq != null ? {fade:fdq} : {}));                 // a saved setting: apply it (and switch on), or switch the effect off
     if (it.t === 'all' || it.t === FXT_SEL) { const l = S.layers.find(x => x.k === it.e); if (l) { if (v) l.p1 = +it.v; l.on = v; } } return; }
@@ -2903,7 +2904,7 @@ function renderQuick(){
       return `<div class="ctl qhue"><div class="top" data-qk="${i}"><span><i class="qly">${esc(ly)}</i> ${esc(nm0)}</span><i class="qhsw" data-qhsw="${i}|${it.f || 'a'}" style="background:${hx}"></i><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>
         <input type="range" class="huer" data-qhue="${i}|${it.f || 'a'}" min="0" max="359" step="1" value="${Math.round(hex2hsv(hx).h)}"></div>`; }
     if (it.k === 'fxp') { const L = S.layers.find(x => x.k === it.e) || {};
-      return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${DOT(it)}${esc(it.name || L.label || it.e)}</b>${it.v2 != null ? '<i class="qsw"><u>A</u><u>B</u></i>' : '<i class="ck">✓</i>'}${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}${QFADE[qid(it)] != null ? `<i class="qffd">${QFADE[qid(it)] ? QFADE[qid(it)] + 's' : 'CUT'}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`; }
+      return `<div class="qfxw lt${it.v2 != null ? ' qab' : ''}"${it.v2 != null ? ` data-qab="${i}"${(qFxNow(it) || {}).on ? '' : ' hidden'}` : ''}><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${DOT(it)}${esc(it.name || L.label || it.e)}</b>${it.v2 != null ? '<i class="qsw"><u>A</u><u>B</u></i>' : '<i class="ck">✓</i>'}${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}${QFADE[qid(it)] != null ? `<i class="qffd">${QFADE[qid(it)] ? QFADE[qid(it)] + 's' : 'CUT'}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`; }
     if (it.k === 'fx' && it.f === 'on') { const L = S.layers.find(x => x.k === it.e) || {}, fd = QFADE[qid(it)];
       return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${DOT(it)}${esc(L.label || it.e)}</b><i class="ck">✓</i>${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}${fd != null ? `<i class="qffd">${fd ? fd + 's' : 'CUT'}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Transition, move or remove">⋯</button></div>`; }
     if (it.k === 'tog' || it.f === 'on') return `<div class="ctl qrow qbigrow"><button class="qbig" data-qtog="${i}"><i class="qly">${esc(ly)}</i><b>${esc(nm.replace(/ · on \/ off$/, ''))}</b></button><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`;
@@ -2930,6 +2931,8 @@ function qtSend(n){
 // typing words in Quick controls: keep the box above the on-screen keyboard
 document.addEventListener('focusin', e => { if (!e.target.matches || !e.target.matches('[data-qtxt]')) return; const el = e.target;
   [250, 600].forEach(t => setTimeout(() => { if (document.activeElement === el) el.closest('.ctl').scrollIntoView({block:'start', behavior:'smooth'}); }, t)); });
+const QPEND = {};                          // a tapped button shows its new state at once, whatever transition follows
+function qShown(it){ const p = QPEND[qid(it)]; if (p && p.until > performance.now()) return p.v; if (p) delete QPEND[qid(it)]; return !!qVal(it); }
 function quickSync(){                     // follow changes made elsewhere (other phones, presets, autopilot)
   const L = qList();
   qMasterUI();
@@ -2939,7 +2942,9 @@ function quickSync(){                     // follow changes made elsewhere (othe
   $$('#qk input[data-qki]').forEach(el => { const i = +el.dataset.qki; if ((touching['qk_' + i] || 0) > performance.now()) return;
     const v = qVal(L[i]); if (v != null && +el.value !== +v) { el.value = +v; el._show && el._show(); } });
   $$('#qk [data-qa]').forEach(e => { const it = L[+e.dataset.qa]; e.classList.toggle('live', visOf(it.a)); $('[data-qb="' + e.dataset.qa + '"]').classList.toggle('live', visOf(it.b)); });
-  $$('#qk [data-qtog]').forEach(b => { const on = !!qVal(L[+b.dataset.qtog]); if (!b.classList.contains('qbig') && !b.classList.contains('qfxt')) b.textContent = on ? 'ON' : 'OFF'; b.classList.toggle('on', on); });
+  $$('#qk .qab').forEach(w => { const it = L[+w.dataset.qab]; if (!it) return; const base = L.find(x => x.k === 'fx' && x.f === 'on' && x.t === it.t && x.e === it.e);
+    w.hidden = !(base ? qShown(base) : (qFxNow(it) || {}).on); });   // A/B of an effect: only while the effect itself is on
+  $$('#qk [data-qtog]').forEach(b => { const on = qShown(L[+b.dataset.qtog]); if (!b.classList.contains('qbig') && !b.classList.contains('qfxt')) b.textContent = on ? 'ON' : 'OFF'; b.classList.toggle('on', on); });
 }
 const STRIP = {};                          // per layer: {f: [picked pictures in order], ax: 'h'|'v', gp: 0}
 function stripUI(i){
@@ -2961,7 +2966,7 @@ document.addEventListener('click', e => {
   stripUI(i); buzz();
 }, true);
 /* ---------- QUICK v2: master row (Speed · Beat · Text · Undo), text panel, grab-to-move sliders, hold = options, width handle ---------- */
-const QT = {n: 1, open: !!store.get('qtpopen', false)};
+const QT = {n: 1, open: !!store.get('qtpopen', false), x: !!store.get('qtpx', false)};
 const QFONTS = [['Inter Tight Black','Aa'],['Bebas Neue','AA'],['Anton','Aa'],['Archivo Black','Aa'],['Playfair Display Black','Aa'],['Instrument Serif Italic','Aa'],['Space Mono Bold','Aa'],['Unbounded Black','Aa'],['Press Start 2P','Aa'],['Bangers','Aa']];
 const QTP2 = (n, p) => n === 1 ? 'Text' + p : 'T' + n + p;               // Text1 = Textstr / Textfont ..., 2 = T2str ...
 function qMasterUI(){
@@ -2969,34 +2974,44 @@ function qMasterUI(){
   const sp = $('#qmspeed'); if (sp && !sp._drag && document.activeElement !== sp) { sp.value = +(p.Allspeed ?? 1); paint && paint(sp); }
   $('#qmsv').textContent = (+(p.Allspeed ?? 1)).toFixed(2) + '×';
   $('#qmbeat').classList.toggle('on', !p.Nobeat);                          // lit = the beat is ON
-  const tOn = [1, 2, 3].some(n => p[QTP2(n, 'on')]); $('#qmtext').classList.toggle('on', tOn); $('#qmtext').classList.toggle('open', QT.open && !tOn);
+  const tOn = !!p.Texton; $('#qmtext').classList.toggle('on', tOn); $('#qmtext').classList.toggle('open', QT.open && !tOn);
   $('#qtp').hidden = !QT.open; if (QT.open) qTextUI();
 }
+const QMV = [['static','■'],['left','←'],['right','→'],['up','↑'],['down','↓']];
 function qTextUI(){
-  const p = S.pars, n = QT.n;
-  $('#qtpn').innerHTML = [1, 2, 3].map(k => `<button data-qtpn="${k}" class="${k === n ? 'on' : ''}${p[QTP2(k, 'on')] ? ' live' : ''}">T${k}</button>`).join('');
-  const inp = $('#qtpin'); if (document.activeElement !== inp) inp.value = p[QTP2(n, 'str')] || '';
-  $('[data-qtpshow]').classList.toggle('dim', false);
-  const sv = (S.tlib || []), cur = p[QTP2(n, 'str')] || '', on = !!p[QTP2(n, 'on')];
-  $('#qtpw').innerHTML = sv.map(t => `<button data-qtpw="${encodeURIComponent(t)}" class="${on && t === cur ? 'on' : ''}">${esc(t.replace(/\n/g, ' / '))}</button>`).join('') || '<span class="hint2">★ Saved words appear here (save them in SOURCE → Text).</span>';
-  const f = p[QTP2(n, 'font')] || ''; $('#qtpf').innerHTML = QFONTS.map(([fn, l]) => `<button data-qtpf="${esc(fn)}" class="${fn === f ? 'on' : ''}" style="font-family:'${fn}'">${l}</button>`).join('');
-  const sz = $('#qtpsz'); if (!sz._drag) { sz.value = +(p[QTP2(n, 'size')] ?? 1); paint && paint(sz); }
-  const x = +(p[QTP2(n, 'x')] ?? 0), y = +(p[QTP2(n, 'y')] ?? 0), d = $('#qtppad i'); d.style.left = ((x + 1) / 2 * 100) + '%'; d.style.top = ((1 - (y + 1) / 2) * 100) + '%';
+  const p = S.pars, on = !!p.Texton, cur = p.Textstr || '';
+  const inp = $('#qtpin'); if (document.activeElement !== inp && !inp._dirty) inp.value = cur;
+  $('[data-qtpshow]').classList.toggle('on', on); $('[data-qtphide]').classList.toggle('dim', !on);
+  $('#qtpw').innerHTML = (S.tlib || []).slice(0, 12).map(t => `<button data-qtpw="${encodeURIComponent(t)}" class="${on && t === cur ? 'on' : ''}">${esc(t.replace(/\n/g, ' / '))}</button>`).join('');
+  const mv = p.Textanim === 'scroll' ? (p.Textadir || 'left') : p.Textanim === 'static' ? 'static' : '';
+  $('#qtpmv').innerHTML = QMV.map(([k, l]) => `<button data-qtpmv="${k}" class="${mv === k ? 'on' : ''}" aria-label="${k}">${l}</button>`).join('') + `<button class="qtpxb${QT.x ? ' on' : ''}" data-qtpx="1">Aa ${QT.x ? '▴' : '▾'}</button>`;
+  $('#qtpx').hidden = !QT.x; if (!QT.x) return;
+  const f = p.Textfont || ''; $('#qtpf').innerHTML = QFONTS.map(([fn, l]) => `<button data-qtpf="${esc(fn)}" class="${fn === f ? 'on' : ''}" style="font-family:'${fn}'">${l}</button>`).join('');
+  const sz = $('#qtpsz'); if (!sz._drag) { sz.value = +(p.Textsize ?? 1); paint && paint(sz); }
+  const x = +(p.Textx ?? 0), y = +(p.Texty ?? 0), d = $('#qtppad i'); d.style.left = ((x + 1) / 2 * 100) + '%'; d.style.top = ((1 - (y + 1) / 2) * 100) + '%';
 }
 function qSet(pn, v){ S.pars[pn] = v; send({t:'set', p:pn, v}); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-qbeat],[data-qtpo],[data-qundo],[data-qtpn],[data-qtpshow],[data-qtphide],[data-qtpw],[data-qtpf]'); if (!b || QHELD) return; const d = b.dataset;
+  const b = e.target.closest('[data-qbeat],[data-qtpo],[data-qundo],[data-qtpshow],[data-qtphide],[data-qtpw],[data-qtpf],[data-qtpmv],[data-qtpx]'); if (!b || QHELD) return; const d = b.dataset;
   if (d.qbeat) { qSet('Nobeat', !S.pars.Nobeat); qMasterUI(); buzz(); }
-  else if (d.qtpo) { QT.open = !QT.open; store.set('qtpopen', QT.open); if (QT.open) { const on = [1, 2, 3].find(n => S.pars[QTP2(n, 'on')]); if (on) QT.n = on; } qMasterUI(); buzz(); if (QT.open) setTimeout(() => $('#qtpin').focus(), 60); }
+  else if (d.qtpo) { QT.open = !QT.open; store.set('qtpopen', QT.open); qMasterUI(); buzz(); if (QT.open) setTimeout(() => $('#qtpin').focus(), 60); }
   else if (d.qundo) { send({t:'hist', do:'undo', n:1}); toast('Undid the last change'); buzz(); }
-  else if (d.qtpn) { QT.n = +d.qtpn; qTextUI(); buzz(6); }
+  else if (d.qtpx) { QT.x = !QT.x; store.set('qtpx', QT.x); qTextUI(); buzz(6); }
+  else if (d.qtpmv) { if (d.qtpmv === 'static') qSet('Textanim', 'static'); else { qSet('Textadir', d.qtpmv); qSet('Textanim', 'scroll'); } qTextUI(); buzz(6); }
   else if (d.qtpshow) { const v = capsOf(String(QT.n), $('#qtpin').value.replace(/\n+$/, '')); if (!String(v).trim()) { toast('Type the words first'); return; }
-    S.pars[QTP2(QT.n, 'str')] = v; S.pars[QTP2(QT.n, 'on')] = true; send({t:'qtext', n:QT.n, v}); recentAdd && recentAdd(v); $('#qtpin').blur(); qMasterUI(); buzz(12); }
-  else if (d.qtphide) { qSet(QTP2(QT.n, 'on'), false); qMasterUI(); buzz(); }
-  else if (d.qtpw) { const v = decodeURIComponent(d.qtpw); $('#qtpin').value = v; S.pars[QTP2(QT.n, 'str')] = v; S.pars[QTP2(QT.n, 'on')] = true; send({t:'qtext', n:QT.n, v}); qMasterUI(); buzz(12); }
+    S.pars.Textstr = v; S.pars.Texton = true; send({t:'qtext', n:1, v}); if (String(v).trim()) { send({t:'tlib', do:'add', v}); S.tlib = [v].concat((S.tlib || []).filter(x => x !== v)); }
+    $('#qtpin')._dirty = false; $('#qtpin').blur(); qMasterUI(); buzz(12); }
+  else if (d.qtphide) { qSet('Texton', false); qMasterUI(); buzz(); }
+  else if (d.qtpw) { const v = decodeURIComponent(d.qtpw); $('#qtpin').value = v; S.pars[QTP2(QT.n, 'str')] = v; S.pars[QTP2(QT.n, 'on')] = true; send({t:'qtext', n:1, v}); qMasterUI(); buzz(12); }
   else if (d.qtpf) { qSet(QTP2(QT.n, 'font'), d.qtpf); qTextUI(); buzz(6); }
   e.stopPropagation();
 }, true);
+document.addEventListener('input', e => { if (e.target && e.target.id === 'qtpin') e.target._dirty = true; });
+(() => { let t = null;                                     // hold a saved word = remove it
+  document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('[data-qtpw]'); if (!c) return; clearTimeout(t);
+    t = setTimeout(() => { const v = decodeURIComponent(c.dataset.qtpw); QHELD = performance.now(); send({t:'tlib', do:'del', v}); S.tlib = (S.tlib || []).filter(x => x !== v); qTextUI(); toast('Removed “' + v.slice(0, 30) + '”'); buzz(14); }, 600); }, true);
+  ['pointerup', 'pointercancel', 'pointermove'].forEach(k => document.addEventListener(k, e => { if (k !== 'pointermove' || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(t); }, true));
+})();
 document.addEventListener('keydown', e => { if (e.target && e.target.id === 'qtpin' && e.key === 'Enter') { e.preventDefault(); $('[data-qtpshow]').click(); } });
 (() => { const sp = $('#qmspeed'); if (!sp) return; sp.addEventListener('input', () => { S.pars.Allspeed = +sp.value; thr('Allspeed', () => send({t:'set', p:'Allspeed', v:+sp.value})); $('#qmsv').textContent = (+sp.value).toFixed(2) + '×'; paint && paint(sp); }); })();
 (() => {                                                  // text size + position pad
@@ -3036,7 +3051,7 @@ let QHELD = 0;
     x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(() => { QHELD = performance.now(); sheetQk(i); buzz(14); }, 480); }, true);
   document.addEventListener('pointermove', e => { if (t && (Math.abs(e.clientX - x0) > 8 || Math.abs(e.clientY - y0) > 8)) { clearTimeout(t); t = null; } }, true);
   document.addEventListener('pointerup', () => { clearTimeout(t); t = null; }, true);
-  document.addEventListener('click', e => { if (QHELD && performance.now() - QHELD < 700 && e.target.closest('#qk,#qmaster')) { e.stopPropagation(); e.preventDefault(); QHELD = 0; } }, true);
+  document.addEventListener('click', e => { if (QHELD && performance.now() - QHELD < 700 && e.target.closest('#qk,#qmaster,#qtp')) { e.stopPropagation(); e.preventDefault(); QHELD = 0; } }, true);
 })();
 /* the width of Quick: drag its edge (each device remembers its own) */
 (() => { const h = $('#qwh'), c = $('#cardQuick'); if (!h || !c) return; const w0 = store.get('qw', 0); if (w0) c.style.setProperty('--qw', w0 + 'px');
@@ -4094,11 +4109,11 @@ document.addEventListener('click', e => {
     else if (k === 'camera') { if (CAMF.on) camStop(); else { S.pars.Camsrc = 'off'; send({t:'set', p:'Camsrc', v:'off'}); } if (S.pars.Clipstate === 'loop') send({t:'clip', do:'live'}); }
     applyPars({}); buzz(); }
   else if (d.qmenu !== undefined) { sheetQk(+d.qmenu); buzz(); }
-  else if (d.qtog !== undefined) { const it = qList()[+d.qtog]; if (!it) return; if (QL.on) { qLinkTap(it); return; } const v = !qVal(it);
+  else if (d.qtog !== undefined) { const it = qList()[+d.qtog]; if (!it) return; if (QL.on) { qLinkTap(it); return; } const v = !qShown(it);
     qPress(it, v); qMembers(it).forEach(m => m.k === 'swap' ? doSwap(m.a, m.b) : qPress(m, v));              // the whole chain follows the button you pressed
     { const ids = [qid(it)].concat(qMembers(it).map(qid)), L2 = qList();                                   // a chain looks like one button: all of it lights and pops together
       $$('#qk [data-qtog]').forEach(b => { const x = L2[+b.dataset.qtog]; if (x && ids.includes(qid(x))) { b.classList.toggle('on', !!v); const w = b.closest('.qfxw') || b.closest('.ctl') || b; w.classList.remove('qpop'); void w.offsetWidth; w.classList.add('qpop'); } }); }
-    if (it.k !== 'fx') applyPars({}); setTimeout(quickSync, 50); buzz(); }
+    if (it.k !== 'fx') applyPars({}); quickSync(); setTimeout(quickSync, 50); buzz(); }
   else if (d.gtog !== undefined) { if (FXHOLD && performance.now() - FXHOLD < 700) return; const g = d.gtog;
     let open = (PGOPEN || []).filter(x => x !== '*' && x !== '#arch');
     if (g === '*' || g === '#arch') open = [g];                                                   // All / Archive stay on their own
