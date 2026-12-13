@@ -513,7 +513,7 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .qtp{margin:-2px 0 12px;padding:12px;border-radius:16px;background:#14131b;border:1px solid var(--lime)}
 .qtpn{display:flex;gap:6px;margin-bottom:8px}.qtpn button{min-width:44px;height:34px;border-radius:9px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:700 12px var(--mono)}.qtpn button.on{background:var(--ink);color:#000}.qtpn button.live{box-shadow:inset 0 -3px 0 var(--lime)}
 .qtprow{display:flex;gap:6px}.qtprow input{flex:1 1 auto;min-width:0}.qtps,.qtph{flex:0 0 74px;min-height:44px}.qtprow input{min-height:44px;font:600 16px var(--sans);padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0b0a10;color:var(--ink)}
-.qtps,.qtph{border-radius:12px;font:800 14px var(--sans);letter-spacing:.06em;border:1px solid var(--line)}.qtps,.qtph{background:#0b0a10;color:var(--ink);font-size:12px !important}.qtps.on{background:var(--lime);color:#000;border-color:var(--lime);box-shadow:0 0 14px #c7ff3d55}.qtph.dim{color:#5d5a68}.qtpmv{display:flex;gap:6px;margin-top:8px}.qtpmv button{flex:0 0 44px;height:40px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:700 17px var(--sans)}.qtpmv button.on{background:var(--ink);color:#000;border-color:var(--ink)}.qtpmv .qtpxb{flex:0 0 auto;margin-left:auto;padding:0 12px;font-size:13px}.qtpmv .qtpxb.on{background:#ffffff1a;color:var(--ink);border-color:#ffffff40}.qtpx[hidden]{display:none}.qtpx{margin-top:8px}
+.qtps,.qtph{border-radius:12px;font:800 14px var(--sans);letter-spacing:.06em;border:1px solid var(--line)}.qtps,.qtph{background:#0b0a10;color:var(--ink);font-size:12px !important}.qtps.on{background:var(--lime);color:#000;border-color:var(--lime);box-shadow:0 0 14px #c7ff3d55}.qtph.dim{color:#5d5a68}.qtpmv{display:flex;gap:6px;margin-top:8px}.qtpmv button{flex:0 0 44px;height:40px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:700 17px var(--sans)}.qtpmv button.on{background:var(--ink);color:#000;border-color:var(--ink)}.qtpmv .qtpxb{flex:0 0 auto;padding:0 12px;font-size:13px}.qtpmv .qtpxb.on{background:#ffffff1a;color:var(--ink);border-color:#ffffff40}.qtpx[hidden]{display:none}.qtspd{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;padding:0 10px;height:40px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;touch-action:pan-y}.qtspd span{font:700 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#8a8796}.qtspd input{flex:1;min-width:0;pointer-events:none;touch-action:pan-y}.qtspd output{font:700 12px var(--mono);color:var(--lime);min-width:34px;text-align:right}.qtpe{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.qtpe button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:700 11px var(--sans);letter-spacing:.06em}.qtpe button.on{background:var(--ink);color:#000;border-color:var(--ink)}.qtpx{margin-top:8px}
 .qtpw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qtpw:empty{display:none}.qtpw button{min-height:36px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#0b0a10;color:var(--ink);font:600 14px var(--sans)}.qtpw button.on{background:var(--ink);color:#000}
 .qtpm{margin-top:10px}.qtpm>summary{cursor:pointer;list-style:none;padding:8px 2px;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#8a8796}.qtpm>summary::-webkit-details-marker{display:none}.qtpm>summary::before{content:'▸ '}.qtpm[open]>summary::before{content:'▾ '}
 .qtpf{display:flex;flex-wrap:wrap;gap:6px}.qtpf button{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;color:var(--ink);font-size:17px}.qtpf button.on{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
@@ -872,7 +872,7 @@ header .r1 .fps{font:500 12px var(--mono)}
         <div class="qtprow"><input type="text" id="qtpin" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Words · Enter shows them"><button class="qtps" data-qtpshow="1">SHOW</button><button class="qtph" data-qtphide="1">HIDE</button></div>
         <div class="qtpw" id="qtpw"></div>
         <div class="qtpmv" id="qtpmv"></div>
-        <div class="qtpx" id="qtpx" hidden><div class="qtpf" id="qtpf"></div>
+        <div class="qtpx" id="qtpx" hidden><div class="qtpe" id="qtpe"></div><div class="qtpf" id="qtpf"></div>
           <div class="qtpgrid"><div class="sub"><span>Size</span><input type="range" id="qtpsz" min="0.3" max="2.5" step="0.01"></div><div class="qtppad" id="qtppad"><i></i></div></div></div>
       </div>
       <i class="qwh" id="qwh" title="Drag to make Quick narrower or wider"></i><div class="qlbar" id="qlbar" hidden><span id="qlhint">Tap buttons to chain them together</span><button data-qlnew="1">＋ NEW CHAIN</button><button class="pri" data-qlink="1">✓ DONE</button></div><div class="cb" id="qk"></div></div>
@@ -1276,7 +1276,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-13d';
+const BUILD = '2026-12-13e';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2984,18 +2984,21 @@ function qTextUI(){
   $('[data-qtpshow]').classList.toggle('on', on); $('[data-qtphide]').classList.toggle('dim', !on);
   $('#qtpw').innerHTML = (S.tlib || []).slice(0, 12).map(t => `<button data-qtpw="${encodeURIComponent(t)}" class="${on && t === cur ? 'on' : ''}">${esc(t.replace(/\n/g, ' / '))}</button>`).join('');
   const mv = p.Textanim === 'scroll' ? (p.Textadir || 'left') : p.Textanim === 'static' ? 'static' : '';
-  $('#qtpmv').innerHTML = QMV.map(([k, l]) => `<button data-qtpmv="${k}" class="${mv === k ? 'on' : ''}" aria-label="${k}">${l}</button>`).join('') + `<button class="qtpxb${QT.x ? ' on' : ''}" data-qtpx="1">Aa ${QT.x ? '▴' : '▾'}</button>`;
+  $('#qtpmv').innerHTML = QMV.map(([k, l]) => `<button data-qtpmv="${k}" class="${mv === k ? 'on' : ''}" aria-label="${k}">${l}</button>`).join('') + `<label class="qtspd"><span>Speed</span><input type="range" id="qtpsp" min="0" max="3" step="0.01" value="${+(p.Textspeed ?? 1)}"><output>${(+(p.Textspeed ?? 1)).toFixed(1)}×</output></label>` + `<button class="qtpxb${QT.x ? ' on' : ''}" data-qtpx="1">Aa ${QT.x ? '▴' : '▾'}</button>`;
+  { const sp = $('#qtpsp'); if (sp) paint && paint(sp); }
   $('#qtpx').hidden = !QT.x; if (!QT.x) return;
+  const md = p.Textmode || 'overlay'; $('#qtpe').innerHTML = (TOPTS.Textmode || []).map(([k, l]) => `<button data-qtpe="${k}" class="${k === md ? 'on' : ''}">${l}</button>`).join('');
   const f = p.Textfont || ''; $('#qtpf').innerHTML = QFONTS.map(([fn, l]) => `<button data-qtpf="${esc(fn)}" class="${fn === f ? 'on' : ''}" style="font-family:'${fn}'">${l}</button>`).join('');
   const sz = $('#qtpsz'); if (!sz._drag) { sz.value = +(p.Textsize ?? 1); paint && paint(sz); }
   const x = +(p.Textx ?? 0), y = +(p.Texty ?? 0), d = $('#qtppad i'); d.style.left = ((x + 1) / 2 * 100) + '%'; d.style.top = ((1 - (y + 1) / 2) * 100) + '%';
 }
 function qSet(pn, v){ S.pars[pn] = v; send({t:'set', p:pn, v}); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-qbeat],[data-qtpo],[data-qundo],[data-qtpshow],[data-qtphide],[data-qtpw],[data-qtpf],[data-qtpmv],[data-qtpx]'); if (!b || QHELD) return; const d = b.dataset;
+  const b = e.target.closest('[data-qbeat],[data-qtpo],[data-qundo],[data-qtpshow],[data-qtphide],[data-qtpw],[data-qtpf],[data-qtpmv],[data-qtpx],[data-qtpe]'); if (!b || QHELD) return; const d = b.dataset;
   if (d.qbeat) { qSet('Nobeat', !S.pars.Nobeat); qMasterUI(); buzz(); }
   else if (d.qtpo) { QT.open = !QT.open; store.set('qtpopen', QT.open); qMasterUI(); buzz(); if (QT.open) setTimeout(() => $('#qtpin').focus(), 60); }
   else if (d.qundo) { send({t:'hist', do:'undo', n:1}); toast('Undid the last change'); buzz(); }
+  else if (d.qtpe) { qSet('Textmode', d.qtpe); qTextUI(); buzz(6); }
   else if (d.qtpx) { QT.x = !QT.x; store.set('qtpx', QT.x); qTextUI(); buzz(6); }
   else if (d.qtpmv) { if (d.qtpmv === 'static') qSet('Textanim', 'static'); else { qSet('Textadir', d.qtpmv); qSet('Textanim', 'scroll'); } qTextUI(); buzz(6); }
   else if (d.qtpshow) { const v = capsOf(String(QT.n), $('#qtpin').value.replace(/\n+$/, '')); if (!String(v).trim()) { toast('Type the words first'); return; }
@@ -3006,7 +3009,8 @@ document.addEventListener('click', e => {
   else if (d.qtpf) { qSet(QTP2(QT.n, 'font'), d.qtpf); qTextUI(); buzz(6); }
   e.stopPropagation();
 }, true);
-document.addEventListener('input', e => { if (e.target && e.target.id === 'qtpin') e.target._dirty = true; });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'qtpin') e.target._dirty = true;
+  if (e.target && e.target.id === 'qtpsp') { const v = +e.target.value; S.pars.Textspeed = v; thr('Textspeed', () => send({t:'set', p:'Textspeed', v})); e.target.nextElementSibling.textContent = v.toFixed(1) + '×'; paint && paint(e.target); } });
 (() => { let t = null;                                     // hold a saved word = remove it
   document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('[data-qtpw]'); if (!c) return; clearTimeout(t);
     t = setTimeout(() => { const v = decodeURIComponent(c.dataset.qtpw); QHELD = performance.now(); send({t:'tlib', do:'del', v}); S.tlib = (S.tlib || []).filter(x => x !== v); qTextUI(); toast('Removed “' + v.slice(0, 30) + '”'); buzz(14); }, 600); }, true);
@@ -3027,20 +3031,20 @@ document.addEventListener('keydown', e => { if (e.target && e.target.id === 'qtp
 /* sliders in Quick move only when grabbed: touch the handle, or hold the track a moment. Vertical swipes always scroll. */
 (() => {
   let g = null;
-  const rangeAt = (e) => { const box = e.target.closest && e.target.closest('#qk .ctl, #qk .sub, .qms'); if (!box || !box.closest('#cardQuick')) return null;
+  const rangeAt = (e) => { const box = e.target.closest && e.target.closest('#qk .ctl, #qk .sub, .qms, .qtspd'); if (!box || !box.closest('#cardQuick')) return null;
     const rs = [...box.querySelectorAll('input[type=range]')]; return rs.find(r => { const b = r.getBoundingClientRect(); return e.clientY >= b.top - 22 && e.clientY <= b.bottom + 22; }) || null; };
   const setFrom = (r, x) => { const b = r.getBoundingClientRect(), mn = +r.min, mx = +r.max, st = +r.step || 0.01; let v = mn + Math.max(0, Math.min(1, (x - b.left) / b.width)) * (mx - mn); v = Math.round(v / st) * st;
     if (+r.value !== v) { r.value = v; r.dispatchEvent(new Event('input', {bubbles:true})); } };
   document.addEventListener('pointerdown', e => { const r = rangeAt(e); if (!r) return;
     const b = r.getBoundingClientRect(), f = (+r.value - +r.min) / ((+r.max - +r.min) || 1), tx = b.left + f * b.width, near = Math.abs(e.clientX - tx) < 30;
     g = {r, x0:e.clientX, y0:e.clientY, live:near, t:null, id:e.pointerId};
-    if (near) { r._drag = 1; r.closest('.ctl,.sub,.qms').classList.add('qgrab'); }
-    else g.t = setTimeout(() => { if (!g) return; g.live = true; r._drag = 1; r.closest('.ctl,.sub,.qms').classList.add('qgrab'); setFrom(r, g.x0); buzz(8); }, 260); }, true);
+    if (near) { r._drag = 1; r.closest('.ctl,.sub,.qms,.qtspd').classList.add('qgrab'); }
+    else g.t = setTimeout(() => { if (!g) return; g.live = true; r._drag = 1; r.closest('.ctl,.sub,.qms,.qtspd').classList.add('qgrab'); setFrom(r, g.x0); buzz(8); }, 260); }, true);
   document.addEventListener('pointermove', e => { if (!g || e.pointerId !== g.id) return;
     if (!g.live) { if (Math.abs(e.clientY - g.y0) > 8 || Math.abs(e.clientX - g.x0) > 10) { clearTimeout(g.t); g = null; } return; }
     e.preventDefault(); setFrom(g.r, e.clientX); }, {capture:true, passive:false});
   const end = () => { if (!g) return; clearTimeout(g.t); const r = g.r; r._drag = 0; r.dispatchEvent(new Event('change', {bubbles:true}));
-    const w = r.closest('.ctl,.sub,.qms'); if (w) w.classList.remove('qgrab'); g = null; };
+    const w = r.closest('.ctl,.sub,.qms,.qtspd'); if (w) w.classList.remove('qgrab'); g = null; };
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
 })();
 /* hold a Quick tile = its options (move, remove, transition time); no ⋯ buttons */
