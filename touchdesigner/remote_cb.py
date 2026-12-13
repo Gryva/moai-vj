@@ -1983,11 +1983,17 @@ def handle(msg, reply):
             setattr(C.par, p, v)
         elif t == 'layer':
             tg = msg.get('tgt') or 'all'                          # which layer the effect is for (FX tab chips)
-            if tg == 'all': E.setLayer(msg['k'], on=msg.get('on'), amt=msg.get('amt'), p1=msg.get('p1'))
-            else: E.tSetLayer(tg, msg['k'], on=msg.get('on'), amt=msg.get('amt'), p1=msg.get('p1'))
-            fd = float(C.par.Fxfade.eval()) if hasattr(C.par, 'Fxfade') else 0.0
-            if msg.get('fade') is not None: fd = max(0.0, min(600.0, float(msg['fade'])))          # a pinned tile can have its own transition
-            if msg.get('on') is not None and fd > 0.01: E.fxFadeToggle(tg, msg['k'], bool(msg.get('on')), fd)
+            if msg.get('dip') and msg.get('fade') and msg.get('p1') is not None:      # A <-> B with a transition: fade out, switch, fade back in
+                fdd = max(0.05, min(600.0, float(msg['fade']))) / 2.0; E.fxFadeToggle(tg, msg['k'], False, fdd)
+                run("m = op('/project1/remote_cb').module; E = op('/project1/fx_engine').module; tg, k, p1, fd = args\n"
+                    "(E.setLayer(k, on=True, p1=p1) if tg == 'all' else E.tSetLayer(tg, k, on=True, p1=p1)); E.fxFadeToggle(tg, k, True, fd)",
+                    tg, msg['k'], float(msg['p1']), fdd, delayMilliSeconds=int(fdd * 1000))
+            else:
+                if tg == 'all': E.setLayer(msg['k'], on=msg.get('on'), amt=msg.get('amt'), p1=msg.get('p1'))
+                else: E.tSetLayer(tg, msg['k'], on=msg.get('on'), amt=msg.get('amt'), p1=msg.get('p1'))
+                fd = float(C.par.Fxfade.eval()) if hasattr(C.par, 'Fxfade') else 0.0
+                if msg.get('fade') is not None: fd = max(0.0, min(600.0, float(msg['fade'])))          # a pinned tile can have its own transition
+                if msg.get('on') is not None and fd > 0.01: E.fxFadeToggle(tg, msg['k'], bool(msg.get('on')), fd)
         elif t == 'fxcopy':                                        # hold a layer in FX = copy, hold another = paste
             if E.fxCopy(str(msg.get('from', '')), str(msg.get('to', ''))):
                 _all({'t': 'lcols', 'v': dict(E.LCOL)}); _publish(state(), active_only=True)
@@ -2047,7 +2053,7 @@ def handle(msg, reply):
                 c = E.tColSet(tg, k, cv)
                 if c: _all({'t': 'tcols', 'tgt': tg, 'v': {k: c}})
         elif t == 'swap':                                          # linked layers: one goes off, the other comes on
-            E.layerSwap(str(msg.get('a', '')), str(msg.get('b', '')))
+            E.layerSwap(str(msg.get('a', '')), str(msg.get('b', '')), None if msg.get('fade') is None else max(0.0, min(30.0, float(msg['fade']))))
         elif t == 'prep': prepHandle(msg, reply)
         elif t == 'vseek':                                       # jump a video layer to a time (cue timeline scrub)
             i = int(msg.get('slot', 0)); m = op('/project1/mf%d' % i)

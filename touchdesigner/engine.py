@@ -2323,12 +2323,16 @@ def visPar(k):
     if k[:1] == 'm' and k[1:].isdigit() and 1 <= int(k[1:]) <= 6: return 'M%svis' % k[1:]
     return {'model': 'Statue', 'text': 'Texton', 'text2': 'T2on', 'text3': 'T3on'}.get(k)
 
-def layerSwap(a, b):
+SWAPF = {}
+def layerSwap(a, b, fade=None):
     C = op('/project1/CONTROLS'); pa, pb = visPar(a), visPar(b)
     if not pa or not pb or pa == pb: return False
     on = bool(C.par[pa].eval())
     import time as _t
     SWAPT[a] = SWAPT[b] = _t.perf_counter()                       # this switch uses the chosen fade (0 = instant cut)
+    for k_ in (a, b):
+        if fade is None: SWAPF.pop(k_, None)
+        else: SWAPF[k_] = fade                                  # a pinned swap button's own transition
     C.par[pa] = not on; C.par[pb] = on                            # a was showing -> b shows instead, and back
     return True
 
@@ -2338,7 +2342,7 @@ def swapTc(C, k, tc):
     import time as _t
     t = SWAPT.get(k)
     if t is None: return tc
-    f = float(C.par.Swapfade.eval()) if hasattr(C.par, 'Swapfade') else 0.0
+    f = SWAPF.get(k, float(C.par.Swapfade.eval()) if hasattr(C.par, 'Swapfade') else 0.0)
     if _t.perf_counter() - t > f + 0.3: SWAPT.pop(k, None); return tc
     return f / 4.0 if f > 0.001 else 0.0
 
