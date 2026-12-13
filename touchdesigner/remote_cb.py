@@ -2261,6 +2261,12 @@ def handle(msg, reply):
             n = int(msg.get('n', 1)); v = str(msg.get('v', ''))[:120]
             if n in (1, 2, 3):
                 C.par[E.tpn(n, 'Textstr')] = v; C.par[E.tpn(n, 'Texton')] = True
+                try:                                          # words from Quick must be seen: a flat text layer hidden behind a picture comes to the front
+                    k_ = E.textKey(n); od = E.layerOrder(C)
+                    if C.par[E.tpn(n, 'Textspace')].eval() != '3d' and E.textInStack(C, n) and k_ in od:
+                        od.remove(k_); od.insert(0, k_); C.par.Layerorder = ','.join(od)
+                        reply({'t': 'toast', 'v': 'Text %d moved to the front so you can see it' % n})
+                except Exception as e_: print('qtext front', e_)
                 if E.S.get('bank'): E.bankSetText(E.S['bank'], n, v)
         elif t == 'hello':
             reply({'t': 'auth', 'ok': True, 'locked': bool(authToken()), 'to': cid})

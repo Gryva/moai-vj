@@ -506,7 +506,7 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .qms{flex:1 1 230px;position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding:6px 10px 2px;border-radius:12px;background:#0b0a10}
 .qmsl{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}#qmsv{justify-self:start;font:700 14px var(--mono);color:var(--lime)}
 .qms input{grid-column:1/-1;height:34px}
-.qmb{flex:1 0 74px;position:relative;min-height:60px;border-radius:12px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:800 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.qmb{flex:0 0 72px;position:relative;min-height:60px;border-radius:12px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:800 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .qmb i{width:10px;height:10px;border-radius:50%;background:#3a3846}
 .qmb.on{background:var(--lime);color:#0b0a0f;border-color:var(--lime);box-shadow:0 0 18px #c7ff3d55}.qmb.on i{background:#0b0a0f}
 .qmb.open{border-color:var(--lime);color:var(--lime)}.qmu{flex:0 0 56px;font-size:22px;color:var(--ink)}
@@ -518,23 +518,49 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .qtpm{margin-top:10px}.qtpm>summary{cursor:pointer;list-style:none;padding:8px 2px;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#8a8796}.qtpm>summary::-webkit-details-marker{display:none}.qtpm>summary::before{content:'▸ '}.qtpm[open]>summary::before{content:'▾ '}
 .qtpf{display:flex;flex-wrap:wrap;gap:6px}.qtpf button{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0a10;color:var(--ink);font-size:17px}.qtpf button.on{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
 .qtpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:center;margin-top:8px}.qtppad{position:relative;height:72px;border-radius:10px;background:#0b0a10;border:1px solid var(--line);touch-action:none}.qtppad i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--lime)}
-#qk{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(240px,320px));gap:10px;justify-content:start;align-items:stretch}
-#qk>*{margin:0 !important}
-#qk>.ctl,#qk>.qfxw{border:1px solid var(--line) !important;background:#ffffff06 !important;border-radius:14px !important;padding:10px 12px !important;min-height:64px}
-#qk>.qvids,#qk>.qcol,#qk>.qmov{grid-column:1/-1}
 #qk .top{display:flex;align-items:baseline;gap:8px}#qk .top>span{flex:0 1 auto;font:700 15px var(--sans);color:var(--ink)}#qk .top output{flex:1;text-align:left;font:700 14px var(--mono);color:var(--lime)}
 #qk .top small{font:600 12px var(--sans);color:#8a8796;margin-left:4px}
 #qk .qly{display:none}#qk .qdot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;margin-right:6px;border-radius:10px;background:#ffffff1a;color:var(--ink);font:700 11px var(--mono);font-style:normal;vertical-align:2px}
 #qk .qmenu{display:none !important}
-#cardQuick{overflow:visible !important}#cardQuick button,#cardQuick .qtpad{touch-action:manipulation}#qk>.qfxw{width:auto !important;height:auto !important;padding:0 !important;overflow:hidden}#qk .qfxw .qfxt>*{position:static !important}#qk .qfxw .qfxt .qfly{display:none !important}#qk .qfxw .qfxt::before,#qk .qfxw .qfxt::after{display:none !important}#qk .qfxw .qfxt{aspect-ratio:auto !important;width:100%;height:auto;min-height:64px;border:0;border-radius:0;display:flex;align-items:center;gap:12px;padding:0 12px 0 0;background:transparent;text-align:left}
-#qk .qfxw .qfxt img{width:64px;height:64px;object-fit:cover;filter:grayscale(1) brightness(.45);transition:filter .15s}#qk .qfxw .qfxt b{position:static;font:700 15px var(--sans);color:#8a8796}
-#qk .qfxw .qfxt .ck{display:none}#qk .qfxw:has(.qfxt.on){border-color:var(--c,var(--lime)) !important;background:color-mix(in srgb,var(--c,var(--lime)) 22%,transparent) !important;box-shadow:0 0 16px color-mix(in srgb,var(--c,var(--lime)) 35%,transparent)}
-#qk .qfxw .qfxt.on img{filter:none}#qk .qfxw .qfxt.on b{color:var(--ink)}
-#qk .qbigrow .qbig{min-height:56px;border-radius:12px;background:#0b0a10;color:#8a8796;border:1px solid var(--line)}#qk .qbigrow .qbig.on{background:var(--lime);color:#000;border-color:var(--lime)}
-#qk .qbigrow{display:block}#qk .qbig .qly{display:none}
 #qk input[type=range],.qms input[type=range]{pointer-events:none;touch-action:pan-y}#qk .ctl,#qk .sub,.qms{touch-action:pan-y}
 .qgrab{outline:2px solid var(--lime);outline-offset:2px;border-radius:12px}
-#qk .qfly{display:none}#qk .qffd{position:absolute;right:8px;top:6px;font:700 11px var(--mono);color:#8a8796}
+/* QUICK v3 - pads (Launchpad / Resolume clip grid): square, picture = the effect, LED = on/off, rails = chains */
+.liveside{overflow-x:hidden !important;scrollbar-width:none}.liveside::-webkit-scrollbar{display:none}
+#cardQuick{overflow:visible !important;max-width:100%;box-sizing:border-box}#cardQuick button,#cardQuick .qtpad{touch-action:manipulation}
+#qk{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(var(--qp,96px),1fr));gap:12px 10px;align-content:start;padding-bottom:6px}
+#qk>*{margin:0 !important;min-width:0}
+#qk>.ctl{grid-column:span 2;border:1px solid var(--line) !important;background:#ffffff06 !important;border-radius:14px !important;padding:10px 12px !important}
+#qk>.qvids,#qk>.qcol,#qk>.qmov{grid-column:1/-1}
+#qk>.qfxw,#qk>.qbigrow{position:relative;aspect-ratio:1;width:auto !important;height:auto !important;padding:0 !important;border:0 !important;background:none !important;border-radius:16px !important;overflow:visible;grid-column:auto}
+#qk .qfxw .qfxt,#qk .qbigrow .qbig{position:absolute;inset:0;width:100% !important;height:100% !important;min-height:0 !important;aspect-ratio:auto !important;margin:0;padding:0;border:1px solid #ffffff14;border-radius:16px;overflow:hidden;background:#0d0c12;display:block;text-align:left;transition:box-shadow .12s,border-color .12s}
+#qk .qfxw .qfxt>*{position:absolute}
+#qk .qfxw .qfxt img{inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.3) contrast(1.1);transition:filter .12s}
+#qk .qfxw .qfxt::before,#qk .qbigrow .qbig::before{content:'';display:block !important;position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000d);z-index:1;pointer-events:none}
+#qk .qfxw .qfxt b,#qk .qbigrow .qbig b{left:10px;right:8px;bottom:9px;z-index:2;font:800 14px/1.1 var(--sans);color:#8f8c9b;letter-spacing:.01em;white-space:normal;overflow:hidden;display:-webkit-box;color:#b3b0bf;-webkit-line-clamp:2;-webkit-box-orient:vertical;position:absolute}
+#qk .qfxw .qfxt::after,#qk .qbigrow .qbig::after{content:'';display:block !important;position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;border:2px solid #ffffff40;z-index:2}
+#qk .qfxw .qfxt.on,#qk .qbigrow .qbig.on{border-color:var(--c,var(--lime));box-shadow:inset 0 0 0 2px var(--c,var(--lime)),0 0 20px color-mix(in srgb,var(--c,var(--lime)) 45%,transparent)}
+#qk .qfxw .qfxt.on img{filter:none}#qk .qfxt.on b,#qk .qbig.on b{color:#fff}
+#qk .qfxw .qfxt.on::after,#qk .qbigrow .qbig.on::after{border-color:var(--c,var(--lime));background:var(--c,var(--lime));box-shadow:0 0 10px var(--c,var(--lime))}
+#qk .qbigrow .qbig{background:radial-gradient(circle at 30% 25%,#26222f,#0d0c12)}#qk .qbigrow .qbig.on{--c:var(--lime);background:radial-gradient(circle at 30% 25%,#3c4a10,#141a06)}
+#qk .qfxt .ck,#qk .qfly,#qk .qbig .qly{display:none !important}
+#qk .qfxw .qfxt b,#qk .qbigrow .qbig b{top:auto !important;transform:none !important;text-align:left !important;font:800 14px/1.12 var(--sans) !important;text-shadow:0 1px 5px #000 !important}
+#qk .qfxt.on b{color:#fff !important;text-shadow:0 1px 5px #000 !important}
+#qk .qfxw .qfxt::after,#qk .qbigrow .qbig::after{left:auto !important;bottom:auto !important;opacity:1 !important}
+#qk .qfxw .qfxt img{opacity:1 !important;filter:grayscale(1) brightness(.42) contrast(1.05)}#qk .qfxw .qfxt.on img{filter:none}
+#qk .qfxw .qfxt::before{background:linear-gradient(180deg,#0000 30%,#000c) !important}#qk .qfxw .qfxt:not(.on)::after,#qk .qbigrow .qbig:not(.on)::after{background:transparent !important;box-shadow:none !important}
+#qk .qfxt:has(.qsw) b{font-size:12.5px !important;-webkit-line-clamp:2}
+#qk .qffd{top:8px;left:8px;z-index:2;padding:2px 6px;border-radius:7px;background:#000b;color:#cfcbd8;font:700 10px var(--mono);font-style:normal;letter-spacing:.02em}
+#qk .qffd::before{content:'◷ ';opacity:.7}
+#qk .qfxt .qsw{left:8px;right:8px;bottom:8px;height:26px;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#qk .qfxt:has(.qsw) b{bottom:40px}
+#qk .qfxt .qsw u{display:grid;place-items:center;border-radius:8px;background:#000a;color:#77738a;font:800 12px var(--sans);text-decoration:none}
+#qk .qfxt:not(.on) .qsw u:first-child,#qk .qfxt.on .qsw u:last-child{background:var(--c,var(--lime));color:#000}
+#qk .qfxt:has(.qsw)::after{display:none !important}#qk .qfxt:has(.qsw).on{box-shadow:inset 0 0 0 2px var(--c,var(--lime))}#qk .qfxt:has(.qsw){border-color:color-mix(in srgb,var(--c,var(--lime)) 50%,transparent)}#qk .qfxt:has(.qsw) img{filter:brightness(.55)}
+#qk .qchained::after{content:'';position:absolute;left:4px;right:4px;bottom:-8px;height:4px;border-radius:2px;background:var(--chc);box-shadow:0 0 8px var(--chc);pointer-events:none}
+#qk .qchained.qchnext::after{right:-14px;border-radius:2px 0 0 2px}#qk .qchained.qchprev::after{left:-6px;border-radius:0 2px 2px 0}#qk .qchained.qchnext.qchprev::after{border-radius:0}
+#qk .qfxw.qchained .qfxt,#qk .qbigrow.qchained .qbig{border-color:color-mix(in srgb,var(--chc) 55%,transparent)}
+#qk .qfxw .qchb,#qk .qbigrow .qchb{position:absolute;left:8px;bottom:-17px;z-index:3;font:800 9px var(--mono);font-style:normal;color:var(--chc);display:none}
+#qk .ctl.qchained::after{left:-7px;right:auto;top:10px;bottom:10px;width:4px;height:auto}
 .mixbox[hidden]{display:none}.warn3d{color:var(--hot);margin:2px 0 8px}.mixrow,.mixpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.mixpick[hidden]{display:none}
 .mixc{position:relative;width:56px;height:56px;border-radius:var(--r1);border:1px solid var(--line);background:#0006;display:grid;place-items:center;overflow:hidden;padding:0;color:var(--ink)}
 .mixc img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.mixc em{position:absolute;left:3px;top:2px;font:800 10px var(--sans);font-style:normal;text-shadow:0 0 3px #000}
@@ -759,7 +785,7 @@ body.arranging #pads .pad.full{outline:2px dashed #ffd23e88;outline-offset:-2px;
 .tin{resize:vertical;min-height:64px;line-height:1.35;white-space:pre-wrap}.tcrawl{margin-top:8px}.tcrawl .btn{flex:1}
 .qlinkb{margin-left:auto;height:var(--h1);padding:0 12px;border-radius:var(--r1);border:1px solid var(--line);background:var(--raise);color:var(--ink);font:700 11px var(--sans);letter-spacing:.08em}.qlinkb.on{background:#ffd23e;color:#0b0a0f;border-color:#ffd23e}
 .qlbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#ffd23e14}.qlbar span{flex:1 1 200px;font:600 12px var(--sans);opacity:.85}.qlbar button{height:var(--h1);padding:0 12px;border-radius:var(--r1);border:1px solid var(--line);background:var(--raise);color:var(--ink);font:700 11px var(--sans)}.qlbar button.pri{background:#ffd23e;color:#0b0a0f;border-color:#ffd23e}
-.qlbar[hidden]{display:none}#qk .qchained{position:relative}#qk .qfxw.lt.qchained{margin-bottom:22px}
+.qlbar[hidden]{display:none}#qk .qchained{position:relative}
 #qk .qchained::after{content:'';position:absolute;left:2px;right:2px;bottom:-11px;height:5px;border-radius:3px;background:var(--chc);box-shadow:0 0 8px var(--chc);pointer-events:none}
 #qk .qchained.qchnext::after{right:-12px;border-top-right-radius:0;border-bottom-right-radius:0}#qk .qchained.qchprev::after{left:-2px;border-top-left-radius:0;border-bottom-left-radius:0}
 #qk .ctl.qchained::after{left:-8px;right:auto;top:8px;bottom:8px;width:5px;height:auto}#qk .ctl.qchained{padding-left:8px}
@@ -1250,7 +1276,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-13b';
+const BUILD = '2026-12-13c';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2877,9 +2903,9 @@ function renderQuick(){
       return `<div class="ctl qhue"><div class="top" data-qk="${i}"><span><i class="qly">${esc(ly)}</i> ${esc(nm0)}</span><i class="qhsw" data-qhsw="${i}|${it.f || 'a'}" style="background:${hx}"></i><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>
         <input type="range" class="huer" data-qhue="${i}|${it.f || 'a'}" min="0" max="359" step="1" value="${Math.round(hex2hsv(hx).h)}"></div>`; }
     if (it.k === 'fxp') { const L = S.layers.find(x => x.k === it.e) || {};
-      return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${DOT(it)}${esc(it.name || L.label || it.e)}</b>${it.v2 != null ? '<i class="qsw"><u>A</u><u>B</u></i>' : '<i class="ck">✓</i>'}${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`; }
+      return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${DOT(it)}${esc(it.name || L.label || it.e)}</b>${it.v2 != null ? '<i class="qsw"><u>A</u><u>B</u></i>' : '<i class="ck">✓</i>'}${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}${QFADE[qid(it)] != null ? `<i class="qffd">${QFADE[qid(it)] ? QFADE[qid(it)] + 's' : 'CUT'}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`; }
     if (it.k === 'fx' && it.f === 'on') { const L = S.layers.find(x => x.k === it.e) || {}, fd = QFADE[qid(it)];
-      return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${DOT(it)}${esc(L.label || it.e)}</b><i class="ck">✓</i>${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}${fd != null ? `<i class="qffd">${fd ? fd + ' s' : 'CUT'}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Transition, move or remove">⋯</button></div>`; }
+      return `<div class="qfxw lt"><button class="qfxt" data-qtog="${i}" style="--c:${GC[L.g] || 'var(--lime)'}"><img src="thumbs/fx/${it.e}.jpg?${FXV}" alt="" onerror="this.remove()"><b>${DOT(it)}${esc(L.label || it.e)}</b><i class="ck">✓</i>${it.t !== 'all' ? `<i class="qfly">${esc(ly)}</i>` : ''}${fd != null ? `<i class="qffd">${fd ? fd + 's' : 'CUT'}</i>` : ''}</button><button class="qmenu qfxm" data-qmenu="${i}" aria-label="Transition, move or remove">⋯</button></div>`; }
     if (it.k === 'tog' || it.f === 'on') return `<div class="ctl qrow qbigrow"><button class="qbig" data-qtog="${i}"><i class="qly">${esc(ly)}</i><b>${esc(nm.replace(/ · on \/ off$/, ''))}</b></button><button class="qmenu" data-qmenu="${i}" aria-label="Move or remove">⋯</button></div>`;
     if (it.k === 'fx') { const l = S.layers.find(x => x.k === it.e) || {};
       const [mn, mx, st] = it.f === 'amt' ? [0, 1, 0.01] : it.f === 'pk:z' ? [0, 999, 1] : /^pk:/.test(it.f) ? [0, 99, 1] : [l.p1min, l.p1max, l.p1step];
