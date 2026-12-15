@@ -22,28 +22,31 @@ vec3 rgb2hsv(vec3 c){ vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0); vec4 p = mix(
 float ASP(){ vec2 r = RES(); return r.x / r.y; }
 #define OUT(c) fragColor = TDOutputSwizzle(outc(vUV.st, (c)))
 
-// ZOOM BOXES: a few boxes drift slowly; inside, the picture zoomed in and dithered. uP.x = zoom (0..1)
+vec3 compl(vec3 c){ vec3 h = rgb2hsv(c); return hsv(fract(h.x + 0.5), max(h.y, 0.55), max(h.z, 0.25)); }   // the opposite colour, never grey
 float bayer4(vec2 p){ ivec2 q = ivec2(mod(p, 4.0)); int m[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[q.y * 4 + q.x]) + 0.5) / 16.0; }
+// ZOOM BOXES: boxes drift around; inside, the picture zoomed in, in its complementary colours, dithered. uP.x = how many (1..9)
 void main(){
-  vec2 uv = vUV.st; vec3 base = tex(uv); vec2 R = RES(); float as = R.x / R.y; vec2 px = 1.0 / R; float t = uTime;
-  float Z = mix(1.6, 4.0, clamp(uP.x, 0.0, 1.0));
+  vec2 uv = vUV.st; vec3 base = tex(uv); vec2 R = RES(); float as = R.x / R.y; vec2 px = 1.0 / R; float t = uTime; vec4 au = uAudio;
+  int N = 1 + int(clamp(uP.x, 0.0, 1.0) * 8.0 + 0.5);
   vec3 c = base; float ink = 0.0;
-  for (int i = 0; i < 3; i++){
-    float fi = float(i);
-    vec2 ctr = vec2(0.2 + 0.3 * fi + 0.12 * sin(t * 0.07 * (1.0 + fi * 0.41) + fi * 2.1), 0.5 + (fi == 1.0 ? -0.18 : 0.16) + 0.14 * sin(t * 0.053 * (1.0 + fi * 0.33) + fi * 4.3));   // three lanes, so they never pile up
-    vec2 hs = vec2(0.11 + 0.03 * sin(t * 0.13 + fi), 0.1 + 0.03 * cos(t * 0.11 + fi * 2.0)) * vec2(1.0 / as, 1.0) * 1.25;
+  for (int i = 0; i < 9; i++){
+    if (i >= N) break;
+    float fi = float(i), h = hash(vec2(fi, 3.7)), h2 = hash(vec2(fi, 9.1));
+    vec2 ctr = vec2(0.5 + 0.38 * sin(t * (0.09 + 0.08 * h) + fi * 2.1), 0.5 + 0.34 * sin(t * (0.07 + 0.07 * h2) + fi * 4.3 + 1.0));
+    vec2 hs = vec2(0.06 + 0.07 * h + 0.02 * sin(t * 0.3 + fi), 0.06 + 0.06 * h2 + 0.02 * cos(t * 0.27 + fi * 2.0)) * vec2(1.0 / as, 1.0) * 1.3;
+    hs *= 1.0 + au.w * 0.08;
     vec2 d = abs(uv - ctr) - hs;
-    float inside = step(max(d.x, d.y), 0.0);
     float edge = 1.0 - smoothstep(0.0, px.y * 1.6, abs(max(d.x, d.y)));
-    if (inside > 0.5){
-      vec2 q = ctr + (uv - ctr) / Z; vec3 z = texK(q);
+    if (max(d.x, d.y) < 0.0){
+      float Z = 2.0 + 1.5 * h2;
+      vec3 z = compl(texK(ctr + (uv - ctr) / Z));
       float th = bayer4(gl_FragCoord.xy / 3.0);
-      vec3 dz = floor(z * 3.0 + th) / 3.0;                              // colour ordered dither, 4 levels a channel: a retro screen
-      c = dz * 1.1;
+      c = floor(z * 3.0 + th) / 3.0 * 1.1;                             // colour ordered dither, 4 levels a channel
+      ink = 0.0;                                                       // a box above hides the frames below it
     }
     ink = max(ink, edge);
-    vec2 tg = uv - (ctr + vec2(-hs.x, hs.y));                         // a small tag above the box
-    if (tg.x > 0.0 && tg.x < hs.x * 0.8 && tg.y > px.y * 4.0 && tg.y < px.y * 14.0) ink = max(ink, step(0.45, fract(tg.x / px.x / 9.0 + fi * 0.3)));
+    vec2 tg = uv - (ctr + vec2(-hs.x, hs.y));
+    if (tg.x > 0.0 && tg.x < hs.x * 0.8 && tg.y > px.y * 4.0 && tg.y < px.y * 13.0) ink = max(ink, step(0.45, fract(tg.x / px.x / 9.0 + fi * 0.3)));
   }
   c = mix(c, vec3(1.0), ink);
   OUT(c);

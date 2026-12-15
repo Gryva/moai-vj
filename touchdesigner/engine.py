@@ -1327,16 +1327,21 @@ def _scrollTick(p, who, T, env):
     if p.vec6name.eval() != 'uO': p.vec6name = 'uO'
     p.vec6valuex, p.vec6valuey = d[0], d[1]
 
+OVKEYS = {'frames', 'strips', 'split', 'lens', 'zoombox', 'blobs', 'mosh', 'scan', 'echo', 'contour', 'sparks', 'hud'}
+OVCLK = {'t': None, 'c': 0.0}                                    # the overlays' own clock: runs at the overall Speed (Quick slider)
+
 def pushUniforms(T):
     """Audio + time straight into the active layers only (no per-layer Python expressions)."""
     mediaAnim(T)
+    dt = 0.0 if OVCLK['t'] is None else max(0.0, min(0.25, T - OVCLK['t'])); OVCLK['t'] = T
+    OVCLK['c'] = (OVCLK['c'] + dt * gspeed()) % TWRAP
     o = op('/project1/AUDIO/OUT')
     au = (o['low'].eval(), o['mid'].eval(), o['high'].eval(), o['kick'].eval())
     env = beatEnv(); la = S.get('liveamt', {})
     for k in S['live']:
         p = op('/project1/fx_' + k).par
         if 'all:' + k in BEATFX: p.vec2valuex = la.get(k, 1.0) * env
-        p.vec0valuex = T % TWRAP                               # shaders get a wrapped clock
+        p.vec0valuex = OVCLK['c'] if k in OVKEYS else T % TWRAP   # shaders get a wrapped clock; overlays move with the Speed slider
         p.vec1valuex, p.vec1valuey, p.vec1valuez, p.vec1valuew = au
         if k == 'beat': p.vec3valuew = T - A['lastkick']                  # time since the last beat
         if k == 'scroll': _scrollTick(p, 'all', T, env)
