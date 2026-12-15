@@ -68,6 +68,18 @@ body.pf #qk>.qbigrow{flex:0 1 220px}body.pf #qk input[type=range]{height:30px}bo
 body.pf #v-live .liveside>.aprow{display:flex!important;gap:10px;align-items:stretch;grid-area:misc!important}body.pf #v-live .liveside>#slTog{grid-area:misc!important}
 body.pf #v-live .liveside #apBtn,body.pf #v-live .liveside>#slTog{height:auto!important;min-height:50px!important;grid-column:auto;margin:0!important}body.pf #v-live .liveside #apBtn{width:100%!important}
 @media (max-width:640px){ body.pf #v-live.on{grid-template-columns:56px minmax(0,1fr) 56px} body.pf .pfnav{min-height:90px} }
+
+/* OVERLAYS strip (drawn on top of the whole picture) */
+.ovs{margin-top:12px;border:1px solid var(--line);border-radius:18px;background:#ffffff05;padding:10px 12px 12px}
+.ovh{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px}.ovh b{font:800 12px var(--sans);letter-spacing:.14em;text-transform:uppercase}.ovh span{font:600 11px var(--sans);color:#6f6c7b}
+.ovp{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.ovp button{position:relative;aspect-ratio:1;border-radius:16px;border:1px solid #ffffff14;background:radial-gradient(circle at 30% 25%,#1d1b24,#0b0a10);color:#6f6c7b;padding:0;overflow:hidden;touch-action:manipulation;transition:box-shadow .12s,border-color .12s}
+.ovp svg{position:absolute;left:50%;top:42%;width:46%;height:46%;transform:translate(-50%,-50%);stroke:currentColor;fill:none;stroke-width:1.6;opacity:.55}
+.ovp b{position:absolute;left:10px;right:8px;bottom:9px;text-align:left;font:800 13px/1.1 var(--sans)}
+.ovp button::after{content:'';position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;border:2px solid #ffffff40}
+.ovp button.on{color:#fff;border-color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime),0 0 20px #c7ff3d44;background:radial-gradient(circle at 30% 25%,#2b3410,#0f1306)}
+.ovp button.on svg{opacity:1;stroke:var(--lime)}.ovp button.on::after{background:var(--lime);border-color:var(--lime);box-shadow:0 0 10px var(--lime)}
+.ovset{display:grid;gap:14px;margin:4px 0 12px}.ovset label{display:grid;gap:6px;font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#8a8796}.ovset output{color:var(--lime);font-family:var(--mono)}
 </style>
 <style>
 :root{--bg:#09080d;--panel:#13111a;--panel2:#1b1824;--raise:#16131c;--sunk:#0e0c13;--line2:#3a3446;--red:#ff3b3b;--redt:#ff6b6b;--amber:#ffb02e;--r1:6px;--r2:10px;--r3:16px;--h1:32px;--h2:40px;--h3:48px;--line:#2a2635;--ink:#f3efe7;--mute:#8b8597;--hot:#ff4d2e;--cyan:#3ef0ff;--vio:#b06bff;--lime:#c6ff3d;
@@ -863,6 +875,7 @@ header .r1 .fps{font:500 12px var(--mono)}
       <h4>Autopilot: change every</h4><div class="seg sm aptimes" id="apTimes"><button data-apt="10">10s</button><button data-apt="20">20s</button><button data-apt="30">30s</button><button data-apt="60">1m</button><button data-apt="120">2m</button><button data-apt="300">5m</button></div>
     </div>
     <button class="sltog" id="slTog" aria-pressed="true"><b>☰ SET LIST</b><span id="slState">ON</span></button>
+    <div class="ovs" id="ovs" hidden><div class="ovh"><b>Overlays</b><span>tap = on / off · hold = settings</span></div><div class="ovp" id="ovp"></div></div>
     <div class="card open" id="cardQuick" style="margin-top:12px"><div class="ch"><b>Quick controls</b><em id="qkn"></em><button class="qlinkb" id="qlinkB" data-qlink="1">⛓ CHAIN</button></div>
       <div class="qmaster" id="qmaster">
         <div class="qms"><span class="qmsl">Speed</span><output id="qmsv"></output><input type="range" id="qmspeed" min="0" max="3" step="0.01"></div>
@@ -897,6 +910,7 @@ header .r1 .fps{font:500 12px var(--mono)}
     <div class="fxfrow"><span>Effect on / off fade</span><span class="tin"><input type="number" min="0" max="600" step="0.1" inputmode="decimal" id="fxfadein"><i>s</i></span><span class="hint2">0 = instant</span></div>
     </div><div class="colB">
     <div class="cuepickbar"><span>Pick the effect for your cue</span><button data-cuepickx="1">CANCEL</button></div>
+    <h2 id="h-overlay">Overlays <small>· whole picture</small></h2><div class="lt" id="lt-overlay"></div>
     <h2>Move</h2><div class="lt" id="lt-move"></div>
     <h2>Warp</h2><div class="lt" id="lt-warp"></div>
     <h2>Colour</h2><div class="lt" id="lt-colour"></div>
@@ -1261,8 +1275,8 @@ const KEYSW = ['#00ff00','#0047ff','#000000','#ffffff','#ff0000','#ff00ff','#fff
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true); })();
 const store = { get(k, d){ try { const v = localStorage.getItem('mvj_' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem('mvj_' + k, JSON.stringify(v)); } catch(e){} } };
-const GC = {warp:'#3ef0ff', style:'#b06bff', post:'#ff4d2e', glitter:'#ff5fd2', move:'#4dff9a', colour:'#ffc740', art:'#b06bff', light:'#ffe9a8', retro:'#ff4d2e'};
-const FXGRP = {move:['zoom','breathe','rotate','scroll','dvd','speed','shake','pulse','beat','spotpulse','clones','tile','mirror','kaleido'],     // FX tab groups (what the effect does to the picture)
+const GC = {overlay:'#c7ff3d', warp:'#3ef0ff', style:'#b06bff', post:'#ff4d2e', glitter:'#ff5fd2', move:'#4dff9a', colour:'#ffc740', art:'#b06bff', light:'#ffe9a8', retro:'#ff4d2e'};
+const FXGRP = {overlay:['blobs','echo','contour','hud'], move:['zoom','breathe','rotate','scroll','dvd','speed','shake','pulse','beat','spotpulse','clones','tile','mirror','kaleido'],     // FX tab groups (what the effect does to the picture)
   warp:['melt','liquid','swirl','ripple','bulge','wave','polar','shards','tunnel','pixelate','mask'],
   colour:['hue','palette','duotone','thermal','nightvis','matte','posterize','toon','punch','filmfade'],
   art:['halftone','ascii','sketch','emboss','oil','scrapbook','dither','neon','hologram','lines'],
@@ -1276,7 +1290,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-13e';
+const BUILD = '2026-12-15a';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2132,7 +2146,7 @@ const EL = {};
 var ACC = {};
 function build(){
 
-  ['move','warp','colour','art','light','retro','glitter','style','post'].forEach(g => { const el = $('#lt-' + g); if (!el) return; const L = S.layers.filter(l => l.g === g).sort((a, b) => NEWFX.has(b.k) - NEWFX.has(a.k));
+  ['overlay','move','warp','colour','art','light','retro','glitter','style','post'].forEach(g => { const el = $('#lt-' + g); if (!el) return; const L = S.layers.filter(l => l.g === g).sort((a, b) => NEWFX.has(b.k) - NEWFX.has(a.k));
     el.innerHTML = L.map(l => `<button data-layer="${l.k}" style="--c:${GC[g]}"><img src="thumbs/fx/${l.k}.jpg?${FXV}" alt="" loading="lazy" onerror="this.remove()"><b>${l.label}</b>${NEWFX.has(l.k) ? '<em class="newb">NEW</em>' : ''}<i class="ck">✓</i><span class="fxbt" data-fxbeat="${l.k}" role="button" aria-label="Only on the beat">♪</span></button>`).join('');
     const h = el.previousElementSibling; if (h && h.tagName === 'H2') h.hidden = !L.length; el.hidden = !L.length; });
   const mb = m => `<button class="model" data-model="${esc(m.name)}"><img src="thumbs/${esc(m.name)}.jpg" alt="" onerror="this.style.visibility='hidden'"><span>${esc(m.label)}</span></button>`;
@@ -2473,6 +2487,8 @@ function header(){
 function applyLayers(L){
   if (L) { S.allL = L; if (FXT_SEL === 'all') L.forEach(([k, on, amt, p1]) => { const l = S.layers.find(x => x.k === k); if (l) { l.on = !!on; l.amt = amt; l.p1 = p1; } }); }
   EL.layerBtns.forEach(b => b.classList.toggle('on', !!S.layers.find(x => x.k === b.dataset.layer && x.on)));
+  { const ol = $('#lt-overlay'), oh = $('#h-overlay'); if (ol) { const hid = FXT_SEL !== 'all' || !ol.children.length; ol.hidden = hid; if (oh) oh.hidden = hid; } }
+  ovUI();
   fxBeatUI(); onAir(); header();
 }
 function fxBeatUI(){ const set = new Set((S && S.fxbeat) || []), t = FXT_SEL || 'all';
@@ -3065,6 +3081,42 @@ let QHELD = 0;
   h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
   h.addEventListener('dblclick', () => { c.style.removeProperty('--qw'); store.set('qw', 0); });
 })();
+/* ---------- OVERLAYS: drawn over the whole picture; tap = on/off, hold = its settings ---------- */
+const OVICON = {
+  blobs:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6"/><rect x="14" y="13" width="7" height="7"/><path d="M10 7l4 6"/><path d="M6.5 6v2M5.5 7h2"/></svg>',
+  echo:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" opacity=".6"/><circle cx="12" cy="12" r="10" opacity=".3"/></svg>',
+  contour:'<svg viewBox="0 0 24 24"><path d="M3 16c4-6 7 2 11-3s5 1 7-1"/><path d="M3 11c4-6 7 2 11-3s5 1 7-1" opacity=".7"/><path d="M3 21c4-6 7 2 11-3s5 1 7-1" opacity=".45"/></svg>',
+  hud:'<svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="4"/><path d="M12 6v3M12 15v3M6 12h3M15 12h3"/></svg>'};
+const OVPEND = {};
+function ovOn(k){ const p = OVPEND[k]; if (p && p.until > performance.now()) return p.v; const r = (S.allL || []).find(x => x[0] === k); return !!(r && r[1]); }
+function ovUI(){
+  const box = $('#ovs'); if (!box || !S) return; { const q = $('#cardQuick'); if (q && box.nextElementSibling !== q) q.parentNode.insertBefore(box, q); } const L = (S.layers || []).filter(l => l.g === 'overlay'); box.hidden = !L.length; if (!L.length) return;
+  const el = $('#ovp'), sig = L.map(l => l.k).join();
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = L.map(l => `<button data-ov="${l.k}">${OVICON[l.k] || ''}<b>${esc(l.label)}</b></button>`).join(''); }
+  $$('#ovp [data-ov]').forEach(b => b.classList.toggle('on', ovOn(b.dataset.ov)));
+}
+let OVHELD = 0;
+(() => { let t = null, x0 = 0, y0 = 0;
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-ov]'); if (!b) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(t);
+    t = setTimeout(() => { OVHELD = performance.now(); sheetOv(b.dataset.ov); buzz(14); }, 480); }, true);
+  document.addEventListener('pointermove', e => { if (t && (Math.abs(e.clientX - x0) > 8 || Math.abs(e.clientY - y0) > 8)) { clearTimeout(t); t = null; } }, true);
+  document.addEventListener('pointerup', () => { clearTimeout(t); t = null; }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ov]'); if (!b) return; e.stopPropagation();
+    if (OVHELD && performance.now() - OVHELD < 700) { OVHELD = 0; return; }
+    const k = b.dataset.ov, v = !ovOn(k); OVPEND[k] = {v, until: performance.now() + 2500}; b.classList.toggle('on', v);
+    const fd = +($('#fxfadein') || {}).value || 0; send(Object.assign({t:'layer', tgt:'all', k, on:v}, fd > 0.01 ? {fade:fd} : {})); buzz(); }, true);
+})();
+function sheetOv(k){
+  const l = (S.layers || []).find(x => x.k === k); if (!l) return; const r = (S.allL || []).find(x => x[0] === k) || [k, 0, +l.amt || 1, +l.p1 || 0.5];
+  $('#shI').style.display = 'none'; $('#shT').textContent = l.label; $('#shP').textContent = 'Overlay on the whole picture.';
+  $('#shA').innerHTML = `<div class="ovset"><label>${esc(l.p1label || 'Setting')} <output id="ovp1v">${Math.round(r[3] * 100)}</output><input type="range" min="${l.p1min ?? 0}" max="${l.p1max ?? 1}" step="${l.p1step ?? 0.01}" value="${r[3]}" data-ovp="${k}"></label>
+    <label>Strength <output id="ovamv">${Math.round(r[2] * 100)}%</output><input type="range" min="0" max="1" step="0.01" value="${r[2]}" data-ova="${k}"></label></div><button class="pri" data-sh="cancel">Done</button>`;
+  $$('#shA input[type=range]').forEach(x => paint && paint(x));
+  $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
+}
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.dataset) return;
+  if (t.dataset.ovp) { const k = t.dataset.ovp, v = +t.value; thr('ovp' + k, () => send({t:'layer', tgt:'all', k, p1:v})); $('#ovp1v').textContent = Math.round(v * 100); paint && paint(t); }
+  if (t.dataset.ova) { const k = t.dataset.ova, v = +t.value; thr('ova' + k, () => send({t:'layer', tgt:'all', k, amt:v})); $('#ovamv').textContent = Math.round(v * 100) + '%'; paint && paint(t); } });
 function presetGroups(){                 // group names: in the order you arranged them, new ones after (in the order their first preset appears)
   const out = []; (S.bank || []).forEach(p => { if (p && p.group && !out.includes(p.group)) out.push(p.group); });
   const go = S.gord || [], ix = g => { const k = go.indexOf(g); return k < 0 ? 1e3 + out.indexOf(g) : k; };
