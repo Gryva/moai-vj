@@ -1190,7 +1190,7 @@ def layers():
 
 def _isOn(r): return r['on'] in ('1', 'True', 'true')
 
-FEEDBACK = {'trails': '/project1/fx_trails_fb', 'echo': '/project1/fx_echo_fb'}
+FEEDBACK = {'trails': '/project1/fx_trails_fb', 'echo': '/project1/fx_echo_fb', 'mosh': '/project1/fx_mosh_fb', 'scan': '/project1/fx_scan_fb'}
 
 def applyLayers(T=None):
     t, rows = _rows()

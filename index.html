@@ -74,7 +74,7 @@ body.pf #v-live .liveside #apBtn,body.pf #v-live .liveside>#slTog{height:auto!im
 .ovh{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px}.ovh b{font:800 12px var(--sans);letter-spacing:.14em;text-transform:uppercase}.ovh span{font:600 11px var(--sans);color:#6f6c7b}
 .ovp{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
 .ovp button{position:relative;aspect-ratio:1;border-radius:16px;border:1px solid #ffffff14;background:radial-gradient(circle at 30% 25%,#1d1b24,#0b0a10);color:#6f6c7b;padding:0;overflow:hidden;touch-action:manipulation;transition:box-shadow .12s,border-color .12s}
-.ovp svg{position:absolute;left:50%;top:42%;width:46%;height:46%;transform:translate(-50%,-50%);stroke:currentColor;fill:none;stroke-width:1.6;opacity:.55}
+.ovp svg{position:absolute;left:50%;top:36%;width:38%;height:38%;transform:translate(-50%,-50%);stroke:currentColor;fill:none;stroke-width:1.6;opacity:.55}
 .ovp b{position:absolute;left:10px;right:8px;bottom:9px;text-align:left;font:800 13px/1.1 var(--sans)}
 .ovp button::after{content:'';position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;border:2px solid #ffffff40}
 .ovp button.on{color:#fff;border-color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime),0 0 20px #c7ff3d44;background:radial-gradient(circle at 30% 25%,#2b3410,#0f1306)}
@@ -521,7 +521,7 @@ nav button{padding:11px 0;font-size:10px;font-weight:700;letter-spacing:.06em;co
 .qmb{flex:0 0 72px;position:relative;min-height:60px;border-radius:12px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:800 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .qmb i{width:10px;height:10px;border-radius:50%;background:#3a3846}
 .qmb.on{background:var(--lime);color:#0b0a0f;border-color:var(--lime);box-shadow:0 0 18px #c7ff3d55}.qmb.on i{background:#0b0a0f}
-.qmb.open{border-color:var(--lime);color:var(--lime)}.qmu{flex:0 0 56px;font-size:22px;color:var(--ink)}
+.qmb.air i{background:#ff3b30 !important;box-shadow:0 0 8px #ff3b30}.qtp[hidden]{display:none !important}.qmu{flex:0 0 56px;font-size:22px;color:var(--ink)}
 .qtp{margin:-2px 0 12px;padding:12px;border-radius:16px;background:#14131b;border:1px solid var(--lime)}
 .qtpn{display:flex;gap:6px;margin-bottom:8px}.qtpn button{min-width:44px;height:34px;border-radius:9px;border:1px solid var(--line);background:#0b0a10;color:#8a8796;font:700 12px var(--mono)}.qtpn button.on{background:var(--ink);color:#000}.qtpn button.live{box-shadow:inset 0 -3px 0 var(--lime)}
 .qtprow{display:flex;gap:6px}.qtprow input{flex:1 1 auto;min-width:0}.qtps,.qtph{flex:0 0 74px;min-height:44px}.qtprow input{min-height:44px;font:600 16px var(--sans);padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0b0a10;color:var(--ink)}
@@ -1276,7 +1276,7 @@ const KEYSW = ['#00ff00','#0047ff','#000000','#ffffff','#ff0000','#ff00ff','#fff
 const store = { get(k, d){ try { const v = localStorage.getItem('mvj_' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem('mvj_' + k, JSON.stringify(v)); } catch(e){} } };
 const GC = {overlay:'#c7ff3d', warp:'#3ef0ff', style:'#b06bff', post:'#ff4d2e', glitter:'#ff5fd2', move:'#4dff9a', colour:'#ffc740', art:'#b06bff', light:'#ffe9a8', retro:'#ff4d2e'};
-const FXGRP = {overlay:['blobs','echo','contour','hud'], move:['zoom','breathe','rotate','scroll','dvd','speed','shake','pulse','beat','spotpulse','clones','tile','mirror','kaleido'],     // FX tab groups (what the effect does to the picture)
+const FXGRP = {overlay:['blobs','zoombox','split','mosh','scan','echo','contour','sparks','hud'], move:['zoom','breathe','rotate','scroll','dvd','speed','shake','pulse','beat','spotpulse','clones','tile','mirror','kaleido'],     // FX tab groups (what the effect does to the picture)
   warp:['melt','liquid','swirl','ripple','bulge','wave','polar','shards','tunnel','pixelate','mask'],
   colour:['hue','palette','duotone','thermal','nightvis','matte','posterize','toon','punch','filmfade'],
   art:['halftone','ascii','sketch','emboss','oil','scrapbook','dither','neon','hologram','lines'],
@@ -1290,7 +1290,7 @@ const FADES = [['CUT',0],['0.5s',0.5],['1s',1],['2s',2],['4s',4]];
 const KEY = new URLSearchParams(location.hash.slice(1)).get('k');
 /* phones keep an old copy of this page for up to 10 minutes: check for a newer one and offer it */
 if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));   // Windows: 'localhost' tries IPv6 first and stalls the link
-const BUILD = '2026-12-15a';
+const BUILD = '2026-12-15b';
 const UIFONTS = [['Space Grotesk','DEFAULT'],['Barlow Condensed','BARLOW'],['Oswald','OSWALD'],['Roboto Condensed','ROBOTO'],['Saira Condensed','SAIRA']];
 function uiFont(f){ f = UIFONTS.some(x => x[0] === f) ? f : 'Space Grotesk'; document.documentElement.style.setProperty('--sans', `'${f}',system-ui,-apple-system,Segoe UI,Roboto,sans-serif`);
   document.documentElement.classList.toggle('cond', f !== 'Space Grotesk'); $$('[data-uifont]').forEach(b => b.classList.toggle('on', b.dataset.uifont === f)); return f; }
@@ -2990,7 +2990,7 @@ function qMasterUI(){
   const sp = $('#qmspeed'); if (sp && !sp._drag && document.activeElement !== sp) { sp.value = +(p.Allspeed ?? 1); paint && paint(sp); }
   $('#qmsv').textContent = (+(p.Allspeed ?? 1)).toFixed(2) + '×';
   $('#qmbeat').classList.toggle('on', !p.Nobeat);                          // lit = the beat is ON
-  const tOn = !!p.Texton; $('#qmtext').classList.toggle('on', tOn); $('#qmtext').classList.toggle('open', QT.open && !tOn);
+  const tOn = !!p.Texton; $('#qmtext').classList.toggle('on', QT.open); $('#qmtext').classList.toggle('air', tOn);      // lit = panel open · red dot = words on screen
   $('#qtp').hidden = !QT.open; if (QT.open) qTextUI();
 }
 const QMV = [['static','■'],['left','←'],['right','→'],['up','↑'],['down','↓']];
@@ -3010,7 +3010,7 @@ function qTextUI(){
 }
 function qSet(pn, v){ S.pars[pn] = v; send({t:'set', p:pn, v}); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-qbeat],[data-qtpo],[data-qundo],[data-qtpshow],[data-qtphide],[data-qtpw],[data-qtpf],[data-qtpmv],[data-qtpx],[data-qtpe]'); if (!b || QHELD) return; const d = b.dataset;
+  const b = e.target.closest('[data-qbeat],[data-qtpo],[data-qundo],[data-qtpshow],[data-qtphide],[data-qtpw],[data-qtpf],[data-qtpmv],[data-qtpx],[data-qtpe]'); if (!b || (QHELD && performance.now() - QHELD < 700)) return; const d = b.dataset;
   if (d.qbeat) { qSet('Nobeat', !S.pars.Nobeat); qMasterUI(); buzz(); }
   else if (d.qtpo) { QT.open = !QT.open; store.set('qtpopen', QT.open); qMasterUI(); buzz(); if (QT.open) setTimeout(() => $('#qtpin').focus(), 60); }
   else if (d.qundo) { send({t:'hist', do:'undo', n:1}); toast('Undid the last change'); buzz(); }
@@ -3086,11 +3086,16 @@ const OVICON = {
   blobs:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6"/><rect x="14" y="13" width="7" height="7"/><path d="M10 7l4 6"/><path d="M6.5 6v2M5.5 7h2"/></svg>',
   echo:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" opacity=".6"/><circle cx="12" cy="12" r="10" opacity=".3"/></svg>',
   contour:'<svg viewBox="0 0 24 24"><path d="M3 16c4-6 7 2 11-3s5 1 7-1"/><path d="M3 11c4-6 7 2 11-3s5 1 7-1" opacity=".7"/><path d="M3 21c4-6 7 2 11-3s5 1 7-1" opacity=".45"/></svg>',
+  zoombox:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="10"/><path d="M6 6h1M9 6h1M6 9h1M9 9h1"/><circle cx="17" cy="17" r="4"/><path d="M13 13l1.5 1.5"/></svg>',
+  split:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="5" width="8" height="8"/><rect x="2" y="13" width="8" height="8"/><rect x="13" y="14" width="8" height="7"/></svg>',
+  mosh:'<svg viewBox="0 0 24 24"><path d="M3 6h7l2 3h9"/><path d="M3 12h4l3 4h11"/><path d="M3 18h9l2-3h7"/></svg>',
+  scan:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M14 2v20" stroke-width="2.4"/><path d="M5 8h7M5 12h5M5 16h7" opacity=".5"/></svg>',
+  sparks:'<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>',
   hud:'<svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="4"/><path d="M12 6v3M12 15v3M6 12h3M15 12h3"/></svg>'};
 const OVPEND = {};
 function ovOn(k){ const p = OVPEND[k]; if (p && p.until > performance.now()) return p.v; const r = (S.allL || []).find(x => x[0] === k); return !!(r && r[1]); }
 function ovUI(){
-  const box = $('#ovs'); if (!box || !S) return; { const q = $('#cardQuick'); if (q && box.nextElementSibling !== q) q.parentNode.insertBefore(box, q); } const L = (S.layers || []).filter(l => l.g === 'overlay'); box.hidden = !L.length; if (!L.length) return;
+  const box = $('#ovs'); if (!box || !S) return; { const q = $('#cardQuick'); if (q && box.nextElementSibling !== q) q.parentNode.insertBefore(box, q); } const L = (S.layers || []).filter(l => l.g === 'overlay').sort((a, b) => FXGRP.overlay.indexOf(a.k) - FXGRP.overlay.indexOf(b.k)); box.hidden = !L.length; if (!L.length) return;
   const el = $('#ovp'), sig = L.map(l => l.k).join();
   if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = L.map(l => `<button data-ov="${l.k}">${OVICON[l.k] || ''}<b>${esc(l.label)}</b></button>`).join(''); }
   $$('#ovp [data-ov]').forEach(b => b.classList.toggle('on', ovOn(b.dataset.ov)));

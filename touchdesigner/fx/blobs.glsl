@@ -35,12 +35,13 @@ void main(){
   vec2 uv = vUV.st; vec3 base = tex(uv); float as = ASP(); vec4 au = uAudio;
   float n = clamp(uP.x, 0.0, 1.0);
   vec2 G = vec2(floor(9.0 * as + 0.5), 9.0);
-  float ep = floor(uTime * (1.5 + 3.0 * au.x)) ;                   // the picks re-shuffle a few times a second, faster with the bass
-  float thr = mix(0.8, 0.22, n) - au.w * 0.12;
+  float ep = floor(uTime * 0.45);                                  // the picks change calmly, about every two seconds
+  float thr = mix(0.95, 0.4, n);
   vec2 P = uv * G, C = floor(P);
   vec2 px = 1.0 / RES(); float lw = 1.6 * px.y * G.y;              // line width in cell units
   float ink = 0.0, fill = 0.0;
   for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++){
+    if (hash(C + vec2(i, j) + 0.37) > 0.55) continue;                 // only some cells can ever hold a box: fewer, calmer boxes
     vec2 c = C + vec2(i, j); if (!pick(c, G, ep, thr)) continue;
     float h = hash(c * 1.7 + ep), h2 = hash(c * 3.1 - ep);
     vec2 sz = vec2(0.35 + 0.9 * h, 0.35 + 0.9 * h2) * vec2(1.0 / as * G.x / G.y, 1.0) * 0.9;
