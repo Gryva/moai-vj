@@ -1327,7 +1327,7 @@ def _scrollTick(p, who, T, env):
     if p.vec6name.eval() != 'uO': p.vec6name = 'uO'
     p.vec6valuex, p.vec6valuey = d[0], d[1]
 
-OVKEYS = {'frames', 'strips', 'split', 'lens', 'zoombox', 'blobs', 'mosh', 'scan', 'echo', 'contour', 'sparks', 'hud'}
+OVKEYS = {'frames', 'strips', 'split', 'lens', 'zoombox', 'grid', 'dots', 'blobs', 'mosh', 'scan', 'echo', 'contour', 'sparks', 'hud'}
 OVCLK = {'t': None, 'c': 0.0}                                    # the overlays' own clock: runs at the overall Speed (Quick slider)
 
 def pushUniforms(T):
